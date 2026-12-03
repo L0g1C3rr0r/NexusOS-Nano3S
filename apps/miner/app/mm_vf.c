@@ -72,7 +72,8 @@ static _Atomic int      g_aging_failed_req;
 static _Atomic int      g_aging_rearm;
 static _Atomic int      g_asic_respawned;
 static int              g_seed_respawn; /* next seed follows an asic_miner spawn flag */
-static _Atomic uint16_t g_volt_req;
+/* RV64 has a native word exchange. Requests come from the uint16_t setter. */
+static _Atomic uint32_t g_volt_req;
 static _Atomic int      g_aging_on;
 
 /* VOLT-REG servo state. MAX_LIMIT_ONLY is held once per process: a mode
@@ -180,7 +181,7 @@ static int aging_running(void)
 
 static void volt_req_apply(void)
 {
-    uint16_t v = atomic_exchange(&g_volt_req, 0);
+    uint16_t v = (uint16_t)atomic_exchange(&g_volt_req, 0);
 
     if (!v || aging_running())
         return;
