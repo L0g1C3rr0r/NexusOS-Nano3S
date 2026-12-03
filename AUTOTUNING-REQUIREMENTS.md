@@ -1,0 +1,11 @@
+# Automatic tuning on the Nano 3S
+
+NexusOS displays a measured-profile table under **Miner settings → Automatic tuning**. Each completed trial reports mean TH/s, mean watts, joules per terahash, peak sampled ASIC temperature, and rejected versus total pool shares. A dash means the profile has no completed measurement in this comparison. The selected row appears after the repeat run succeeds and the supervisor saves the profile. The table lives in RAM until another comparison or supervisor restart.
+
+On the local dashboard, open **Miner settings**, then **Start comparison**. Mining continues while the supervisor tries eligible stock modes. **Check progress** shows the current phase. **Cancel tuning** ends the trial and restores the saved selection. Selecting a manual mode also ends the comparison.
+
+The objective is the highest repeatable local hashrate. Candidates must have completed Canaan calibration and fit the adapter's admitted power budget. A newly initialized miner can have empty calibration entries. Allow the current stock mode to finish calibrating, then select another power-eligible stock mode and allow that calibration to finish. The tuner needs at least two eligible modes.
+
+Each trial waits for the stock voltage and frequency controller to settle for two minutes, then measures for at least ten minutes. It needs at least 100 samples spaced five seconds apart, 16 additional accepted shares, and a rejection rate of at most 2%. It ranks by mean local GH/s, using lower measured power to break an exact tie, then runs the winner again. Confirmation needs at least 95% of the winning measurement. Allow at least 36 minutes for two modes or 48 minutes for three. A trial times out after 30 minutes.
+
+Trial choices live in RAM. The supervisor commits the winner only after confirmation. It drops the trial on loss of telemetry, a cooling or power fault, a pool-session change, a new share verification error, an OTA in progress, or owner cancellation. Restarting discards an unfinished trial. Existing stock USB-PD, voltage, fan and thermal controls stay active. Verify real thermal behavior and performance on the individual miner. This release offers no raw frequency or voltage override.

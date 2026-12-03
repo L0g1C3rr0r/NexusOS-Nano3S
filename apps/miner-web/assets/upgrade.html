@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: MIT -->
+<!--
+  Copyright (c) 2026, Canaan Creative Co., Ltd.
+
+  For the licensing terms, see the LICENSE file (MIT License).
+
+  NO WARRANTY. The Software is provided "AS IS", without warranty of any kind, express or
+  implied, including but not limited to the warranties of merchantability, fitness for a
+  particular purpose and non-infringement. In no event shall the authors or copyright
+  holders be liable for any claim, damages or other liability arising from, out of or in
+  connection with the Software or the use or other dealings in the Software.
+-->
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexusOS Firmware Update</title>
+    
+<link rel="icon" type="image/png" href="nexus-logo.png">
+<link rel="stylesheet" href="nexus.css">
+</head>
+
+<body class="nexus">
+    <div class="nx-shell">
+        <header class="nx-bar">
+            <div class="nx-bar-left"><a href="dashboard.html" class="nx-brand"><img src="nexus-logo.png" alt="">NexusOS</a>
+                <span class="header-name">Miner</span>
+                <span class="nx-state"><span class="header-status"></span><span class="header-status-text">Connecting</span></span>
+            </div>
+            <div class="nx-bar-right">
+                <span class="header-load-text">Last updated</span><span class="header-load-time">—</span>
+                <button type="button" class="nx-button" onclick="updateDashboard()">Refresh</button>
+                <button type="button" class="nx-button" onclick="logout()">Sign out</button>
+            </div>
+        </header>
+        <main class="nx-main">
+            <div class="nx-heading"><h1>Firmware update</h1><a href="dashboard.html" class="nx-link">← Dashboard</a></div>
+            <section class="nx-panel" aria-label="Firmware upload">
+                <button type="button" class="drop-area" onclick="pickFile()">
+                    <span class="nx-upload-icon" aria-hidden="true">↑</span>
+                    <strong>Choose firmware file</strong>
+                    <span class="drop-tip">Or drop a signed .aup update here</span>
+                    <span class="drop-file"></span>
+                </button>
+                <input class="file-input" type="file" accept=".aup" onchange="fileChosen(this.files)">
+                <div class="progress-track"><div class="progress-fill"></div></div>
+                <div class="nx-actions"><span class="upgrade-state" role="status">Ready to select a file</span>
+                    <button type="button" class="submit" onclick="upload()">Upload firmware</button>
+                </div>
+            </section>
+        </main>
+        <div class="mask"></div>
+        <div class="loading">
+            <svg class="spinner icon" viewBox="0 0 50 50" width="128" height="128">
+                <circle cx="25" cy="25" r="20" fill="none" stroke="#262626" stroke-width="5"
+                    stroke-linecap="round" stroke-dasharray="90 150"/>
+            </svg>
+
+            <div class="status-text">
+                Restarting
+            </div>
+        </div>
+    </div>
+</body>
+<script>
+    function $(element) {
+        return document.querySelector(element);
+    }
+
+    function getCurrentFormattedTime() {
+        const now = new Date();
+
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+
+        const hours = String(now.getHours()).padStart(2, '0');
+        const mins = String(now.getMinutes()).padStart(2, '0');
+        const secs = String(now.getSeconds()).padStart(2, '0');
+
+        return `${year}/${month}/${day} ${hours}:${mins}:${secs}`;
+    }
+    function AJAX(url, callback) {
+        var req = AJAX_init();
+        req.onreadystatechange = AJAX_processRequest;
+        function AJAX_init() {
+            if (window.XMLHttpRequest) {
+                return new XMLHttpRequest();
+            } else {
+                if (window.ActiveXObject) {
+                    return new ActiveXObject("Microsoft.XMLHTTP");
+                }
+            }
+        }
+        function AJAX_processRequest() {
+            if (req.readyState == 4) {
+                if (req.status == 200) {
+                    if (callback) {
+                        callback(req.responseText);
+                    }
+                }
+            }
+        }
+        this.doGet = function () {
+            req.open("GET", url, true);
+            req.send(null);
+        };
+        this.doPost = function (body) {
+            req.open("POST", url, true);
+            req.setRequestHeader(
+                "Content-Type",
+                "application/x-www-form-urlencoded"
+            );
+            req.setRequestHeader("ISAJAX", "yes");
+            req.send(body);
+        };
+    }
+
+    function clearCookie(name) {
+        document.cookie = name + "=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+    }
+
+    let getDashboardTimer = null;
+    function dashboardCallback(req) {
+        if (req && req.hwtype) {
+            if (getDashboardTimer) {
+                clearInterval(getDashboardTimer);
+            }
+
+            let device_name = req.hwtype;
+            if (device_name.indexOf("Nano3s") > 0) {
+                $('.header-name').innerHTML = "Avalon Nano 3S";
+            }
+
+            if (device_name.indexOf("Mini3") > 0) {
+                $('.header-name').innerHTML = "Avalon Mini 3";
+            }
+
+            const status = req.sys_status;
+            $(".header-status-text").textContent =
+                ({"0":"Initializing", "1":"Mining", "2":"Idle", "3":"Fault"})[status] || "Unknown";
+            $(".header-status").style.backgroundColor = ({"1":"#26e68e", "3":"#ff9faa"})[status] || "#a1aabd";
+        }
+    }
+    function logout() {
+        let res = confirm("Are you sure you want to sign out?");
+        if (res) {
+            clearCookie("auth");
+            fetch("/api/v1/session", {method: "DELETE"}).finally(() => {
+                location.href = "login.html";
+            });
+        }
+    }
+    function dashboard() {
+        location.href = "dashboard.html";
+    }
+
+    const upgradeReason = {
+        "0": "The upload ended before the device reached a verdict, and the device reported no error of its own. The running firmware is unchanged: upload again.",
+        "-1": "Bad image header",
+        "-2": "Software version mismatch",
+        "-3": "Hardware type mismatch",
+        "-4": "Image signature verification failed",
+        "-5": "Target partition unavailable",
+        "-6": "Image sha256 mismatch",
+        "-7": "The device has already applied an upgrade since it last started, and accepts no further upload until it restarts. Restart it, then check the firmware version before uploading again.",
+        "-8": "The device could not write the image to its own flash (erase, write or final flush failed). The running firmware is unchanged: check the device log, then try again."
+    };
+
+    function failText(msg) {
+        const m = /Upgrade (ok|failed)\((-?\d+)\), percent\((\d+)\)/.exec(msg);
+
+        if (!m || m[1] == "ok" || !upgradeReason[m[2]]) {
+            return msg;
+        }
+        return `${upgradeReason[m[2]]} (${m[2]}), percent ${m[3]}%`;
+    }
+
+    function replyMsg(body) {
+        let v;
+
+        try {
+            v = JSON.parse(body);
+        } catch (e) {
+            return "";
+        }
+        const st = v && Array.isArray(v.STATUS) ? v.STATUS[0] : null;
+        return st && typeof st.Msg === "string" ? st.Msg.trim() : "";
+    }
+
+    let picked = null;
+    let busy = false;
+
+    function setState(text) {
+        $('.upgrade-state').textContent = text;
+    }
+    function setProgress(percent) {
+        $('.progress-fill').style.width = percent + "%";
+    }
+    function pickFile() {
+        if (!busy) {
+            $('.file-input').click();
+        }
+    }
+    function fileChosen(files) {
+        if (!files || !files.length) {
+            return;
+        }
+        if (files.length > 1) {
+            alert("Only one file can be added.");
+            return;
+        }
+        if (!/\.aup$/i.test(files[0].name)) {
+            alert("You can't upload files of this type.");
+            return;
+        }
+        picked = files[0];
+        $('.drop-file').textContent = picked.name;
+        setProgress(0);
+        setState("Ready to upload");
+    }
+    function dropAreaInit() {
+        const area = $('.drop-area');
+
+        area.addEventListener("dragover", function (e) {
+            e.preventDefault();
+            area.classList.add("dragover");
+        });
+        area.addEventListener("dragleave", function () {
+            area.classList.remove("dragover");
+        });
+        area.addEventListener("drop", function (e) {
+            e.preventDefault();
+            area.classList.remove("dragover");
+            if (!busy) {
+                fileChosen(e.dataTransfer.files);
+            }
+        });
+    }
+    function uploadEnd(state, text) {
+        busy = false;
+        $('.submit').classList.remove("busy");
+        setState(state);
+        if (text) {
+            alert(text);
+        }
+    }
+    function restarting() {
+        $('.mask').style.display = "block";
+        $('.loading').style.display = "flex";
+        setTimeout(dashboard, 30000);
+    }
+    function upload() {
+        if (busy) {
+            return;
+        }
+        if (!picked) {
+            alert("Please choose a software update image file (.aup) first.");
+            return;
+        }
+
+        const form = new FormData();
+        form.append("file", picked, picked.name);
+
+        const xhr = new XMLHttpRequest();
+        xhr.open("POST", "/api/v1/upgrade", true);
+        xhr.timeout = 0;
+        xhr.upload.onprogress = function (e) {
+            if (e.lengthComputable) {
+                const percent = Math.floor(e.loaded * 100 / e.total);
+                setProgress(percent);
+                setState(`Uploading ${percent}%`);
+            }
+        };
+        xhr.upload.onload = function () {
+            setProgress(100);
+            setState("Writing the image, do not power off the device...");
+        };
+        xhr.onload = function () {
+            if (xhr.status == 401) {
+                uploadEnd("Upgrade failed", "Your session has expired, please log in again.");
+                location.href = "login.html";
+                return;
+            }
+            const msg = replyMsg(xhr.responseText);
+
+            if (xhr.status < 200 || xhr.status >= 300 || /Upgrade failed\(/.test(msg)) {
+                uploadEnd("Upgrade failed", failText(msg) || "Upgrade failed");
+                return;
+            }
+            if (xhr.status == 202) {
+                uploadEnd("Upgrade status not reported", (msg ? msg + ". " : "") +
+                    "Do not upload again: wait for the device to restart, " +
+                    "then check the firmware version.");
+                restarting();
+                return;
+            }
+            if (!/Upgrade ok\(/.test(msg)) {
+                uploadEnd("Upgrade status not reported", msg || "Upgrade failed");
+                return;
+            }
+            uploadEnd("Upgrade successful", "Upgrade successful. The device is restarting.");
+            restarting();
+        };
+        xhr.onerror = function () {
+            uploadEnd("Connection lost", "The connection closed before the miner reported an update result. Keep power connected and check the running firmware and update log before trying again.");
+        };
+
+        busy = true;
+        $('.submit').classList.add("busy");
+        setProgress(0);
+        setState("Uploading 0%");
+        xhr.send(form);
+    }
+
+    function updateDashboard() {
+        let oUpdate;
+        oUpdate = new AJAX("/api/v1/dashboard?num=" + Math.random(),
+            function (t) {
+                try {
+                    dashboardCallback(JSON.parse(t))
+                } catch (e) {
+                    console.log("updateDashboard err:" + e.message)
+                }
+            });
+        oUpdate.doGet();
+        let loadtime = getCurrentFormattedTime();
+        $(".header-load-time").innerHTML = loadtime;
+    }
+
+    dropAreaInit();
+    getDashboardTimer = setInterval(function () { updateDashboard() }, 3000);
+    updateDashboard();
+</script>

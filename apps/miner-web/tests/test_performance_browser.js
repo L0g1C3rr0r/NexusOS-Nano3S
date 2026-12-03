@@ -1,0 +1,176 @@
+// SPDX-License-Identifier: MIT
+// Offline browser regression for the NexusOS trend chart and tuning comparison.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const {chromium} = require('playwright');
+
+const assets = path.resolve(__dirname, '../assets');
+const shotDir = process.argv[2];
+const sample = {
+    hwtype:'Avalon Nano3s', version:'RC10 preview', elapsed:'850', workingmode:'2',
+    sys_status:'1', workingstatus:'1', power:'124', realtime_hash:'6.4', average_hash:'6.35',
+    target_c:'80', clock_mhz:'475', speed_age_s:'12', reject:'2', pool_mode:'failover',
+    pool1:'stratum+tcp://primary.example:3333', worker1:'primary.worker', passwd1:'x',
+    rejected_percentage:'0.2', fan_status:'2110', fanr:'50', asic_status:'0', power_status:'0',
+    chip_temp_c:'78', board_temp_c:'54', current_pool:'1', pool_status:'1',
+    address:'stratum+tcp://us.nexus-pool.com:3333', worker:'example.worker', accepted:'120',
+    pool2:'stratum+tcp://backup.example:4444', worker2:'backup.worker',
+    pool_stats1:{active:1,dead:0,accepted:120,rejected:2,share_age:4},
+    pool_stats2:{active:0,dead:0,accepted:0,rejected:0},
+    session_phase:'accepted', share_age_s:'4', ping:'38', mac:'02:00:00:00:00:01'
+};
+const results = {winner:2, status:'Saved High. 6.40 TH/s during its comparison.', modes:[
+    {mode:0,ths:3.4,watts:62,peak_temp_c:58,accepted:90,rejected:0},
+    {mode:1,ths:4.9,watts:92,peak_temp_c:65,accepted:116,rejected:1},
+    {mode:2,ths:6.4,watts:124,peak_temp_c:78,accepted:140,rejected:1}
+]};
+
+(async () => {
+    const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+    try {
+        for (const width of [1280,390]) {
+            const page = await browser.newPage({viewport:{width, height:860}});
+            const errors = [];
+            page.on('pageerror', e => errors.push(e.message));
+            let posted;
+            const inactive = {pool_mode:'split',pool4:'stratum+tcp://split.example:3333',
+                worker4:'split.worker',passwd4:'*',percent4:100};
+            await page.route('**/*', async route => {
+                const url = new URL(route.request().url());
+                assert.equal(url.hostname, 'nexus.test');
+                if (url.pathname.startsWith('/api/')) {
+                    if (url.pathname.includes('/warmup/'))
+                        return route.fulfill({body:'00000000-0000-0000-0000-000000000001\n10,3.2,350,90\n50,5.5,420,110\n'});
+                    if (url.pathname.endsWith('/pools/inactive')) return route.fulfill({json:inactive});
+                    if (url.pathname.endsWith('/pools') && route.request().method()==='POST') {
+                        posted=new URLSearchParams(route.request().postData());
+                        return route.fulfill({json:{result:'ok',note:'Saved'}});
+                    }
+                    const body = url.pathname.endsWith('dashboard') ? sample :
+                        url.pathname.endsWith('tuning/results') ? results :
+                        url.pathname.endsWith('timezone') ? {timezone:'America/Denver'} :
+                        {STATUS:[{STATUS:'S',Msg:'Automatic'}]};
+                    return route.fulfill({json:body});
+                }
+                const asset = path.join(assets,path.basename(url.pathname));
+                if (!fs.existsSync(asset)) return route.fulfill({status:404});
+                return route.fulfill({path:asset});
+            });
+            await page.goto('https://nexus.test/dashboard.html');
+            await page.waitForFunction(() => document.querySelector('#pool-phase').textContent === 'First share accepted');
+            await page.evaluate(d => {
+                // Move the browser clock only for recorded fixture samples.
+                const now = Date.now, end = now();
+                try {
+                    for (let i = 0; i <= 180; i++) {
+                        Date.now = () => end - (180 - i) * 4000;
+                        NexusPerformance.update({...d,elapsed:String(850+i),workingmode:i<62?'1':'2',
+                            address:i<114?'stratum+tcp://previous.example:3333':d.address,
+                            realtime_hash:String((i<62?4.8:6.35) + .08*Math.sin(i*.23)),
+                            power:i<62?'92':'124'});
+                    }
+                } finally { Date.now = now; }
+            },sample);
+            assert.match(await page.locator('#trend-event').textContent(), /Pool switched/);
+            assert.match(await page.locator('#trend-event').textContent(), /Mode changed to High/);
+            await page.getByRole('button',{name:/Efficiency/}).click();
+            assert.equal(await page.locator('[data-series=efficiency]').getAttribute('aria-pressed'),'true');
+            await page.getByRole('button',{name:/Hashrate/}).click();
+            await page.locator('#trend-range').selectOption('1');
+            assert.match(await page.locator('#performance-chart').getAttribute('aria-label'), /over 1 minute\./);
+            assert.equal(await page.locator('#trend-event').textContent(), 'History from this dashboard session');
+            await page.locator('#trend-range').selectOption('5');
+            assert.match(await page.locator('#trend-event').textContent(), /Pool switched/);
+            assert.doesNotMatch(await page.locator('#trend-event').textContent(), /Mode changed/);
+            await page.locator('#trend-range').selectOption('15');
+            assert.match(await page.locator('#trend-event').textContent(), /Mode changed to High/);
+            if (shotDir) {
+                fs.mkdirSync(shotDir,{recursive:true});
+                await page.screenshot({path:path.join(shotDir,'Dashboard-'+width+'.png')});
+            }
+            await page.evaluate(d=>renderPoolList({...d,pool_stats1:{...d.pool_stats1,active:0},
+                pool_stats2:{...d.pool_stats2,active:1}}),sample);
+            assert.match(await page.locator('.pool-line').nth(1).innerText(),/Failover[\s\S]*Active/);
+            await page.evaluate(d=>{
+                const state={...d,pool_mode:'split'};
+                [40,30,20,10].forEach((percent,i)=>{
+                    const n=i+1;
+                    state['pool'+n]='stratum+tcp://pool'+n+'.example:3333';
+                    state['percent'+n]=percent;
+                    state['pool_stats'+n]={active:1,chips:[5,4,2,1][i],accepted:40-i*8,rejected:0,share_age:3+i};
+                });
+                renderPoolList(state);
+            },sample);
+            const pools=page.locator('#pool-list');
+            assert.equal(await pools.locator('.pool-line').count(),4);
+            assert.match(await pools.innerText(),/10%[\s\S]*1 chip\b/);
+            if (shotDir) await pools.screenshot({path:path.join(shotDir,'Split-pools-'+width+'.png')});
+            await page.evaluate(d=>renderPoolList({...d,pool_mode:'split',
+                pool1:'stratum+tcp://solo-btc.example:3333',pool2:'stratum+tcp://solo-bch.example:4444',
+                percent1:50,percent2:50,
+                pool_stats1:{active:1,chips:6,local_ths_5m:3.11,accepted_ths_5m:2.98,share_difficulty:8192,accepted:41,rejected:0,share_age:11},
+                pool_stats2:{active:1,chips:6,local_ths_5m:3.03,accepted_ths_5m:3.16,share_difficulty:4096,accepted:83,rejected:1,share_age:3}
+            }),sample);
+            const btc=pools.locator('.pool-line').nth(0), bch=pools.locator('.pool-line').nth(1);
+            assert.match(await btc.innerText(),/3.11 TH\/s/);
+            assert.match(await btc.innerText(),/Pool accepted · 2.98 TH\/s/);
+            assert.match(await bch.innerText(),/Share difficulty · 4,096/);
+            assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth + 1));
+            if (shotDir) await pools.screenshot({path:path.join(shotDir,'BTC-BCH-'+width+'.png')});
+            await page.evaluate(() => NexusPerformance.update(null));
+            assert.equal(await page.locator('[data-series=hash] strong').textContent(),'—');
+            await page.evaluate(d => {
+                const original = Date.now, base=original();
+                try {
+                    for (let i=0; i<=60; i++) {
+                        Date.now=()=>base+i*1000;
+                        NexusPerformance.update({...d,fanr:'100',chip_temp_c:'83',target_c:'80'});
+                    }
+                } finally { Date.now=original; }
+            },sample);
+            assert.match(await page.locator('#cool-warning').textContent(),/above target/);
+            await page.evaluate(()=>NexusPerformance.update(null));
+            assert.equal(await page.locator('#cool-warning').textContent(),'');
+            await page.locator('#warmup summary').click();
+            await page.waitForFunction(()=>document.querySelector('#warm-state').textContent.includes('Previous boot'));
+            await page.locator('#warm-metric').selectOption('3');
+            await page.locator('#cooling-history summary').click();
+            assert.match(await page.locator('#cool-key').textContent(),/Fan duty/);
+            await page.goto('https://nexus.test/pools.html');
+            await page.waitForFunction(()=>document.forms.cgpoolform.worker1.value==='primary.worker');
+            const mode=page.locator('[name=mode]');
+            await mode.selectOption('split');
+            await page.waitForFunction(()=>document.forms.cgpoolform.worker4.value==='split.worker');
+            assert.equal(await page.locator('[name=worker1]').inputValue(),'');
+            await page.locator('[name=percent4]').fill('99');
+            const dialog=page.waitForEvent('dialog').then(async d=>{assert.match(d.message(),/100%/);await d.accept();});
+            await page.getByRole('button',{name:'Save pools'}).click(); await dialog;
+            assert.equal(posted,undefined);
+            await page.locator('[name=percent4]').fill('75');
+            await page.locator('[name=pool2]').fill('stratum+tcp://split2.example:3333');
+            await page.locator('[name=worker2]').fill('second.worker');
+            await page.locator('[name=passwd2]').fill('x');
+            await page.locator('[name=percent2]').fill('25');
+            await page.getByRole('button',{name:'Save pools'}).click();
+            await page.waitForFunction(()=>document.querySelector('.pool-result').textContent==='Saved');
+            assert.equal(posted.get('mode'),'split');
+            assert.equal(posted.get('pool2'),'split2.example');
+            assert.equal(posted.get('port2'),'3333');
+            assert.equal(posted.get('percent4'),'75'); assert.equal(posted.get('percent2'),'25');
+            assert.equal(posted.get('worker1'),'');
+            await mode.selectOption('failover');
+            assert.equal(await page.locator('[name=worker1]').inputValue(),'primary.worker');
+            assert.ok(await page.locator('.pool-panel4').isHidden());
+            await page.goto('https://nexus.test/controls.html#tuning');
+            await page.waitForSelector('.nx-winning-mode');
+            assert.match(await page.locator('.nx-winning-mode').textContent(),/High · Selected6.40124.019.4781 \/ 141/);
+            assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+            if (shotDir && width === 1280)
+                await page.locator('#tuning').screenshot({path:path.join(shotDir,'Tuning-comparison.png')});
+            assert.deepEqual(errors, []);
+            await page.close();
+        }
+        console.log('Dashboard chart ranges, session data, mode comparison and responsive layouts passed.');
+    } finally { await browser.close(); }
+})().catch(e => { console.error(e); process.exitCode = 1; });

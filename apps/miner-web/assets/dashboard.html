@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: MIT -->
+<!--
+  Copyright (c) 2026, Canaan Creative Co., Ltd.
+
+  For the licensing terms, see the LICENSE file (MIT License).
+
+  NO WARRANTY. The Software is provided "AS IS", without warranty of any kind, express or
+  implied, including but not limited to the warranties of merchantability, fitness for a
+  particular purpose and non-infringement. In no event shall the authors or copyright
+  holders be liable for any claim, damages or other liability arising from, out of or in
+  connection with the Software or the use or other dealings in the Software.
+-->
+<html lang="en">
+
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NexusOS Dashboard</title><link rel="icon" href="nexus-logo.png"><style>
+:root{color-scheme:dark;--bg:#0a1017;--surface:#101922;--line:#27333e;--muted:#99aab8;--text:#e9f0f4;--aqua:#70e2d5;--green:#99e5ab;--mono:"IBM Plex Mono",Consolas,monospace;--sans:Inter,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 var(--sans)}button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,canvas:focus-visible{outline:2px solid var(--aqua);outline-offset:3px}header{background:#0d151e;border-bottom:1px solid var(--line)}.wrap{width:min(1216px,91%);margin:auto}.bar,.brand,.topmeta,.device,.sectionhead,.profile,.metric-label,.legend,.pool-name,.foot{display:flex;align-items:center}.bar{height:65px;justify-content:space-between}.brand{gap:11px;color:#f0f5f7;font-weight:650;font-size:23px;letter-spacing:-1.2px}.brand img{width:35px;height:40px;object-fit:contain}.brand .os{font-weight:360;color:#8addda}.topmeta{gap:15px;color:var(--muted);font:12px var(--mono)}.topmeta span+span{border-left:1px solid var(--line);padding-left:15px}.demo{color:#c0cfdb}.dot{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block;flex:none}.device{justify-content:space-between;padding:33px 0 25px;gap:12px}.dev-title{display:flex;gap:16px;align-items:center}h1,h2,h3,p{margin:0}h1{font-weight:580;font-size:clamp(30px,3.1vw,44px);line-height:1.14;letter-spacing:-1.9px}.badge{display:inline-flex;align-items:center;gap:7px;border-radius:20px;background:#16291f;color:var(--green);border:1px solid #2a4937;font-size:12px;padding:3px 10px}.device-meta{display:flex;gap:13px;align-items:center;color:var(--muted);font:12px var(--mono);margin-top:9px}.sep{color:#586974}.profile{gap:10px;color:var(--muted);font-size:13px}.profile b{color:var(--text);font-weight:550;display:inline-flex;align-items:center;gap:6px}.signal{display:inline-flex;align-items:flex-end;gap:2px;height:13px}.signal i{width:3px;background:var(--aqua);height:5px}.signal i:nth-child(2){height:9px}.signal i:nth-child(3){height:13px}
+.metrics{display:grid;grid-template-columns:1.12fr 1fr 1fr 1fr;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:19px 0 22px}.metric{padding-left:28px;border-left:1px solid var(--line)}.metric:first-child{border:0;padding-left:0}.metric-label{font-size:13px;font-weight:500;color:var(--muted);gap:7px}.metric strong{font-size:clamp(32px,3.4vw,48px);font-weight:510;line-height:1.1;letter-spacing:-2px;font-variant-numeric:tabular-nums}.metric small{font-size:16px;color:var(--muted);margin-left:5px;letter-spacing:0}.metric:first-child strong{color:var(--aqua)}.measure{margin-top:6px}
+.bodygrid{display:grid;grid-template-columns:minmax(0,2.35fr) minmax(230px,1fr);margin:28px 0 29px}.perf{padding-right:30px;min-width:0}.cool{padding-left:29px;border-left:1px solid var(--line)}h2{font-size:20px;font-weight:590;line-height:1.3;letter-spacing:-.55px}.sectionhead{justify-content:space-between;gap:8px}.range{display:flex;align-items:center;padding:3px;background:#101923;border:1px solid var(--line);border-radius:7px}.range button{border:0;background:transparent;border-radius:4px;color:var(--muted);font:12px var(--mono);padding:4px 8px}.range button[aria-pressed=true]{background:#29413f;color:#b5f7ec}.tabs{display:flex;gap:19px;border-bottom:1px solid var(--line);margin-top:14px}.tabs button{padding:6px 0 9px;white-space:nowrap;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);font-size:13px}.tabs button[aria-pressed=true]{border-color:var(--aqua);color:var(--aqua)}.chartwrap{position:relative;margin-top:12px}canvas{display:block;width:100%;height:191px;touch-action:pan-y}.legend{gap:8px;color:var(--muted);font-size:12px;margin-top:4px}.swatch{width:17px;height:2px;background:var(--aqua)}.charttip{font:11px var(--mono);color:var(--text);background:#1b2833;border:1px solid #42545d;border-radius:4px;padding:5px 8px;position:absolute;pointer-events:none;top:5px;transform:translateX(-50%)}.charttip[hidden]{display:none}
+.auto{color:var(--aqua);font:12px var(--mono)}.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.row span{color:var(--muted);font-size:14px}.row b{font:15px var(--mono);color:var(--text)}.coolrows{display:grid;gap:12px;margin-top:26px}.fan{margin:20px 0 0;border-top:1px solid var(--line);padding-top:18px}.fan .row b{color:var(--aqua)}.gauge{display:grid;grid-template-columns:repeat(32,1fr);gap:3px;margin:10px 0 9px;height:10px}.gauge i{background:#283842;border-radius:1px}.gauge .on{background:var(--aqua)}.caption{color:var(--muted);font:12px var(--mono)}.pool{border-top:1px solid var(--line);padding:21px 0 22px}.poolgrid{margin-top:16px;display:grid;align-items:center;grid-template-columns:2.1fr 1fr 1fr 1fr;gap:18px}.pool-name{gap:9px;font-weight:560;font-size:16px}.pool-name .dot{color:var(--green)}.endpoint{margin-top:4px;color:var(--muted);font:12px var(--mono);overflow-wrap:anywhere}.plabel{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}.pval{font:16px var(--mono)}.foot{color:#899caa;justify-content:space-between;border-top:1px solid var(--line);padding:15px 0 23px;font:11px var(--mono)}
+@media(min-width:1500px){.wrap{width:min(1320px,90vw)}canvas{height:230px}}
+@media(max-width:840px){.perf{padding-right:18px}.cool{padding-left:18px}.bodygrid{grid-template-columns:minmax(0,1.7fr) minmax(200px,1fr)}.metric{padding-left:17px}.tabs{gap:12px}.wrap{width:93%}}
+@media(max-width:640px){.wrap{width:calc(100% - 36px)}.bar{height:54px}.brand{font-size:21px}.brand img{width:29px;height:35px}.topmeta{font-size:10px;gap:8px}.topmeta span+span{padding-left:8px}.device{padding:23px 0 18px;align-items:flex-start}.dev-title{gap:8px}.device-meta{font-size:10px;gap:7px}.badge{font-size:10px;padding:2px 7px}.badge .dot{width:5px;height:5px}.profile{display:grid;gap:0;justify-items:end;font-size:11px}.metrics{grid-template-columns:1fr 1fr;padding:13px 0;row-gap:16px}.metric{padding-left:17px}.metric:nth-child(3){padding-left:0;border:0}.metric strong{font-size:32px}.metric small{font-size:13px}.measure{margin-top:2px}.metric-label{font-size:12px}.bodygrid{display:block;margin:20px 0}.perf{padding:0}.cool{padding:18px 0 0;margin-top:20px;border:0;border-top:1px solid var(--line)}.coolrows{margin-top:14px;gap:8px}.fan{margin-top:13px;padding-top:13px}.tabs{margin-top:8px;gap:20px}.chartwrap{margin-top:8px}canvas{height:166px}.poolgrid{grid-template-columns:1fr 1fr 1fr;gap:15px 8px}.poolgrid>div:first-child{grid-column:1/-1}.foot{gap:8px;font-size:10px}.pool{padding:16px 0}h1{font-size:28px}.dev-title{flex-wrap:wrap}h2{font-size:18px}}
+
+a {color:var(--cyan,#79e9ed)} button, select, summary, a {cursor:pointer}
+button,select {font:inherit} .bar button,.foot button,select {background:transparent;color:inherit;border:1px solid #324150;border-radius:6px;padding:5px 9px}
+select option {background:#17212b}.topmeta,.tools {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.metric {text-align:left;background:transparent;border:0;color:inherit}.metric[aria-pressed=true] .metric-label {color:#79e9ed}
+.metric:focus-visible,.tabs button:focus-visible {outline:2px solid #79e9ed}.bodygrid>* {min-width:0}
+canvas {width:100%;display:block}.chartwrap {height:auto}.chartwrap canvas {height:160px}
+.gauge {display:block;background:#26323f!important;height:4px;overflow:hidden}.gauge:after,.gauge:before{display:none!important}.gauge i{display:block;height:100%;background:#78e5db}
+.endpoint,.pval,.version {overflow-wrap:anywhere}.poolgrid>div{min-width:0}.details {padding:12px 0;border-top:1px solid #2c3540}
+.detailgrid {display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0 22px}
+.warm-controls{display:flex;gap:1rem;align-items:center}.foot {align-items:center;gap:10px;flex-wrap:wrap}
+.mask,.loading{display:none;position:fixed;inset:0;background:#101820e8}.loading{align-items:center;justify-content:center}
+.warning {color:#ffd390}.brand {text-decoration:none}.bar{height:auto;min-height:58px}.tools a {text-decoration:none}
+@media(max-width:640px){.bar{padding:10px 0;gap:8px;flex-wrap:wrap}.topmeta{flex-wrap:wrap;gap:6px}.tools{gap:10px}.legend,.caption{overflow-wrap:anywhere}}
+.pool-list{display:grid;margin:12px 0}.pool-line{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.8fr) minmax(0,1.2fr) minmax(0,1fr);align-items:center;border-top:1px solid #2c3540;padding:10px 0;gap:12px}.pool-line strong,.pool-line small{display:block;overflow-wrap:anywhere}.pool-line small{color:#a8b9cd}.pool-line .live{color:#7ce5da}@media(max-width:640px){.pool-line{grid-template-columns:minmax(0,1.6fr) 1fr;gap:6px}.pool-line .shares{grid-column:auto}}
+</style></head>
+<body>
+<header><div class="wrap bar">
+    <a class="brand" href="dashboard.html"><img src="nexus-logo.png" alt="">NexusOS</a>
+    <nav class="tools" aria-label="Miner controls"><a href="pools.html">Pools</a><a href="controls.html">Settings</a><a href="upgrade.html">Firmware</a></nav>
+</div></header>
+<main class="wrap">
+<section class="device"><div><div class="dev-title"><h1 class="header-name">Nano 3S</h1><span class="badge"><i class="dot header-status"></i><span class="header-status-text">Connecting</span></span></div>
+<p class="device-meta">Uptime <span><b class="elapsed-days">—</b>d <b class="elapsed-hours">—</b>h <b class="elapsed-mins">—</b>m <b class="elapsed-secs">—</b>s</span></p></div>
+<div class="profile">Power mode <b class="card-current-mode-text">—</b></div></section>
+<section class="metrics" aria-label="Live readings and chart metric"><button class="metric" data-series="hash" aria-pressed="true"><span class="metric-label">Hashrate</span><span class="measure"><strong class="card-current-realhash-text">—</strong><small>TH/s</small></span></button>
+<button class="metric" data-series="power" aria-pressed="false"><span class="metric-label">Power draw</span><span class="measure"><strong class="card-current-power-text">—</strong><small>W</small></span></button>
+<button class="metric" data-series="efficiency" aria-pressed="false"><span class="metric-label">Efficiency</span><span class="measure"><strong class="efficiency">—</strong><small>J/TH</small></span></button>
+<button class="metric" data-series="temp" aria-pressed="false"><span class="metric-label">Hottest ASIC</span><span class="measure"><strong class="chip-temp">—</strong><small>°C</small></span></button></section>
+<div class="bodygrid">
+<section class="perf"><div class="sectionhead"><h2>Performance</h2><label>Range <select id="trend-range"><option value="1">1 minute</option><option value="5">5 minutes</option><option value="15" selected>15 minutes</option></select></label></div>
+<div class="chartwrap"><canvas id="performance-chart" role="img" aria-label="Live performance history"></canvas></div>
+<div class="legend"><i class="swatch"></i><span id="trend-event">Waiting for samples</span></div>
+<p class="caption" id="speed-reading">Waiting for ASIC speed measurement</p></section>
+<section class="cool"><div class="sectionhead"><h2>Cooling</h2><a href="controls.html">Adjust</a></div>
+<div class="coolrows"><div class="row "><span>ASIC target (°C)</span><b class="asic-target">—</b></div>
+<div class="row "><span>Hottest ASIC (°C)</span><b class="hotspot">—</b></div>
+<div class="row "><span>Board temperature (°C)</span><b class="board-temp">—</b></div></div>
+<div class="fan card-fan"><div class="row"><span>Fan duty</span><b id="fan-duty">—</b></div><div class="gauge"><i id="fan-bar"></i></div>
+<span class="caption"><b class="card-current-fan-text">—</b> <span class="card-sub-fan-text">RPM</span></span></div>
+<p class="warning" id="cool-warning" role="status"></p></section></div>
+<section class="pool" id="pool-session"><div class="sectionhead"><h2>Mining pools</h2><span class="card-head-sub-title">Pool <span>—</span></span></div>
+<div class="pool-list" id="pool-list"></div><div class="poolgrid" id="pool-summary"><div><div class="pool-name" id="pool-phase">Waiting for pool data</div><div class="endpoint card-pool-address-text">—</div><div class="endpoint card-pool-worker-text">—</div></div>
+<div><span class="plabel">Accepted shares</span><b class="pval card-accepted-worker-text">—</b></div><div><span class="plabel">Rejected shares</span><b class="pval" id="reject-count">—</b></div><div><span class="plabel">Last share</span><b class="pval" id="pool-share-age">—</b></div></div></section>
+<details class="details" id="cooling-history"><summary>Cooling history</summary><p class="caption">Hottest ASIC and target (°C) · Fan duty (%) · Selected chart range</p><canvas id="cool-history" aria-label="Cooling history" role="img"></canvas><p class="caption" id="cool-key"></p></details>
+<details class="details" id="warmup"><summary>Boot warm-up comparison</summary><p class="caption">First 25 minutes after power-on, aligned by uptime.</p>
+<div class="warm-controls"><label>Reading <select id="warm-metric"><option value="1">Hashrate (TH/s)</option><option value="2">ASIC clock (MHz)</option><option value="3">Power (W)</option></select></label><span id="warm-state" role="status"></span></div><canvas id="warm-chart" aria-label="Current and previous boot history" role="img"></canvas></details>
+<details class="details"><summary>Device details</summary><div class="detailgrid"><div class="row "><span>Working status</span><b class="card-current-status-text">—</b></div>
+<div class="row "><span>Average hashrate (TH/s)</span><b class="card-current-avghash-text">—</b></div>
+<div class="row "><span>Rejected (%)</span><b class="card-current-reject-text">—</b></div>
+<div class="row card-asic"><span>ASIC status</span><b class="card-current-asic-text">—</b></div>
+<div class="row card-power"><span>Power supply</span><b class="card-current-powerstatus-text">—</b></div>
+<div class="row "><span>Pool latency (ms)</span><b class="card-current-ping-text">—</b></div>
+<div class="row "><span>MAC address</span><b class="macaddress">—</b></div>
+<div class="row "><span>Firmware</span><b class="version">—</b></div></div></details>
+<footer class="foot"><span><span class="header-load-text">Last updated</span> <span class="header-load-time">—</span></span><span class="tools">
+<button onclick="updateDashboard()">Refresh</button><button onclick="reboot()">Reboot</button><button onclick="logout()">Sign out</button></span></footer>
+</main><div class="mask"></div><div class="loading" role="status">Restarting miner…</div>
+</body>
+<script src="performance.js"></script>
+<script>
+    function $(element) {
+        return document.querySelector(element);
+    }
+    function getCurrentFormattedTime() {
+        const now = new Date();
+
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+
+        const hours = String(now.getHours()).padStart(2, '0');
+        const mins = String(now.getMinutes()).padStart(2, '0');
+        const secs = String(now.getSeconds()).padStart(2, '0');
+
+        return `${year}/${month}/${day} ${hours}:${mins}:${secs}`;
+    }
+    function convertTime(utime) {
+        const days = Math.floor(utime / (24 * 3600));
+        utime %= 24 * 3600;
+        const hours = Math.floor(utime / 3600);
+        utime %= 3600;
+        const mins = Math.floor(utime / 60);
+        const secs = utime % 60;
+        return { days, hours, mins, secs };
+    }
+
+
+    function clearCookie(name) {
+        document.cookie = name + "=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+    }
+
+    let currentVersion = '';
+    function formatPoolRate(ths) {
+        if (!Number.isFinite(ths) || ths < 0) return '—';
+        if (ths > 0 && ths < 1)
+            return (ths * 1000).toLocaleString(undefined, {maximumFractionDigits: 2}) + ' GH/s';
+        return ths.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' TH/s';
+    }
+
+    function renderPoolList(d) {
+        const list=document.getElementById('pool-list');
+        list.textContent='';
+        const split=d?.pool_mode==='split';
+        document.getElementById('pool-summary').style.display=split?'none':'';
+        $('.card-head-sub-title').style.display=split?'none':'';
+        if (!d) return;
+        for (let i=1;i<=4;i++) {
+            const url=d['pool'+i];
+            if (!url) continue;
+            const s=d['pool_stats'+i];
+            const row=document.createElement('div');
+            row.className='pool-line';
+            function cell(label,value,cls='') {
+                const group=document.createElement('div');
+                group.className=cls;
+                const title=document.createElement('strong'), detail=document.createElement('small');
+                title.textContent=label; detail.textContent=value;
+                group.appendChild(title); group.appendChild(detail); row.appendChild(group);
+                return group;
+            }
+            const role=split?'Split · '+d['percent'+i]+'%':i===1?'Primary':i===2?'Failover':'Fallback';
+            cell(role,url.replace(/^stratum\+tcp:\/\//,''));
+            const state=!s?'Awaiting data':s.dead?'Offline':split ?
+                s.active && s.chips>0?'Mining':s.active?'Connected':'Waiting' :
+                s.active?'Active':i===1?'Waiting':'Standby';
+            cell(state,split && s ? s.chips+(s.chips===1?' chip':' chips') : d['worker'+i]||'',s?.active?'live':'');
+            const rateGroup = cell(formatPoolRate(s?.local_ths_5m), 'Miner hashrate · 5 min', 'pool-rate');
+            const accepted = document.createElement('small');
+            accepted.textContent = 'Pool accepted · ' + formatPoolRate(s?.accepted_ths_5m);
+            accepted.title = 'Estimated from accepted share difficulty over the same five-minute window';
+            rateGroup.appendChild(accepted);
+            const diff = s?.share_difficulty;
+            const difficulty = document.createElement('small');
+            difficulty.textContent = 'Share difficulty · ' + (s?.active && Number.isFinite(diff) && diff > 0 ?
+                diff.toLocaleString(undefined, {maximumSignificantDigits: 12}) : '—');
+            rateGroup.appendChild(difficulty);
+            const age=s?.share_age;
+            cell(s?s.accepted+' accepted · '+s.rejected+' rejected':'—',
+                age==null?'': 'Last share '+(age<60?age+'s':Math.floor(age/60)+'m')+' ago','shares');
+            list.appendChild(row);
+        }
+    }
+    function dashboardCallback(req) {
+        renderPoolList(req);
+        $(".chip-temp").textContent = req?.chip_temp_c || "—";
+        $(".board-temp").textContent = req?.board_temp_c || "—";
+        $(".asic-target").textContent = req?.target_c || "—";
+        $(".hotspot").textContent = req?.chip_temp_c || "—";
+        $("#reject-count").textContent = req?.reject || "—";
+        NexusPerformance.update(req);
+        if (!req || !req.hwtype) return;
+        let device_name = req.hwtype;
+        if (device_name.indexOf("Nano3s") > 0) {
+            $('.header-name').innerHTML = "Avalon Nano 3S";
+        }
+
+        if (device_name.indexOf("Mini3") > 0) {
+            $('.header-name').innerHTML = "Avalon Mini 3";
+        }
+
+        if (device_name.indexOf("Q") > 0) {
+            $('.header-name').innerHTML = "Avalon Q";
+        }
+
+        const states = {"0":"Initializing", "1":"Mining", "2":"Idle", "3":"Fault"};
+        $(".header-status-text").textContent = states[req.sys_status] || "Unknown";
+        $(".header-status").style.backgroundColor = ({"1":"#26e68e", "3":"#ff9faa"})[req.sys_status] || "#a1aabd";
+
+        let elapsed = req.elapsed;
+        const elapsed_obj = convertTime(elapsed);
+        $(".elapsed-days").textContent = elapsed_obj.days;
+        $(".elapsed-hours").textContent = elapsed_obj.hours;
+        $(".elapsed-mins").textContent = elapsed_obj.mins;
+        $(".elapsed-secs").textContent = elapsed_obj.secs;
+
+        $(".card-current-mode-text").textContent =
+            ({"0":"Low", "1":"Medium", "2":"High"})[req.workingmode] || "—";
+        $(".card-current-status-text").textContent = states[req.workingstatus] || "Unknown";
+
+
+
+        let average_hash = req.average_hash;
+        $(".card-current-avghash-text").textContent = average_hash;
+
+        let rejected_percentage = req.rejected_percentage;
+        $(".card-current-reject-text").textContent = rejected_percentage;
+
+        const fanOk = parseInt(req.fan_status, 10) > 0 || req.fanr == "0";
+        $(".card-current-fan-text").textContent = fanOk ? req.fan_status : "Error";
+        $(".card-sub-fan-text").style.display = fanOk ? "inline" : "none";
+        $(".card-fan").style.backgroundColor = fanOk ? "" : "var(--fault-surface)";
+
+        const asicOk = req.asic_status == "0";
+        $(".card-current-asic-text").textContent = asicOk ? "Fine" : "Error";
+        $(".card-asic").style.backgroundColor = asicOk ? "" : "var(--fault-surface)";
+        $(".card-current-ping-text").textContent = req.ping;
+
+        const supplyOk = req.power_status == "0";
+        $(".card-current-powerstatus-text").textContent = supplyOk ? "Fine" : "Error";
+        $(".card-power").style.backgroundColor = supplyOk ? "" : "var(--fault-surface)";
+
+        let current_pool = req.current_pool;
+        let pool_status = req.pool_status == "0" ? "Inactive" : "Active";
+        let pool_status_color = req.pool_status == "0" ? "#ff9faa" : "#7ce5da";
+        let pool_title = $(".card-head-sub-title span");
+        let pool_status_span = document.createElement("span");
+        pool_status_span.style.marginLeft = "1rem";
+        pool_status_span.style.color = pool_status_color;
+        pool_status_span.textContent = pool_status;
+        pool_title.textContent = current_pool;
+        pool_title.appendChild(pool_status_span);
+
+        let address = req.address;
+        $(".card-pool-address-text").textContent = address;
+
+        let worker = req.worker;
+        $(".card-pool-worker-text").textContent = worker;
+
+        let accepted = req.accepted;
+        $(".card-accepted-worker-text").textContent = accepted;
+
+        let mac = req.mac;
+        $(".macaddress").textContent = mac;
+
+        let version = req.version;
+        currentVersion = version.split("_")[0];
+        $(".version").textContent = version;
+    }
+    function logout() {
+        let res = confirm("Are you sure you want to sign out?");
+        if (res) {
+            clearCookie("auth");
+            fetch("/api/v1/session", {method: "DELETE"}).finally(() => {
+                location.href = "login.html";
+            });
+        }
+    }
+    function reboot() {
+        let res = confirm("Are you sure you want to restart?");
+        if (res) {
+            fetch("/api/v1/system/reboot", {method: "POST"}).then(data => {
+                if (!data.ok) throw new Error("The device rejected the reboot request");
+                $('.mask').style.display = "block";
+                $('.loading').style.display = "flex";
+                setTimeout(() => {
+                    location.reload();
+                }, 30000);
+            }).catch(error => alert(error.message || "Reboot failed"));
+        }
+    }
+    function goPoolConfig() {
+        location.href = "pools.html";
+    }
+    function goUpgrade() {
+        location.href = "upgrade.html";
+    }
+    let refreshTimer;
+    let dashboardPending = false;
+    let retryDelay = 1000;
+
+    function updateDashboard() {
+        clearTimeout(refreshTimer);
+        if (document.hidden || dashboardPending) return;
+        dashboardPending = true;
+        const request = new XMLHttpRequest();
+        request.open("GET", "/api/v1/dashboard", true);
+        request.timeout = 6000;
+        request.onloadend = () => {
+            dashboardPending = false;
+            try {
+                const snapshot = request.status === 200 && JSON.parse(request.responseText);
+                if (!snapshot || !snapshot.hwtype) throw new Error("No telemetry");
+                dashboardCallback(snapshot);
+                $(".header-load-text").textContent = "Last updated";
+                $(".header-load-time").textContent = getCurrentFormattedTime();
+                retryDelay = 1000;
+            } catch {
+                $(".header-load-text").textContent = "Last update · retrying";
+                $(".header-status-text").textContent = "Waiting for data";
+                $(".header-status").style.backgroundColor = "#a1aabd";
+                $(".card-current-status-text").textContent = "Unknown";
+                dashboardCallback(null);
+                retryDelay = Math.min(retryDelay * 2, 15000);
+            }
+            if (!document.hidden) refreshTimer = setTimeout(updateDashboard, retryDelay);
+        };
+        request.send();
+    }
+    document.addEventListener("visibilitychange", updateDashboard);
+    updateDashboard();
+</script>
+
+</html>

@@ -1,0 +1,5 @@
+#!/bin/sh
+# SDK external signer: read one AUP signed header, write its binary signature.
+set -eu
+keydir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+exec openssl dgst -sha256 -sign "$keydir/nano3s-ota.pem"

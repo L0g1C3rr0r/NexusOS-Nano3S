@@ -1,0 +1,68 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NexusOS Wi-Fi Setup</title>
+<link rel="icon" type="image/png" href="nexus-logo.png">
+<link rel="stylesheet" href="nexus.css">
+</head><body class="nexus nx-auth-page"><main class="nx-auth">
+<span class="nx-brand"><img src="nexus-logo.png" alt="">NexusOS</span><h1>Connect your miner</h1>
+<p>Enter your home Wi-Fi details. Use a 2.4 GHz network compatible with the miner.</p>
+<form id="form"><label for="ssid">Wi-Fi network name</label>
+<input id="ssid" autocomplete="off" required>
+<label for="password">Wi-Fi password</label>
+<input id="password" type="password" autocomplete="off" minlength="8" maxlength="63" required>
+<div id="adminFields" hidden><label for="admin">Create your dashboard password</label>
+<input id="admin" type="password" autocomplete="new-password" minlength="12" maxlength="64">
+<p>Sign in as admin on your local network. Use 12–64 printable ASCII characters without commas.</p></div>
+<button id="submit" type="submit">Connect miner</button></form>
+<p id="status" role="status" aria-live="polite"></p>
+<p>Your device may disconnect from the setup network while the miner joins Wi-Fi. Check the miner's screen for its local address.</p>
+</main>
+<script>
+const form=document.getElementById('form'), ssid=document.getElementById('ssid');
+const password=document.getElementById('password'), submit=document.getElementById('submit');
+const status=document.getElementById('status');
+const admin=document.getElementById('admin');
+let setupSession;
+submit.disabled=true;
+async function loadSession(){
+    try{
+        const response=await fetch('/setup/session',{cache:'no-store'});
+        if(!response.ok)throw new Error('session');
+        const data=await response.json();
+        if(!/^[0-9a-f]{32}$/.test(data.token)||typeof data.passwordRequired!=='boolean')throw new Error('session');
+        setupSession=data;
+        document.getElementById('adminFields').hidden=!data.passwordRequired;
+        admin.required=data.passwordRequired;
+        submit.disabled=false;
+    }catch(error){status.textContent='Reconnect to the Wi-Fi shown on the miner and reload this page.';}
+}
+loadSession();
+form.addEventListener('submit',async event=>{
+    event.preventDefault();
+    if(!setupSession||submit.disabled)return;
+    const name=ssid.value, secret=password.value, nameBytes=new TextEncoder().encode(name);
+    if(!nameBytes.length||nameBytes.length>32||!/^[\x20-\x7e]{8,63}$/.test(secret)){
+        status.textContent='Enter a network name of up to 32 bytes and an 8–63 character Wi-Fi password.';return;
+    }
+    if(setupSession.passwordRequired&&(!/^[\x20-\x7e]{12,64}$/.test(admin.value)||admin.value.includes(','))){
+        status.textContent='Choose a dashboard password of 12–64 printable characters without commas.';return;
+    }
+    submit.disabled=true;status.textContent='Sending Wi-Fi details…';
+    try{
+        const fields=new URLSearchParams({ssid:name,password:secret});
+        if(setupSession.passwordRequired)fields.set('admin',admin.value);
+        const response=await fetch('/setup/network',{method:'POST',cache:'no-store',
+            headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8','X-Setup-Token':setupSession.token},
+            body:fields.toString()});
+        admin.value='';
+        password.value='';
+        if(!response.ok){status.textContent='Check the miner screen, then reload this page and try again.';return;}
+        setupSession=null;
+        status.textContent='Details received. Check the miner screen for its connection status and address.';
+    }catch(error){
+        password.value='';admin.value='';status.textContent='The connection was interrupted. Check the miner screen before trying again.';
+    }finally{submit.disabled=!setupSession;}
+});
+</script></body></html>

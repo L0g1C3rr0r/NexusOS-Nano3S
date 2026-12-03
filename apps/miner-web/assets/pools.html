@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: MIT -->
+<!--
+  Copyright (c) 2026, Canaan Creative Co., Ltd.
+
+  For the licensing terms, see the LICENSE file (MIT License).
+
+  NO WARRANTY. The Software is provided "AS IS", without warranty of any kind, express or
+  implied, including but not limited to the warranties of merchantability, fitness for a
+  particular purpose and non-infringement. In no event shall the authors or copyright
+  holders be liable for any claim, damages or other liability arising from, out of or in
+  connection with the Software or the use or other dealings in the Software.
+-->
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexusOS Mining Pools</title>
+    
+<link rel="icon" type="image/png" href="nexus-logo.png">
+<link rel="stylesheet" href="nexus.css">
+<style>.pool-panel [hidden]{display:none!important}</style>
+</head>
+
+<body class="nexus">
+    <div class="nx-shell">
+        <header class="nx-bar">
+            <div class="nx-bar-left"><a href="dashboard.html" class="nx-brand"><img src="nexus-logo.png" alt="">NexusOS</a>
+                <span class="header-name">Miner</span>
+                <span class="nx-state"><span class="header-status"></span><span class="header-status-text">Connecting</span></span>
+            </div>
+            <div class="nx-bar-right">
+                <span class="header-load-text">Last updated</span><span class="header-load-time">—</span>
+                <button type="button" class="nx-button" onclick="updateDashboard()">Refresh</button>
+                <button type="button" class="nx-button" onclick="logout()">Sign out</button>
+            </div>
+        </header>
+        <main class="nx-main">
+            <div class="nx-heading"><h1>Mining pools</h1><a href="dashboard.html" class="nx-link">← Dashboard</a></div>
+            <div class="nx-panel">
+                <form name="cgpoolform" action="/api/v1/pools" method="post" onsubmit="event.preventDefault(); window.submit()">
+                    <label>Mining mode <select name="mode" disabled onchange="switchProfile()"><option value="failover">Primary and backup</option><option value="split">Split mining</option></select></label>
+                    <p class="plan-help"></p>
+                    <section class="pool-panel pool-panel1">
+                        <h2>Primary pool</h2>
+                        <div class="pool-panel-input">
+                            <label>Pool address<input class="input-item input-url" name="pool1" type="text" placeholder="pool.example.com" onblur="extractPort(1)"></label>
+                            <label>Port<input name="port1" type="number" min="1" max="65535" step="1" inputmode="numeric"></label>
+                            <label>Worker<input class="input-item input-worker" name="worker1" type="text" autocomplete="off"></label>
+                            <label>Password<input class="input-item input-password" name="passwd1" type="password" autocomplete="new-password"></label>
+                        <label class="allocation" hidden>Allocation (%)<input name="percent1" type="number" min="1" max="100" step="1" inputmode="numeric" oninput="showTotal()"></label>
+                        </div>
+                    </section>
+                    <section class="pool-panel pool-panel2">
+                        <h2>Backup pool</h2>
+                        <div class="pool-panel-input">
+                            <label>Pool address<input class="input-item input-url" name="pool2" type="text" placeholder="pool.example.com" onblur="extractPort(2)"></label>
+                            <label>Port<input name="port2" type="number" min="1" max="65535" step="1" inputmode="numeric"></label>
+                            <label>Worker<input class="input-item input-worker" name="worker2" type="text" autocomplete="off"></label>
+                            <label>Password<input class="input-item input-password" name="passwd2" type="password" autocomplete="new-password"></label>
+                        <label class="allocation" hidden>Allocation (%)<input name="percent2" type="number" min="1" max="100" step="1" inputmode="numeric" oninput="showTotal()"></label>
+                        </div>
+                    </section>
+                    <section class="pool-panel pool-panel3">
+                        <h2>Pool 3</h2>
+                        <div class="pool-panel-input">
+                            <label>Pool address<input class="input-item input-url" name="pool3" type="text" placeholder="pool.example.com" onblur="extractPort(3)"></label>
+                            <label>Port<input name="port3" type="number" min="1" max="65535" step="1" inputmode="numeric"></label>
+                            <label>Worker<input class="input-item input-worker" name="worker3" type="text" autocomplete="off"></label>
+                            <label>Password<input class="input-item input-password" name="passwd3" type="password" autocomplete="new-password"></label>
+                        <label class="allocation" hidden>Allocation (%)<input name="percent3" type="number" min="1" max="100" step="1" inputmode="numeric" oninput="showTotal()"></label>
+                        </div>
+                    </section>
+                    <section class="pool-panel pool-panel4">
+                        <h2>Pool 4</h2>
+                        <div class="pool-panel-input">
+                            <label>Pool address<input class="input-item input-url" name="pool4" type="text" placeholder="pool.example.com" onblur="extractPort(4)"></label>
+                            <label>Port<input name="port4" type="number" min="1" max="65535" step="1" inputmode="numeric"></label>
+                            <label>Worker<input class="input-item input-worker" name="worker4" type="text" autocomplete="off"></label>
+                            <label>Password<input class="input-item input-password" name="passwd4" type="password" autocomplete="new-password"></label>
+                        <label class="allocation" hidden>Allocation (%)<input name="percent4" type="number" min="1" max="100" step="1" inputmode="numeric" oninput="showTotal()"></label>
+                        </div>
+                    </section>
+                    <p class="allocation-total" role="status"></p>
+                    <div class="nx-actions">
+                        <button type="submit" class="submit" disabled>Save pools</button>
+                    </div>
+                    <p class="pool-result" role="status"></p>
+                    <a class="pool-session-link" href="dashboard.html#pool-session" hidden>View active worker and shares →</a>
+                </form>
+            </div>
+        </main>
+    </div>
+</body>
+<script>
+    function $(element) {
+        return document.querySelector(element);
+    }
+    let legacyThird = false;
+    let loadedMode = 'failover';
+    let editingMode = 'failover';
+    const drafts = {};
+    let profileRequest = 0;
+    function extractPort(i) {
+        const address = cgpoolform['pool'+i], port = cgpoolform['port'+i];
+        const raw = address.value.trim();
+        if (!raw) return;
+        const m = /^(?:stratum\+tcp:\/\/)?(\[[\da-f:.]+\]|[^:\s/#?@]+)(?::(\d+))?(#xnsub)?$/i.exec(raw);
+        if (!m) return;
+        if (m[2] && port.value && m[2] !== port.value) return;
+        address.value = m[1]+(m[3]||'');
+        if (m[2]) port.value=m[2];
+    }
+    function currentDraft() {
+        const values = {saved:[...savedPools],legacyThird};
+        for (let i=1; i<=4; i++)
+            for (const key of ['pool','port','worker','passwd','percent'])
+                values[key+i]=cgpoolform[key+i].value;
+        return values;
+    }
+    function restoreDraft(values) {
+        for (let i=1; i<=4; i++) {
+            savedPools[i-1] = values.saved ? values.saved[i-1] : Boolean(values['pool'+i]);
+            for (const key of ['pool','port','worker','passwd','percent']) {
+                const value=values[key+i];
+                cgpoolform[key+i].value = key==='passwd' && value==='*' ? '' : value || '';
+            }
+            cgpoolform['passwd'+i].placeholder=savedPools[i-1] ? 'leave blank to keep the current password' : 'password';
+        }
+        for (let i=1;i<=4;i++) extractPort(i);
+        legacyThird = editingMode === 'failover' && Boolean(values.pool3);
+        changeMode();
+    }
+    async function switchProfile() {
+        const mode=cgpoolform.mode.value, request=++profileRequest;
+        drafts[editingMode]=currentDraft();
+        editingMode=mode;
+        if (drafts[mode]) { restoreDraft(drafts[mode]); $('.submit').disabled=false; return; }
+        restoreDraft({});
+        $('.submit').disabled=true;
+        cgpoolform.mode.disabled=true;
+        try {
+            const r=await fetch('/api/v1/pools/inactive',{cache:'no-store'});
+            if (!r.ok) throw Error();
+            const profile=await r.json();
+            if (profile.pool_mode !== mode) throw Error();
+            if (request===profileRequest) { restoreDraft(profile); $('.submit').disabled=false; }
+        } catch {
+            editingMode=loadedMode;
+            cgpoolform.mode.value=loadedMode;
+            restoreDraft(drafts[loadedMode] || {});
+            $('.pool-result').textContent='Could not read the saved profile. Refresh and try again.';
+            $('.submit').disabled=false;
+        } finally { cgpoolform.mode.disabled=false; }
+    }
+    function showTotal() {
+        const split = cgpoolform.mode.value === 'split';
+        let total = 0;
+        for (let i = 1; i <= 4; i++) total += Number(cgpoolform['percent' + i].value || 0);
+        $('.allocation-total').textContent = split ? total + '% of 100% allocated' : '';
+    }
+    function changeMode() {
+        const split = cgpoolform.mode.value === 'split';
+        for (let i = 1; i <= 4; i++) {
+            const panel = $('.pool-panel' + i);
+            const visible = split || i <= 2 || (legacyThird && i === 3);
+            panel.hidden = !visible;
+            panel.style.display = visible ? '' : 'none';
+            $('.pool-panel' + i + ' h2').textContent = split ? 'Split pool ' + i :
+                ['Primary pool', 'Backup pool', 'Existing third fallback'][i - 1] || '';
+            $('.pool-panel' + i + ' .allocation').hidden = !split;
+            cgpoolform['percent' + i].disabled = !split;
+            for (const key of ['pool','port','worker','passwd']) cgpoolform[key + i].disabled = !visible;
+        }
+        $('.plan-help').textContent = split
+            ? 'Set each pool’s share of the chips. Fractional allocations adjust over time. Leave unused rows empty.'
+            : 'The backup takes over when the primary is unavailable.';
+        showTotal();
+    }
+
+    function getCurrentFormattedTime() {
+        const now = new Date();
+
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+
+        const hours = String(now.getHours()).padStart(2, '0');
+        const mins = String(now.getMinutes()).padStart(2, '0');
+        const secs = String(now.getSeconds()).padStart(2, '0');
+
+        return `${year}/${month}/${day} ${hours}:${mins}:${secs}`;
+    }
+    function AJAX(url, callback) {
+        var req = AJAX_init();
+        req.onreadystatechange = AJAX_processRequest;
+        function AJAX_init() {
+            if (window.XMLHttpRequest) {
+                return new XMLHttpRequest();
+            } else {
+                if (window.ActiveXObject) {
+                    return new ActiveXObject("Microsoft.XMLHTTP");
+                }
+            }
+        }
+        function AJAX_processRequest() {
+            if (req.readyState == 4) {
+                if (req.status == 200) {
+                    if (callback) {
+                        callback(req.responseText);
+                    }
+                }
+            }
+        }
+        this.doGet = function () {
+            req.open("GET", url, true);
+            req.send(null);
+        };
+        this.doPost = function (body) {
+            req.open("POST", url, true);
+            req.setRequestHeader(
+                "Content-Type",
+                "application/x-www-form-urlencoded"
+            );
+            req.setRequestHeader("ISAJAX", "yes");
+            req.send(body);
+        };
+    }
+
+    function clearCookie(name) {
+        document.cookie = name + "=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+    }
+
+    let getDashboardTimer = null;
+    const savedPools = [false, false, false, false];
+    function dashboardCallback(req) {
+        if (req && req.hwtype) {
+            if (getDashboardTimer) {
+                clearInterval(getDashboardTimer);
+            }
+
+            let device_name = req.hwtype;
+            if (device_name.indexOf("Nano3s") > 0) {
+                $('.header-name').innerHTML = "Avalon Nano 3S";
+            }
+
+            if (device_name.indexOf("Mini3") > 0) {
+                $('.header-name').innerHTML = "Avalon Mini 3";
+            }
+
+            const status = req.sys_status;
+            $(".header-status-text").textContent =
+                ({"0":"Initializing", "1":"Mining", "2":"Idle", "3":"Fault"})[status] || "Unknown";
+            $(".header-status").style.backgroundColor = ({"1":"#26e68e", "3":"#ff9faa"})[status] || "#a1aabd";
+
+            loadedMode = req.pool_mode === 'split' ? 'split' : 'failover';
+            editingMode = loadedMode;
+            legacyThird = loadedMode === 'failover' && !!req.pool3;
+            cgpoolform.mode.value = loadedMode;
+            for (let i = 1; i <= 4; i++) {
+                $('.pool-panel' + i + ' .input-url').value = req['pool' + i] || '';
+                $('.pool-panel' + i + ' .input-worker').value = req['worker' + i] || '';
+                const password = $('.pool-panel' + i + ' .input-password');
+                password.value = req['passwd' + i] === '*' ? '' : req['passwd' + i] || '';
+                cgpoolform['port'+i].value='';
+                extractPort(i);
+                savedPools[i - 1] = !!req['pool' + i];
+                password.placeholder = savedPools[i - 1] ? 'leave blank to keep the current password' : 'password';
+                cgpoolform['percent' + i].value = req['percent' + i] || '';
+            }
+            changeMode();
+            cgpoolform.mode.disabled = false;
+            $('.submit').disabled = false;
+        }
+    }
+    function logout() {
+        let res = confirm("Are you sure you want to sign out?");
+        if (res) {
+            clearCookie("auth");
+            fetch("/api/v1/session", {method: "DELETE"}).finally(() => {
+                location.href = "login.html";
+            });
+        }
+    }
+    function dashboard() {
+        location.href = "dashboard.html";
+    }
+    function submit() {
+
+        const split = cgpoolform.mode.value === 'split';
+        if (!split && !cgpoolform.pool1.value) {
+            alert('Enter a primary pool'); return;
+        }
+        let pools = [];
+        let total = 0;
+        const count = split ? 4 : legacyThird ? 3 : 2;
+        for (let i = 1; i <= count; i++) {
+            extractPort(i);
+            const host = cgpoolform['pool' + i].value;
+            const port = cgpoolform['port' + i].value;
+            if ((host || port) && (!/^(\[[\da-f:.]+\]|[^:\s/#?@]+)(#xnsub)?$/i.test(host) ||
+                    !/^\d{1,5}$/.test(port) || +port < 1 || +port > 65535)) {
+                alert('Enter a valid pool address and port from 1 to 65535 for pool ' + i);
+                return;
+            }
+            const pool = host ? 'stratum+tcp://' + host.replace(/(#xnsub)?$/, ':' + port + '$1') : '';
+            const worker = cgpoolform['worker' + i].value;
+            const passwd = cgpoolform['passwd' + i].value;
+            const value = cgpoolform['percent' + i].value;
+            if (split && (pool || worker || passwd || value)) {
+                const weight = Number(value);
+                if (!pool || !worker || !Number.isInteger(weight) || weight < 1 || weight > 100) {
+                    alert('Enter a pool, worker and whole percentage from 1 to 100 for split pool ' + i);
+                    return;
+                }
+                total += weight;
+            }
+            pools.push({pool, worker, passwd});
+        }
+        if (split && total !== 100) { alert('Pool allocations must total 100%'); return; }
+
+        let isCompletePool = true;
+        const updatedPools = pools.filter((pool, index) => {
+            const hasSomeData = pool.pool || pool.worker || pool.passwd;
+            const isComplete = pool.pool && pool.worker && (pool.passwd || savedPools[index]);
+            const isEmpty = !pool.pool && !pool.worker && !pool.passwd;
+
+            if (hasSomeData && !isComplete) {
+                alert(`Pool #${index + 1} configuration options cannot be empty`);
+                isCompletePool = false;
+            }
+
+            return !isEmpty;
+        });
+
+        pools = updatedPools;
+
+        if (pools.length == 0) {
+            alert("Pool configuration options cannot be empty");
+            return;
+        }
+
+        if (!isCompletePool) {
+            return;
+        }
+
+        const bytes = value => new TextEncoder().encode(value).length;
+        if (pools.some(({pool, worker, passwd}) => bytes(pool) > 256 || bytes(worker) > 128 || bytes(passwd) > 128)) {
+            alert("Pool URL must be at most 256 bytes; worker and password at most 128 bytes");
+            return;
+        }
+        if (pools.some(({ pool }) => pool.startsWith("stratum+tls://") || pool.startsWith("stratum+ssl://"))) {
+            alert("stratum+tls:// and stratum+ssl:// are not supported; use stratum+tcp://");
+            return;
+        }
+        if (!pools.every(({ pool }) => pool.startsWith("stratum+tcp://"))) {
+            alert("Pool address must start with stratum+tcp://");
+            return;
+        }
+
+        if (pools.some(({ pool, worker, passwd }) =>
+            pool.includes(",") || worker.includes(",") || passwd.includes(","))
+        ) {
+            alert("Content cannot contain commas ','");
+            return;
+        }
+
+        if (pools.some(({ pool, worker, passwd }) =>
+            pool.includes("'") || worker.includes("'") || passwd.includes("'"))
+        ) {
+            alert("Content cannot contain single quotes '");
+            return;
+        }
+
+        if (pools.some(({ pool, worker, passwd }) =>
+            pool.includes("\"") || worker.includes("\"") || passwd.includes("\""))
+        ) {
+            alert("Content cannot contain double quotes \"");
+            return;
+        }
+
+        if (pools.some(({ pool, worker, passwd }) =>
+            pool.includes("<") || worker.includes("<") || passwd.includes("<"))
+        ) {
+            alert("Content cannot contain less than <");
+            return;
+        }
+
+        if (pools.some(({ pool, worker, passwd }) =>
+            pool.includes(">") || worker.includes(">") || passwd.includes(">"))
+        ) {
+            alert("Content cannot contain greater than >");
+            return;
+        }
+
+        cgpoolform.action = '/api/v1/pools';
+
+        const formData = new FormData(cgpoolform);
+        const params = new URLSearchParams();
+
+        for (const [key, value] of formData.entries()) {
+            if (key === 'mode' && legacyThird && !split && cgpoolform.pool3.value) continue;
+            if (key.startsWith('percent') && !split) continue;
+            params.append(key, value);
+        }
+
+        const urlEncodedData = params.toString();
+
+        const button = $('.submit'), result = $('.pool-result');
+        if (button.disabled) return;
+        button.disabled = true;
+        cgpoolform.mode.disabled = true;
+        result.textContent = 'Saving pools…';
+        return fetch(cgpoolform.action, {
+            method: cgpoolform.method,
+            body: urlEncodedData,
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded'
+            },
+        }).then(async response => {
+            const data = await response.json();
+            if (!response.ok || data.result !== 'ok')
+                throw new Error(data.reason || 'Saving the pool configuration failed');
+            for (let i = 0; i < savedPools.length; i++)
+                savedPools[i] = !!params.get('pool' + (i + 1));
+            legacyThird = !split && !!params.get('pool3');
+            loadedMode = split ? 'split' : 'failover';
+            cgpoolform.mode.disabled=false;
+            drafts[loadedMode]=currentDraft();
+            changeMode();
+            result.textContent = data.note;
+            $('.pool-session-link').hidden = false;
+        }).catch(error => { result.textContent = error.message; })
+          .finally(() => { button.disabled = false; cgpoolform.mode.disabled = false; });
+    }
+    function updateDashboard() {
+        let oUpdate;
+        oUpdate = new AJAX("/api/v1/dashboard?num=" + Math.random(),
+            function (t) {
+                try {
+                    dashboardCallback(JSON.parse(t))
+                } catch (e) {
+                    console.log("updateDashboard err:" + e.message)
+                }
+            });
+        oUpdate.doGet();
+        let loadtime = getCurrentFormattedTime();
+        $(".header-load-time").innerHTML = loadtime;
+    }
+
+    getDashboardTimer = setInterval(function () { updateDashboard() }, 3000);
+    updateDashboard();
+</script>
+
+</html>

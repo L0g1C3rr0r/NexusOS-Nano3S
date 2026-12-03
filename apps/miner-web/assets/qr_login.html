@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: MIT -->
+<!--
+  Copyright (c) 2026, Canaan Creative Co., Ltd.
+
+  For the licensing terms, see the LICENSE file (MIT License).
+
+  NO WARRANTY. The Software is provided "AS IS", without warranty of any kind, express or
+  implied, including but not limited to the warranties of merchantability, fitness for a
+  particular purpose and non-infringement. In no event shall the authors or copyright
+  holders be liable for any claim, damages or other liability arising from, out of or in
+  connection with the Software or the use or other dealings in the Software.
+-->
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexusOS QR Sign In</title>
+    
+    <script src="./qrcode.min.js"></script>
+<link rel="icon" type="image/png" href="nexus-logo.png">
+<link rel="stylesheet" href="nexus.css">
+</head>
+
+<body class="nexus nx-auth-page">
+    <main class="nx-auth login-container">
+        <span class="nx-brand"><img src="nexus-logo.png" alt="">NexusOS</span>
+        <h1>QR sign-in</h1><div class="qrcode-wrapper">
+            <div id="qrcode"></div>
+            <div class="qrcode-tip">Scan the QR Code with Your <a href="https://www.canaan.io/avalonfamily" target="_blank" rel="noopener">Avalon Family app</a></div>
+        </div>
+        <form name="loginform" action="/" method="get" style="display: none;"></form>
+    <p><a href="login.html">Sign in with password</a></p>
+    </main>
+</body>
+
+<script>
+    function AJAX(url, callback) {
+        var req = AJAX_init();
+        req.onreadystatechange = AJAX_processRequest;
+        function AJAX_init() {
+            if (window.XMLHttpRequest) {
+                return new XMLHttpRequest();
+            } else {
+                if (window.ActiveXObject) {
+                    return new ActiveXObject("Microsoft.XMLHTTP");
+                }
+            }
+        }
+        function AJAX_processRequest() {
+            if (req.readyState == 4) {
+                if (req.status == 200) {
+                    if (callback) {
+                        callback(req.responseText);
+                    }
+                }
+            }
+        }
+        this.doGet = function () {
+            req.open("GET", url, true);
+            req.send(null);
+        };
+        this.doPost = function (body) {
+            req.open("POST", url, true);
+            req.setRequestHeader(
+                "Content-Type",
+                "application/x-www-form-urlencoded"
+            );
+            req.setRequestHeader("ISAJAX", "yes");
+            req.send(body);
+        };
+    }
+
+    // A cookie set over HTTPS stays off plain HTTP.
+    function secureAttr() {
+        return location.protocol === "https:" ? "; Secure" : "";
+    }
+
+    function clearCookie(name) {
+        document.cookie = name + "=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/" + secureAttr() + ";";
+    }
+
+    let getAuthTimer = null;
+    let qrSession = "";
+    function getAuthCallback(req) {
+        if (req && req.auth && req.session) {
+            if (getAuthTimer) {
+                clearInterval(getAuthTimer);
+            }
+            try {
+                qrSession = req.session || "";
+                let plaintext = JSON.stringify({auth: req.auth, code: req.code});
+                renderQrcode(plaintext);
+            } catch (e) {
+                console.log("err:" + e.message)
+            }
+        }
+    }
+
+    function getCookieCallback(req) {
+        if (req && req.auth) {
+            location.href = "dashboard.html";
+        }
+    }
+
+    function getAuth() {
+        let oUpdate;
+        oUpdate = new AJAX("/api/v1/auth?num=" + Math.random(),
+            function (t) {
+                try {
+                    getAuthCallback(JSON.parse(t))
+                } catch (e) {
+                    console.log("get auth err:" + e.message)
+                }
+            });
+        oUpdate.doGet();
+    }
+
+    function renderQrcode(plaintext) {
+        let qrcode = new QRCode(document.getElementById("qrcode"), {
+            text: plaintext,
+            width: 120,
+            height: 120,
+            colorDark: "#000000",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.H
+        });
+    }
+
+    function checkLogin() {
+        if (!qrSession) return;
+        let oUpdate;
+        oUpdate = new AJAX("/api/v1/qr-login?num=" + Math.random(),
+            function (t) {
+                try {
+                    getCookieCallback(JSON.parse(t))
+                } catch (e) {
+                    console.log("check login err:" + e.message)
+                }
+            });
+        oUpdate.doPost("session=" + encodeURIComponent(qrSession));
+    }
+
+    function passwdLogin() {
+        loginform.submit();
+    }
+
+    setTimeout(() => {
+        getAuth()
+        getAuthTimer = setInterval(function () { getAuth() }, 5000);
+    }, 800);
+
+    setInterval(function () { checkLogin() }, 5000);
+    clearCookie("auth");
+    setTimeout(() => location.reload(), 290000);
+</script>
+
+</html>

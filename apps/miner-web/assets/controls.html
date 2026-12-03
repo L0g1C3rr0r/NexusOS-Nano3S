@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NexusOS Miner Settings</title>
+<link rel="icon" type="image/png" href="nexus-logo.png">
+<link rel="stylesheet" href="nexus.css">
+</head><body class="nexus"><div class="nx-shell"><header class="nx-bar"><a href="dashboard.html" class="nx-brand"><img src="nexus-logo.png" alt="">NexusOS</a></header>
+<main class="nx-settings"><div class="nx-heading"><h1>Miner settings</h1><a href="dashboard.html" class="nx-link">← Dashboard</a></div>
+<section class="panel"><h2>Power mode</h2><p class="muted">The miner applies its existing power-supply and thermal limits. The available mode may be capped by the power supply.</p><p id="runningMode">Current mode unavailable</p><label for="mode">Power profile</label><select id="mode"><option value="" selected disabled>Choose a mode</option><option value="0">Low</option><option value="1">Medium</option><option value="2">High</option></select><button id="modeApply" type="button">Apply power mode</button><p class="status" id="modeStatus" role="status"></p></section>
+<section class="panel"><h2>Front LEDs</h2><p class="muted">LED effects are set in day mode. Dark mode also turns off the miner's display.</p><label for="ledMode">Display and LED mode</label><select id="ledMode"><option value="" selected disabled>Choose a mode</option><option value="0">Day mode</option><option value="1">Dark mode</option></select><button id="ledModeApply" type="button">Apply display mode</button><p class="status" id="ledModeStatus" role="status"></p><label for="effect">Effect</label><select id="effect"><option value="" selected disabled>Choose an effect</option><option value="0">Off</option><option value="1">Steady</option><option value="2">Blink</option><option value="3">Breathe</option><option value="4">Color cycle</option></select><label for="color">Color</label><input id="color" type="color" value="#6ee7ed"><label for="brightness">Brightness (%)</label><input id="brightness" type="number" min="0" max="100" step="1" value="70"><button id="ledApply" type="button">Apply LED settings</button><p class="status" id="ledStatus" role="status"></p></section>
+<section class="panel"><h2>Dashboard password</h2><p class="muted">Choose a unique password. You will need it the next time you sign in.</p><label for="oldPassword">Current password</label><input id="oldPassword" type="password" autocomplete="current-password"><label for="newPassword">New password</label><input id="newPassword" type="password" autocomplete="new-password"><label for="confirmPassword">Confirm new password</label><input id="confirmPassword" type="password" autocomplete="new-password"><button id="passwordApply" type="button">Change password</button><p class="status" id="passwordStatus" role="status"></p></section>
+<section class="panel"><h2>Fan control</h2>
+<p id="fanLive">Reading fan and ASIC temperature…</p>
+<p>Automatic cooling adjusts fan speed to the hottest reported ASIC temperature. An unreachable target can leave the fan at full speed.</p>
+<label for="fanTarget">Target ASIC temperature (°C)</label><input id="fanTarget" type="number" min="50" max="100" step="1" placeholder="50–100">
+<button id="fanTargetApply" type="button">Use temperature target</button>
+<p>A manual minimum keeps the fan at or above the selected duty while mining.</p>
+<label for="fanPercent">Minimum fan duty (%)</label><input id="fanPercent" type="number" min="1" max="100" step="1" placeholder="1–100">
+<button id="fanApply" type="button">Apply minimum</button>
+<button id="fanAuto" type="button">Use power profile’s automatic cooling</button>
+<p id="fanStatus" class="status" role="status">Reading fan setting…</p>
+</section>
+<section class="panel"><h2>Miner clock</h2>
+<p id="currentZone" role="status">Reading the miner’s time zone…</p>
+<label for="zone">Time zone</label><input id="zone" type="text" maxlength="64" placeholder="America/Denver" autocomplete="off">
+<button id="zoneApply" type="button">Apply time zone</button>
+<p class="muted">Starts with this browser’s time zone. You can enter another city or region.</p>
+</section>
+<section class="panel" id="tuning"><h2>Automatic tuning</h2>
+<p>Compare the calibrated Low, Medium and High profiles for maximum stable hashrate. Each mode runs for at least 12 minutes. The miner rechecks the fastest mode before saving it. You can close this page during the test.</p>
+<button type="button" id="tuneStart">Start comparison</button>
+<button type="button" id="tuneCancel">Cancel tuning</button>
+<button type="button" id="tuneRead">Check progress</button>
+<p class="status" id="tuneStatus" role="status"></p>
+<div class="nx-table-wrap"><table class="nx-mode-table"><caption>Measured profiles</caption>
+<thead><tr><th scope="col">Profile</th><th scope="col">TH/s</th><th scope="col">W</th><th scope="col">J/TH</th><th scope="col">Peak °C</th><th scope="col">Rejected / total</th></tr></thead>
+<tbody id="mode-results"></tbody></table></div><p id="comparison-detail">Reading the last comparison…</p></section>
+</main></div>
+<script>
+async function sendSetting(path, command, parameter) {
+    const response = await fetch(path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({command, parameter})});
+    let data;
+    try { data = await response.json(); } catch (_) { throw new Error('The miner returned an unreadable response.'); }
+    const status = data && Array.isArray(data.STATUS) && data.STATUS[0];
+    if (!response.ok || !status || status.STATUS === 'E' || status.STATUS === 'F') throw new Error((status && status.Msg) || 'The miner rejected the setting.');
+    return status.Msg || 'Request accepted; check the miner status.';
+}
+const el = id => document.getElementById(id);
+async function readPowerMode() {
+    try {
+        const response = await fetch('/api/v1/dashboard', {cache:'no-store'});
+        if (!response.ok) throw new Error();
+        const snapshot = await response.json();
+        const name = ({'0':'Low','1':'Medium','2':'High'})[snapshot.workingmode];
+        el('runningMode').textContent = name ? 'Current mode: ' + name : 'Current mode unavailable';
+        const reading = (v, unit) => v != null && v !== '' && Number.isFinite(Number(v)) && Number(v) >= 0 ? v + unit : '—';
+        el('fanLive').textContent = 'Fan duty ' + reading(snapshot.fanr, '%') + ' · ' +
+            reading(snapshot.fan_status, ' RPM') + ' · ASIC ' + reading(snapshot.chip_temp_c, '°C');
+    } catch {
+        el('runningMode').textContent = 'Current mode unavailable';
+        el('fanLive').textContent = 'Fan readings unavailable';
+    }
+}
+async function refreshReadings() {
+    await readPowerMode();
+    setTimeout(refreshReadings, document.hidden ? 15000 : 3000);
+}
+refreshReadings();
+
+async function readComparison() {
+    try {
+        const response = await fetch('/api/v1/tuning/results', {cache: 'no-store'});
+        if (!response.ok) throw new Error();
+        const report = await response.json();
+        const rows = [0, 1, 2].map(i => {
+            const sample = report.modes.find(m => m.mode === i);
+            const row = document.createElement('tr');
+            const name = ['Low', 'Medium', 'High'][i];
+            const selected = report.winner === i;
+            if (selected) row.className = 'nx-winning-mode';
+            const values = sample && sample.ths > 0 ? [
+                sample.ths.toFixed(2), sample.watts.toFixed(1), (sample.watts / sample.ths).toFixed(1),
+                sample.peak_temp_c, sample.rejected + ' / ' + (sample.rejected + sample.accepted)
+            ] : Array(5).fill('—');
+            [name + (selected ? ' · Selected' : ''), ...values].forEach((value, j) => {
+                const cell = document.createElement(j ? 'td' : 'th');
+                if (!j) cell.scope = 'row';
+                cell.textContent = value;
+                row.appendChild(cell);
+            });
+            return row;
+        });
+        el('mode-results').replaceChildren(...rows);
+        el('comparison-detail').textContent = report.winner >= 0
+            ? report.status + ' It led on sustained hashrate and passed the repeat run.'
+            : report.status === 'Idle' ? 'Start a comparison to measure eligible profiles.' : report.status;
+    } catch {
+        el('comparison-detail').textContent = 'Comparison results are unavailable.';
+    }
+}
+let comparisonTimer;
+async function refreshComparison() {
+    clearTimeout(comparisonTimer);
+    if (document.hidden) return;
+    await readComparison();
+    if (!document.hidden) comparisonTimer = setTimeout(refreshComparison, 10000);
+}
+document.addEventListener('visibilitychange', refreshComparison);
+refreshComparison();
+async function updateFan(request) {
+    const status = el('fanStatus');
+    el('fanAuto').disabled = el('fanApply').disabled = el('fanTargetApply').disabled = true;
+    try {
+        let expected;
+        if (request !== 'get') {
+            expected = request === 'auto' ? 'Automatic' : request.startsWith('target-') ?
+                'Automatic target ' + request.slice(7) + ' C' : 'Manual minimum ' + request + '%';
+            status.textContent = 'Applying fan setting…';
+            await sendSetting('/api/v1/fan', 'fan-min', request);
+        }
+        for (let i = 0; i < 6; i++) {
+            const msg = await sendSetting('/api/v1/fan', 'fan-min', 'get');
+            const current = msg.replace(/^ASC \d+ set info: /, '');
+            if (!expected || current === expected) {
+                status.textContent = current.replace(/(\d+) C$/, '$1°C');
+                return;
+            }
+            if (i === 5) throw new Error('Change unconfirmed. Miner reports ' + current + '.');
+            await new Promise(resolve => setTimeout(resolve, 500));
+        }
+    } catch (error) { status.textContent = error.message; }
+    finally { el('fanAuto').disabled = el('fanApply').disabled = el('fanTargetApply').disabled = false; }
+}
+el('fanTargetApply').addEventListener('click', () => {
+    const value = el('fanTarget').value;
+    if (!/^(?:[5-9]\d|100)$/.test(value)) {
+        el('fanStatus').textContent = 'Enter a whole temperature from 50 to 100°C.';
+        return;
+    }
+    return updateFan('target-' + value);
+});
+el('fanAuto').addEventListener('click', () => updateFan('auto'));
+el('fanApply').addEventListener('click', () => {
+    const value = el('fanPercent').value;
+    if (!/^(?:[1-9]\d?|100)$/.test(value)) {
+        el('fanStatus').textContent = 'Enter a whole percentage from 1 to 100.';
+        return;
+    }
+    return updateFan(value);
+});
+updateFan('get');
+const zoneInput = el('zone'), zoneStatus = el('currentZone');
+zoneInput.value = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+async function readMinerZone() {
+    const response = await fetch('/api/v1/timezone', {cache: 'no-store'});
+    if (!response.ok) throw new Error('Could not read the miner’s time zone.');
+    const data = await response.json();
+    if (!data.timezone) throw new Error('The miner has not reported a time zone.');
+    return data.timezone;
+}
+let zoneEdited = false;
+readMinerZone().then(zone => {
+    if (!zoneEdited) zoneStatus.textContent = 'Current time zone: ' + zone;
+}).catch(error => { if (!zoneEdited) zoneStatus.textContent = error.message; });
+el('zoneApply').addEventListener('click', async () => {
+    const zone = zoneInput.value.trim(), button = el('zoneApply');
+    zoneEdited = true;
+    if (!zone) { zoneStatus.textContent = 'Enter a time zone.'; return; }
+    button.disabled = true;
+    try {
+        const response = await fetch('/api/v1/timezone', {
+            method: 'POST', body: new URLSearchParams({timezone: zone})
+        });
+        const data = await response.json();
+        if (!response.ok || data.result !== 'ok') throw new Error(data.reason || 'The miner rejected the time zone.');
+        const saved = await readMinerZone();
+        zoneStatus.textContent = 'Current time zone: ' + saved;
+    } catch (error) { zoneStatus.textContent = error.message; }
+    finally { button.disabled = false; }
+});
+for (const [id,action] of [['tuneStart','start'],['tuneCancel','cancel'],['tuneRead','get']]) {
+    el(id).addEventListener('click',async()=>{
+        const button=el(id), status=el('tuneStatus');
+        button.disabled=true;
+        try {
+            if(action!=='get')await sendSetting('/api/v1/mode','autotune',action);
+            const text=await sendSetting('/api/v1/mode','autotune','get');
+            status.textContent=text.replace(/^ASC \d+ set info: /,'');
+        }catch(error){status.textContent=error.message;}
+        finally{button.disabled=false;}
+    });
+}
+el('modeApply').addEventListener('click', async () => {
+    const button=el('modeApply'), status=el('modeStatus'), mode=el('mode').value;
+    if (!['0','1','2'].includes(mode)) { status.textContent='Select a valid mode.'; return; }
+    button.disabled=true; status.textContent='Applying…';
+    try {
+        status.textContent = await sendSetting('/api/v1/mode','workmode',mode);
+        await readPowerMode();
+    } catch(e) { status.textContent=e.message; } finally { button.disabled=false; }
+});
+el('ledModeApply').addEventListener('click', async () => {
+    const button=el('ledModeApply'), status=el('ledModeStatus'), mode=el('ledMode').value;
+    if (!['0','1'].includes(mode)) { status.textContent='Select a display mode.'; return; }
+    button.disabled=true; status.textContent='Applying…';
+    try { status.textContent=await sendSetting('/api/v1/led','ledmode',mode); } catch(e) { status.textContent=e.message; } finally { button.disabled=false; }
+});
+el('ledApply').addEventListener('click', async () => {
+    const button=el('ledApply'), status=el('ledStatus'), effect=el('effect').value, color=el('color').value, brightness=el('brightness').value;
+    if (!['0','1','2','3','4'].includes(effect) || !/^#[0-9a-f]{6}$/i.test(color) || !/^(100|[0-9]{1,2})$/.test(brightness)) { status.textContent='Check the effect, color and brightness.'; return; }
+    const channels=[1,3,5].map(i=>parseInt(color.slice(i,i+2),16));
+    button.disabled=true; status.textContent='Applying…';
+    try { status.textContent=await sendSetting('/api/v1/led','ledset',[effect,brightness,100,...channels].join('-')); } catch(e) { status.textContent=e.message; } finally { button.disabled=false; }
+});
+el('passwordApply').addEventListener('click', async () => {
+    const button=el('passwordApply'), status=el('passwordStatus');
+    const old=el('oldPassword').value, next=el('newPassword').value, confirm=el('confirmPassword').value;
+    const enc=new TextEncoder();
+    if(location.protocol!=='https:'){status.textContent='Open this page over HTTPS to change the password.';return;}
+    if(!old || enc.encode(old).length>64 || old.includes(',') || next!==confirm ||
+       enc.encode(next).length<12 || enc.encode(next).length>64 || /[\x00-\x1f\x7f,]/.test(next)){
+        status.textContent='Use a matching new password of 12–64 bytes without commas or control characters.';return;
+    }
+    button.disabled=true;status.textContent='Changing password…';
+    try {
+        const message=await sendSetting('/api/v1/password','password',old+','+next);
+        if(!message.includes('new password success set.'))throw new Error('unconfirmed');
+        status.textContent='Password changed. Sign in again with your new password.';
+    } catch (_) { status.textContent='Password change was not confirmed. Check your current password and try again.'; }
+    finally { el('oldPassword').value='';el('newPassword').value='';el('confirmPassword').value='';button.disabled=false; }
+});
+</script></body></html>
