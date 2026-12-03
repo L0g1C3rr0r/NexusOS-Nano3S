@@ -30,7 +30,7 @@ On RC11 and later, open **Firmware → Check for updates** to see the installed 
 
 </details>
 
-**RC12 is a hardware test candidate.** The signed images passed offline verification. The first physical RC11-to-RC12 upgrade, reboot and accepted mining shares on RC12 still need confirmation. RC12 builds its C and GCC runtime libraries from pinned sources. [RC12 downloads and changelog](https://github.com/L0g1C3rr0r/NexusOS-Nano3S/releases/tag/rc12) · [Runtime source record](docs/release/rc12/runtime-sources.md) · [Earlier RC10 hardware results](RELEASE-STATUS.md)
+**RC12 is a hardware test candidate.** A Nano 3S owner successfully upgraded from RC11 to RC12 using the dashboard’s GitHub updater. Confirmation of fresh accepted shares after the upgrade is pending. RC12 builds its C and GCC runtime libraries from pinned sources. [RC12 downloads and changelog](https://github.com/L0g1C3rr0r/NexusOS-Nano3S/releases/tag/rc12) · [Runtime source record](docs/release/rc12/runtime-sources.md) · [Earlier RC10 hardware results](RELEASE-STATUS.md)
 
 ## Build and verify
 
