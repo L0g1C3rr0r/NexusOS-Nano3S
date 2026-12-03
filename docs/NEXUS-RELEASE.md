@@ -20,4 +20,4 @@ python test/scripts/check_nexus_images.py NexusOS-Nano3S-RC10.kdimg \
   NexusOS-Nano3S-RC10.aup docs/keys/nexus-ota-public.pem --revision 10
 ```
 
-The release includes a SHA-256 file manifest. The OTA signature is the authentication check. The USB image and OTA contain matching firmware components; USB also initializes device data. The release includes the component and license manifests from the build. The SDK, component pins, patches, configurations and scripts in this repository provide the build inputs alongside the upstream sources referenced by its recipes.
+The release includes a SHA-256 file manifest. The OTA signature is the authentication check. The USB image and OTA contain matching firmware components; USB also initializes device data. See the [component source index](release/rc10/sources.md), [root filesystem licenses](release/rc10/rootfs-licenses.txt) and [application licenses](release/rc10/app-licenses.txt). The SDK, component pins, patches, configurations and scripts in this repository provide the build inputs alongside the upstream sources referenced by its recipes.

@@ -44,3 +44,15 @@ test/results/
 
 # Python bytecode
 __pycache__/
+
+# Local device data and release signing material
+/outputs/
+/work/
+/.codex-attachments/
+/.env
+/nexus-private/
+*.kdimg
+*.kdimg.gz
+*.aup
+*.key
+*-ota.pem
