@@ -4,11 +4,13 @@ NexusOS is community firmware for the Canaan Avalon Nano 3S. It provides a local
 
 **Who earns the first shares?** Once connected to the internet, a fresh installation mines Bitcoin for the NexusOS maintainer on Nexus Pool until you save your own pool and worker. A factory reset restores that default. To receive payouts yourself, open **Pools**, enter your pool's host and port and your own payout address or worker, save, then verify accepted shares with your pool. You can change pools while the miner is hashing. The [pool routing guide](POOL-ROUTING-REVIEW.md) lists the exact default.
 
-[Download RC10 and checksums](https://github.com/L0g1C3rr0r/NexusOS-Nano3S/releases/tag/rc10) · [Installation and recovery](FLASHING-AND-RECOVERY.md) · [Wi-Fi setup](CONNECTIVITY-AND-UPDATES.md)
+[RC10 release and available downloads](https://github.com/L0g1C3rr0r/NexusOS-Nano3S/releases/tag/rc10) · [Installation and recovery](FLASHING-AND-RECOVERY.md) · [Wi-Fi setup](CONNECTIVITY-AND-UPDATES.md)
 
 ![NexusOS dashboard with example mining data](docs/images/dashboard-preview.png)
 
-## Choose a release file
+## Installing a release
+
+The RC10 release page lists the files available for download. The tagged SDK can be built with the instructions below. For a prebuilt installation, use the matching signed release assets when available.
 
 | Starting point | File | What happens |
 | --- | --- | --- |
