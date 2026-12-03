@@ -27,6 +27,7 @@ do_build_fwpayload[depends] += "${@bb.utils.contains('MACHINE', 'k230-nano3s', \
 
 # fw_payload load and entry address.
 K230_NANO3S_FW_TEXT_START ?= "0x01000000"
+K230_NANO3S_FW_ISA ?= "rv64gc_xtheadc"
 
 do_build_fwpayload:k230-nano3s() {
     unset MAKEFLAGS MFLAGS GMAKEFLAGS MAKE_JOBSERVER_AUTH
@@ -45,7 +46,7 @@ do_build_fwpayload:k230-nano3s() {
         FW_PAYLOAD_OFFSET=0x200000 \
         FW_PAYLOAD_FDT_OFFSET=0x2000000 \
         FW_JUMP_ADDR=0x01200000 \
-        PLATFORM_RISCV_ISA=rv64gc_xtheadc \
+        PLATFORM_RISCV_ISA=${K230_NANO3S_FW_ISA} \
         KCFLAGS="-fno-stack-protector" \
         FW_OPTIONS=0x1 \
         all

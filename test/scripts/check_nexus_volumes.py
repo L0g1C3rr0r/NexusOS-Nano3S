@@ -54,13 +54,27 @@ def inspect_volume(partition, filename, expected, check):
         image_file.close()
 
 
-def main(path, revision=None):
+def main(path, revision=None, runtime_reference=None):
     with (gzip.open(path, "rb") if path.suffix == ".gz" else path.open("rb")) as usb:
         slots = usb_contents(usb.read())
     assets = {f"/usr/share/miner-web/www/{name}": (SDK/"apps/miner-web/assets"/name).read_bytes()
               for name in ("setup.html", "controls.html", "nexus-logo.png", "nexus.css", "dashboard.html", "upgrade.html",
                            "pools.html", "qr_login.html", "login.html", "performance.js")}
     defaults = {name: (SEED/name).read_bytes() for name in ("pools.conf","systemcfg.ini","wpa_supplicant.conf")}
+    runtime_files = {}
+    checked_runtime = set()
+    runtime_manifest = "/usr/share/common-licenses/license.manifest"
+    if runtime_reference is not None:
+        # The reference directory is populated from this build's glibc and
+        # libgcc packages before checking the independently packed flash image.
+        for binary in ("libc.so.6", "libgcc_s.so.1", "ld-linux-riscv64-lp64d.so.1"):
+            files = list(runtime_reference.rglob(binary))
+            require(len(files) == 1, f"Expected one reference file for {binary}")
+            file = files[0].resolve()
+            require(file.is_relative_to(runtime_reference.resolve()) and file.is_file(),
+                    f"Invalid reference package path for {binary}")
+            runtime_files["/" + file.relative_to(runtime_reference.resolve()).as_posix()] = file.read_bytes()
+        require(len(runtime_files) == 3, "Runtime package paths overlap")
     if revision is not None:
         require(re.fullmatch(r"[0-9]{2}", revision), "Expected a two-digit revision")
         js = (SDK/"apps/miner-web/assets/github-updates.js").read_bytes()
@@ -74,6 +88,15 @@ def main(path, revision=None):
     require(ini["syscfg"]["webpass"] == "0"*64, "First-run dashboard password sentinel")
 
     def root_check(name, data):
+        if name in runtime_files:
+            require(data == runtime_files[name], f"Packed runtime differs from release package: {name}")
+            checked_runtime.add(name)
+        if runtime_files and name == runtime_manifest:
+            recipes = set(re.findall(rb"^RECIPE NAME: (.+)$", data, re.MULTILINE))
+            require({b"glibc", b"libgcc"} <= recipes, "Missing source-built runtime providers")
+            require(not any(recipe.endswith(b"-external") for recipe in recipes),
+                    "External runtime provider in packed image")
+            checked_runtime.add(name)
         if name == "/usr/sbin/miner_web":
             if revision is not None:
                 require(b"github_install&" in data and b"/usr/bin/curl" in data and
@@ -121,6 +144,9 @@ def main(path, revision=None):
     with tempfile.TemporaryDirectory() as tmp:
         volume = Path(tmp)/"volume.ubi"
         root = inspect_volume(slots["rootfs_a"], volume, "ubi_rootfs_part", root_check)
+        if runtime_files:
+            require(checked_runtime == set(runtime_files) | {runtime_manifest},
+                    "Incomplete packed runtime comparison or missing regular license manifest")
         if revision is not None:
             require({"/usr/bin/curl", "/etc/ssl/certs/ca-certificates.crt"} <= root,
                     "Missing GitHub HTTPS downloader or CA bundle")
@@ -144,5 +170,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("usb", type=Path)
     parser.add_argument("--github-revision", help="check the packaged GitHub downloader and its two-digit UI revision")
+    parser.add_argument("--runtime-reference", type=Path, help="directory containing the extracted source-built glibc and libgcc release packages")
     args = parser.parse_args()
-    main(args.usb, args.github_revision)
+    main(args.usb, args.github_revision, args.runtime_reference)

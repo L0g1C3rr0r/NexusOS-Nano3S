@@ -22,6 +22,23 @@ python test/scripts/check_nexus_images.py NexusOS-Nano3S-RC10.kdimg \
 
 The release includes a SHA-256 file manifest. The OTA signature is the authentication check. The USB image and OTA contain matching firmware components; USB also initializes device data. See the [component source index](release/rc10/sources.md), [root filesystem licenses](release/rc10/rootfs-licenses.txt) and [application licenses](release/rc10/app-licenses.txt). The SDK, component pins, patches, configurations and scripts in this repository provide the build inputs alongside the upstream sources referenced by its recipes.
 
+## Building the RC12 candidate
+
+Build from the RC12 checkout in a fresh Yocto build directory. Use the release command above with `AUP_VER=12` and `-v=12`. Selecting `CANAAN_IMAGE_TYPE=nexus` selects the Nexus distribution. Its OpenEmbedded recipes build GCC 12.2, glibc 2.36 and binutils 2.39 from pinned sources. The SDK container also contains vendor tools for the stock build. The [Nexus distribution configuration](../build/yocto/meta-canaan/conf/distro/nexus-nano3s.conf) excludes the external runtime recipes and enables source archiving for GCC and glibc.
+
+Before signing off on a candidate, extract its generated glibc and libgcc runtime packages into a clean directory using `dpkg-deb -x` for each package. Include the package containing the dynamic loader if it was split out. With Python's `ubi-reader` package installed, check the unpacked runtime files against the packed USB image and run the signature check on the same image pair.
+
+```sh
+python3 test/scripts/check_nexus_volumes.py NexusOS-Nano3S-RC12.kdimg \
+  --github-revision 12 --runtime-reference /path/to/extracted-packages
+python3 test/scripts/check_nexus_images.py NexusOS-Nano3S-RC12.kdimg \
+  NexusOS-Nano3S-RC12.aup docs/keys/nexus-ota-public.pem --revision 12
+```
+
+Collect the patched source and recipe archives under `tmp-glibc/deploy/sources` for the chosen glibc and GCC recipes, both image license manifests, the build configuration and corresponding source for the other shipped components. Record checksums for the release assets and identify the source commit used for the build.
+
+For the Nano 3S hardware test, record the installed revision, active pools, fan setting and thermal target before the OTA. After reboot, verify the running revision, Wi-Fi reconnection, dashboard sign-in, LCD and saved settings. Compare accepted shares per active pool, sustained hashrate, fan RPM and ASIC temperature under the same pool and power settings. Keep credentials and device identifiers out of the public test record.
+
 ## Publishing a dashboard update
 
 Update the README feature list and the release's public changelog with every user-facing change. Describe how to use it, the first supported version and the scope of hardware testing. Review screenshots for private device and pool details.
