@@ -1,6 +1,6 @@
 # NexusOS for Avalon Nano 3S
 
-NexusOS is community firmware for the Canaan Avalon Nano 3S. It provides a local dashboard for Wi-Fi setup, pool selection, cooling, power modes, LEDs and signed firmware updates. The RC10 release targets hardware `N_MM1v1_X1` in the `MM319` family.
+NexusOS is community firmware for the Canaan Avalon Nano 3S. It provides a local dashboard for Wi-Fi setup, pool selection, cooling, power modes, LEDs and signed firmware updates. RC12 targets hardware `N_MM1v1_X1` in the `MM319` family.
 
 **Who earns the first shares?** Once connected to the internet, a fresh installation mines Bitcoin for the NexusOS maintainer on Nexus Pool until you save your own pool and worker. A factory reset restores that default. To receive payouts yourself, open **Pools**, enter your pool's host and port and your own payout address or worker, save, then verify accepted shares with your pool. You can change pools while the miner is hashing. The [pool routing guide](POOL-ROUTING-REVIEW.md) lists the exact default.
 
@@ -21,7 +21,7 @@ NexusOS is community firmware for the Canaan Avalon Nano 3S. It provides a local
 
 ![Two active split pools with per-pool hashrate, share difficulty and assigned chips, using example data](docs/images/split-preview.png)
 
-**In the RC11 candidate:** the dashboard announces newer installable GitHub releases. Open **Firmware** to compare the installed and latest published versions, read the changelog and choose **Download and install**. The miner downloads the signed image directly from the project. [GitHub update instructions](FLASHING-AND-RECOVERY.md)
+On RC11 and later, open **Firmware → Check for updates** to see the installed version, latest GitHub release and changelog. Choose **Download and install** to start the update. [GitHub update instructions](FLASHING-AND-RECOVERY.md)
 
 <details>
 <summary>Preview the GitHub flasher with an example release</summary>
@@ -30,11 +30,11 @@ NexusOS is community firmware for the Canaan Avalon Nano 3S. It provides a local
 
 </details>
 
-RC10 has been observed mining on a Nano 3S with two active pools. Its local release images passed signature, partition, settings-preservation and contents checks. The RC10 GitHub release is source-only. See the [release notes](RELEASE-STATUS.md) for the scope of testing.
+**RC12 is a hardware test candidate.** The signed images passed offline verification. The first physical RC11-to-RC12 upgrade, reboot and accepted mining shares on RC12 still need confirmation. RC12 builds its C and GCC runtime libraries from pinned sources. [RC12 downloads and changelog](https://github.com/L0g1C3rr0r/NexusOS-Nano3S/releases/tag/rc12) · [Runtime source record](docs/release/rc12/runtime-sources.md) · [Earlier RC10 hardware results](RELEASE-STATUS.md)
 
 ## Build and verify
 
-The public RC10 tag includes source code. When a release includes binaries, use its signed `.aup` for a dashboard update or its `.kdimg` for first installation and USB recovery. A full USB flash initializes settings and device-specific calibration. Back up your unit before using it. [Installation and recovery](FLASHING-AND-RECOVERY.md)
+Use the signed `.aup` for a dashboard update or the `.kdimg` for first installation and USB recovery. A full USB flash initializes settings and device-specific calibration. Back up your unit before using it. [Installation and recovery](FLASHING-AND-RECOVERY.md)
 
 The project is based on [Canaan's SDK at commit 07fe73f](https://github.com/Canaan-Creative/canaan_sdk_for_linux/tree/07fe73fae805007c8d84a268dfbbcb6ed669658f). Clone this repository, then fetch the pinned dependencies on a supported Linux builder with Docker.
 
