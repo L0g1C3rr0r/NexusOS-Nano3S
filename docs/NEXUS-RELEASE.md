@@ -51,4 +51,6 @@ Once images and corresponding sources are ready for public distribution, push th
 python3 test/scripts/draft_nexus_release.py rc11 /path/to/RC11 docs/release/rc11/notes.md
 ```
 
+For RC12, pass each of the five reviewed source archive filenames with a separate `--source-asset` option. The helper verifies the selected assets against the staged `SHA256SUMS.txt` when present, and includes the selected sources in the draft and checksum manifest.
+
 Review the draft's assets, corresponding sources and release notes on GitHub. Publish it as a regular release and mark it **Latest** when it is ready for owners. Keep test builds as prereleases. Treat published OTA assets as immutable and use a higher revision for corrections.

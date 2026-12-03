@@ -1,0 +1,2510 @@
+{
+  "attr": {
+    "inputs": [
+      {
+        "sha256": "bae1c6949b258a0d68001367ce0c741cebdacdd3b62965d17e5eb23cd78adaf8",
+        "uri": "https://download.savannah.gnu.org/releases/attr/attr-2.5.1.tar.gz"
+      },
+      {
+        "sha256": "897be625a63a34448d976960caf31138e033e7c3d197f3c9cc3bc8fd44d7d350",
+        "uri": "file://run-ptest"
+      }
+    ],
+    "license": "LGPL-2.1-or-later & GPL-2.0-or-later",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-support/attr/attr_2.5.1.bb",
+    "version": "2.5.1"
+  },
+  "avalon-miner": {
+    "inputs": [],
+    "license": "MIT & OFL-1.1",
+    "project_source": "apps/miner",
+    "recipe": "product/k230/miner/avalon-home/nano3s/recipes-apps/miner/avalon-miner_1.0.bb",
+    "version": "1.0"
+  },
+  "base-files": {
+    "inputs": [
+      {
+        "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "uri": "file://rotation"
+      },
+      {
+        "sha256": "2875235cd60dfdec24a78fd25073aba0d5127808ba54cd9128cd355df79192cc",
+        "uri": "file://nsswitch.conf"
+      },
+      {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "uri": "file://motd"
+      },
+      {
+        "sha256": "b97c230c49de8f8100e7fc34c0bf60d1b55c2f71bec69b38914d46dd37a12505",
+        "uri": "file://hosts"
+      },
+      {
+        "sha256": "83b331f98a128e1721c54be5c07bd38ad0d146e89cdecbe0eb53cbc23ff6b86a",
+        "uri": "file://host.conf"
+      },
+      {
+        "sha256": "170a2d5d76429c1494d2b5c62206a9bc82d513ea1bb0a7e6531c08c9ad504b04",
+        "uri": "file://profile"
+      },
+      {
+        "sha256": "184fd1ac95af5ad460ee875e9fddb4975e8720ee7d805d964c68d125573537be",
+        "uri": "file://shells"
+      },
+      {
+        "sha256": "f44729b17ba1f3391765830f580a1529324f632acf499ecf95e495a74584d49b",
+        "uri": "file://fstab"
+      },
+      {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "uri": "file://issue.net"
+      },
+      {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "uri": "file://issue"
+      },
+      {
+        "sha256": "a58074b4d1a36caebb6617d019643dd334f430332ad7ee63e1a55d9276b505ce",
+        "uri": "file://share/dot.bashrc"
+      },
+      {
+        "sha256": "ae9f94718cf33010670937eb2b92dcacf1f8c0f5ec51eca6ae3f1347c0b224db",
+        "uri": "file://share/dot.profile"
+      },
+      {
+        "sha256": "32b1062f7da84967e7019d01ab805935caa7ab7321a7ced0e30ebe75e5df1670",
+        "uri": "file://licenses/GPL-2"
+      }
+    ],
+    "license": "GPL-2.0-only",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-core/base-files/base-files_3.0.14.bb",
+    "version": "3.0.14"
+  },
+  "base-passwd": {
+    "inputs": [
+      {
+        "sha256": "5dfec6556b5a16ecf14dd3f7c95b591d929270289268123f31a3d6317f95ccea",
+        "uri": "https://launchpad.net/debian/+archive/primary/+files/base-passwd_3.5.52.tar.xz"
+      },
+      {
+        "sha256": "51fb58e4ce1178559e8273f4c95544fd39be519e09cbf0cc8d1eaa53df7b8d9e",
+        "uri": "file://0001-Add-a-shutdown-group.patch"
+      },
+      {
+        "sha256": "41d46b74220826422131f5b976bdaf7f1395dd80e390ed8038a856f5094f10f1",
+        "uri": "file://0002-Use-bin-sh-instead-of-bin-bash-for-the-root-user.patch"
+      },
+      {
+        "sha256": "06959dd4bf142bdf312915ef60da0aba12a060bbb60b089b4323ca53f79d62f5",
+        "uri": "file://0003-Remove-for-root-since-we-do-not-have-an-etc-shadow.patch"
+      },
+      {
+        "sha256": "3da800174b72f796d364e9d25bb7b8c06f6a4898c61c7c43b6af05c8f6dcd778",
+        "uri": "file://0004-Add-an-input-group-for-the-dev-input-devices.patch"
+      },
+      {
+        "sha256": "8719ae5dd58cd71db827dd8312d377bbb4558fcbe0750ca84874e9acfb690b3f",
+        "uri": "file://0005-Add-kvm-group.patch"
+      },
+      {
+        "sha256": "538e7838ff51e3b8e93599d0c11e866e0f4caa108fdd727734cec1b09195bb33",
+        "uri": "file://0006-Make-it-possible-to-build-without-debconf-support.patch"
+      },
+      {
+        "sha256": "2b8dd638f60ce8bebd889cd2a8b56878bd87fb9683ee2215ee3ebe17d0b4e9e2",
+        "uri": "file://0007-Make-it-possible-to-disable-the-generation-of-the-do.patch"
+      }
+    ],
+    "license": "GPL-2.0-only",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-core/base-passwd/base-passwd_3.5.52.bb",
+    "version": "3.5.52"
+  },
+  "binutils-cross-riscv64": {
+    "inputs": [
+      {
+        "revisions": {
+          "default": "e343b51459ca120ead1d1a0eda14dd7bd8849f4f"
+        },
+        "uri": "git://sourceware.org/git/binutils-gdb.git;branch=binutils-2_42-branch;protocol=https"
+      },
+      {
+        "sha256": "9e13a9331655e192eb603afb9ef036983182ff6268f93fca5fde34996625d54c",
+        "uri": "file://0004-Point-scripts-location-to-libdir.patch"
+      },
+      {
+        "sha256": "d9d7bc2108f2ff9e2da8ef0995b69556273d17b82e80e069a00c64d963e408f8",
+        "uri": "file://0005-don-t-let-the-distro-compiler-point-to-the-wrong-ins.patch"
+      },
+      {
+        "sha256": "3b6d7566aaa9a7baeed12754dff2410df26ff2c32b223851787175a1d6c59cf3",
+        "uri": "file://0006-warn-for-uses-of-system-directories-when-cross-linki.patch"
+      },
+      {
+        "sha256": "5e0338ef584b3232aa156eb7c732d065351f263a642736c71b9804731e819c7b",
+        "uri": "file://0007-fix-the-incorrect-assembling-for-ppc-wait-mnemonic.patch"
+      },
+      {
+        "sha256": "ceab7feba6444b5cf725452c11cc490a9c8904a27ae5847ce4e86ad22fa8bca2",
+        "uri": "file://0008-Use-libtool-2.4.patch"
+      },
+      {
+        "sha256": "8f6c5307ce9bca262fa6982ebb92ebdb54879439922212c01dffd0908f0c11a4",
+        "uri": "file://0009-Fix-rpath-in-libtool-when-sysroot-is-enabled.patch"
+      },
+      {
+        "sha256": "c1015710545861fc4ffb2f83b2251a1921a7b4d05601298f60d995dd7efeba5a",
+        "uri": "file://0010-sync-with-OE-libtool-changes.patch"
+      },
+      {
+        "sha256": "9413e6b6ae75b4ee06c02dd5b44ee248936e7ceb6f680217b1d45f4b96d65cee",
+        "uri": "file://0011-Check-for-clang-before-checking-gcc-version.patch"
+      },
+      {
+        "sha256": "d0a10b638bc2161a788429bb5ae30caeae9af59be2d775e27b8b58e768dfa6cf",
+        "uri": "file://0012-Only-generate-an-RPATH-entry-if-LD_RUN_PATH-is-not-e.patch"
+      },
+      {
+        "sha256": "3555311c5f2d1fc25cf48ec25f97dc1801d7b9745a422df08f4fff2f02d98af0",
+        "uri": "file://0013-Define-alignof-using-_Alignof-when-using-C11-or-newe.patch"
+      },
+      {
+        "sha256": "fdc9b190aa5803f48865ee7816beccbf2799d55908d731298d921b00bcac3bcf",
+        "uri": "file://0014-Remove-duplicate-pe-dll.o-entry-deom-targ_extra_ofil.patch"
+      },
+      {
+        "sha256": "4ef25e39ae5900e5abf78fbe32b853d699712ba3f683f0feed8988473bd6b110",
+        "uri": "file://0015-gprofng-change-use-of-bignum-to-bigint.patch"
+      },
+      {
+        "sha256": "8c7fb69238b262b58abed601446e87e90fe693f0ed36769e20c76b3a6071a8a5",
+        "uri": "file://0002-binutils-cross-Do-not-generate-linker-script-directo.patch"
+      }
+    ],
+    "license": "GPL-3.0-only",
+    "recipe": "build/yocto/meta-xuantie/recipes-devtools/binutils/binutils-cross_2.42.bb",
+    "version": "2.42"
+  },
+  "bluez5": {
+    "inputs": [
+      {
+        "sha256": "2565a4d48354b576e6ad92e25b54ed66808296581c8abb80587051f9993d96d4",
+        "uri": "https://cdn.kernel.org/pub/linux/bluetooth/bluez-5.65.tar.xz"
+      },
+      {
+        "sha256": "f5262734762b5c92f2a2eb534949e1a54fa687f019864706e89062b571d0b1d2",
+        "uri": "file://init"
+      },
+      {
+        "sha256": "e863e91b595ff55d4d663f3f13f1893dfbf4eafb3bd27016630364345ca038e1",
+        "uri": "file://run-ptest"
+      },
+      {
+        "sha256": "38638ed6caf5097d44c3bd3a12469d1a202160e343e4e354e934fde06119740d",
+        "uri": "file://0001-Allow-using-obexd-without-systemd-in-the-user-sessio.patch"
+      },
+      {
+        "sha256": "60d8c7d2db34228652fc4568edd6eeb22cc0d02a477092be47205034a5d618bc",
+        "uri": "file://0001-tests-add-a-target-for-building-tests-without-runnin.patch"
+      },
+      {
+        "sha256": "1e558938bfbc62cb19fe574fbb74cb8d0b02d491be7aa3c38e3d8a34f5b59997",
+        "uri": "file://0001-test-gatt-Fix-hung-issue.patch"
+      },
+      {
+        "sha256": "b8801d2c3be51d0f9d3bacb48e01c0eec76afe58bd5157b59f6183b21dcf7375",
+        "uri": "file://0001-gatt-database-drop-readable-gap-gatt.patch"
+      },
+      {
+        "sha256": "6956a6a23e0f8beb4d4f8cacff2b439fe0b7e76b082183c8f465709accf8c77c",
+        "uri": "https://git.openembedded.org/openembedded-core/plain/meta/recipes-connectivity/bluez5/bluez5/CVE-2023-27349.patch?id=adaebd54ea6f53bfbc093c3bdac4f02b0975cb15;downloadfilename=bluez5-CVE-2023-27349.patch;name=cve-2023-27349"
+      }
+    ],
+    "license": "GPL-2.0-or-later & LGPL-2.1-or-later",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-connectivity/bluez5/bluez5_5.65.bb",
+    "version": "5.65"
+  },
+  "busybox": {
+    "inputs": [
+      {
+        "sha256": "faeeb244c35a348a334f4a59e44626ee870fb07b6884d68c10ae8bc19f83a694",
+        "uri": "https://busybox.net/downloads/busybox-1.35.0.tar.bz2;name=tarball"
+      },
+      {
+        "sha256": "aef577c7c9a8e64e1c681ad51bdcd02066c338d25e70b556aa41c29659890e61",
+        "uri": "file://0001-depmod-Ignore-.debug-directories.patch"
+      },
+      {
+        "sha256": "7f238d696f3b9be32e9485419d645bf03a4074db814d624119fb5049ea383ffb",
+        "uri": "file://busybox-udhcpc-no_deconfig.patch"
+      },
+      {
+        "sha256": "5d5bd00f7ea95f0f0be8dc507ddb9348daaab12ef18cdde4cfc3b182b37b6c48",
+        "uri": "file://find-touchscreen.sh"
+      },
+      {
+        "sha256": "5a6e086a544630e10a916361b956a53eb030253d72e206cc1ed1f4d6eb926e65",
+        "uri": "file://busybox-cron"
+      },
+      {
+        "sha256": "e55db675865aaaef5eeb3b10cfa98917a0ae5b160785de7908bd1c3aeeab3c64",
+        "uri": "file://busybox-httpd"
+      },
+      {
+        "sha256": "a48215a7bf6ff35908ff49e66d2f2f3d1d6e6d310ca3811170a1437b84e12747",
+        "uri": "file://busybox-udhcpd"
+      },
+      {
+        "sha256": "61b6cb00935bfe02e72ba42f391dba731e5ecaf69a2edbb35aa0d0ea6f735807",
+        "uri": "file://default.script"
+      },
+      {
+        "sha256": "10bc230b10930fa98d62f9b2e67854d7b18cd2805261b3e63ad8c50ed8634b12",
+        "uri": "file://simple.script"
+      },
+      {
+        "sha256": "7cf6343bea1be0ee1a681391d97235df0f4992f2f0f89eb0fb4d3521a89b033d",
+        "uri": "file://hwclock.sh"
+      },
+      {
+        "sha256": "2d5746923647a60aa1b4e507e9239bd8f09157088a8a34a15dfcce86a27551a3",
+        "uri": "file://syslog"
+      },
+      {
+        "sha256": "ca23123b3d0d20544e9a1dea9c9c17f0839ada30f78e39264c78f825174f63d3",
+        "uri": "file://syslog-startup.conf"
+      },
+      {
+        "sha256": "1deaae973215411f452910484dcd9cdc3c78af4c39cb0e1592568001931f9e3d",
+        "uri": "file://syslog.conf"
+      },
+      {
+        "sha256": "aad4a98e70f55283ad0f3c3335b3b941bb06225ccc82c2e8aab999a0dddfa3dd",
+        "uri": "file://busybox-syslog.default"
+      },
+      {
+        "sha256": "0e0e90f930d55f33269ae7e8cbac491ced0654624d33e523840a7b013cdaaf12",
+        "uri": "file://mdev"
+      },
+      {
+        "sha256": "3cfa075240d4806efe2ef5052792c36396ba599033a7d72ba4f0a61684b2c09b",
+        "uri": "file://mdev.conf"
+      },
+      {
+        "sha256": "c9b5115bdbd9597eee9c2a5a467a14cf9cd166b8b3a10711ce30768d66a920d4",
+        "uri": "file://mdev-mount.sh"
+      },
+      {
+        "sha256": "7e52c6a82cce3aa51c02a8666b01f3a029f4e6a6ba6a25854d64b04a0d81eca7",
+        "uri": "file://defconfig"
+      },
+      {
+        "sha256": "013aef7d4587cbbe71087a914862c371fcfe17aa99f22f4d69b594036339ddc4",
+        "uri": "file://busybox-syslog.service.in"
+      },
+      {
+        "sha256": "a7f9193bb0141e7949d68ed4bde1b8af595d71696e653c50d80fd275bf5742e7",
+        "uri": "file://busybox-klogd.service.in"
+      },
+      {
+        "sha256": "cf3276fcaa6841f5377a8ffcfb8161636e03789fed299c56b8e220622f5cc1d6",
+        "uri": "file://fail_on_no_media.patch"
+      },
+      {
+        "sha256": "476b949bf0e902b7a6ee874d15b315e677c4b0f640666f3d8008e2ba21e14462",
+        "uri": "file://run-ptest"
+      },
+      {
+        "sha256": "d6b6c38ec7ffc5e4e95e6aadb9e97b82388ffbabbba423d6a452a5ff78b2c397",
+        "uri": "file://inetd.conf"
+      },
+      {
+        "sha256": "4e900fa99c95e0ad3c227da9321f25d459941bc0b583310eea302d5276cc3586",
+        "uri": "file://inetd"
+      },
+      {
+        "sha256": "6469071136686c6558e220d2ef280f92d4e625e6d3b522a5cab357937ef8ab7b",
+        "uri": "file://login-utilities.cfg"
+      },
+      {
+        "sha256": "39d6d30474207f24ff6fc9dc360c9c5a104996ae8726c506866cf6cef7a7d061",
+        "uri": "file://recognize_connmand.patch"
+      },
+      {
+        "sha256": "569cdb1ac7cb24bd7a4037c52f064438875b72dbe24dc24ef7bb8133b32005a9",
+        "uri": "file://busybox-cross-menuconfig.patch"
+      },
+      {
+        "sha256": "e67f1028568366d8ee487730d2a084c5db963268718e7ea29ee7f3d5bfbbb4c2",
+        "uri": "file://mount-via-label.cfg"
+      },
+      {
+        "sha256": "9747cf3b1703933419645586f86a5c411e3bf6b0cbe8ed08826e490109ce51cd",
+        "uri": "file://sha1sum.cfg"
+      },
+      {
+        "sha256": "f7d5033b44509748524e779157a6c4dd873ee1cde3c7e912d735d8848f70a785",
+        "uri": "file://sha256sum.cfg"
+      },
+      {
+        "sha256": "cfb11df8d46bcb290e945778aeb8c11910a69fb358cfdc18bb85d165135a4c30",
+        "uri": "file://getopts.cfg"
+      },
+      {
+        "sha256": "06567f7b40eb6c984657aba7263419a6b744388f73735ca7043f24925aedbb12",
+        "uri": "file://longopts.cfg"
+      },
+      {
+        "sha256": "51eea1ee2d93b64163a917f385f7385d4992bf12b25d3087500e60b2e2766d93",
+        "uri": "file://resize.cfg"
+      },
+      {
+        "sha256": "feeee0ae8c2283ed0eebbceaf7c0cefc2e0439e346f1387aa0eb0fa91037cdb0",
+        "uri": "file://init.cfg"
+      },
+      {
+        "sha256": "678a24819891ec16b42811a45292c23b48a58812a19af64b08f9a37d440381cd",
+        "uri": "file://rcS.default"
+      },
+      {
+        "sha256": "9642d2f3fb8eb7783b9bdf9c757c1a77f3903b3023da95ecbc8c3d6ff9c9341f",
+        "uri": "file://mdev.cfg"
+      },
+      {
+        "sha256": "992c0668570854a4095315e9e774ce214e7d64f266b6d6c38ef144a4eeb5650a",
+        "uri": "file://syslog.cfg"
+      },
+      {
+        "sha256": "469c76feff1ca0691b5343cb4e0dc08496fb425c0d3a120154978a6907009e49",
+        "uri": "file://unicode.cfg"
+      },
+      {
+        "sha256": "282540e9fe65cb15b0d0d639ac39ca40e5c72714750f50fb0e331d5980d30214",
+        "uri": "file://rev.cfg"
+      },
+      {
+        "sha256": "35a9f1839d9cf75a5c83d5ce46b08f6fb38061fbf94236a347c6910cee0a7a50",
+        "uri": "file://pgrep.cfg"
+      },
+      {
+        "sha256": "063f8864603b46f8d2898773b07b3e961922a6eb080929cbfac6afd634b948e0",
+        "uri": "file://rcS"
+      },
+      {
+        "sha256": "e01d86bfb56719b70c2a3573a74236f3682fde47a0b2868bf3386e15d1ae5c5f",
+        "uri": "file://rcK"
+      },
+      {
+        "sha256": "b3e6c69208c71a0a272a35286741ec64cd6d7480a79ef17964a820a2212f61e9",
+        "uri": "file://makefile-libbb-race.patch"
+      },
+      {
+        "sha256": "3de681303c8e6c20bc5484528eeea5c0b8aab9fbff617b0e45d9ece3adde8ce8",
+        "uri": "file://0001-testsuite-check-uudecode-before-using-it.patch"
+      },
+      {
+        "sha256": "d34f426f7262dba4943567c89c3d1b83032b3b4bc5287048423dab68dc197dde",
+        "uri": "file://0001-testsuite-use-www.example.org-for-wget-test-cases.patch"
+      },
+      {
+        "sha256": "881d9e52663f64a9039dd5efb05add713a4b516e622f476cf74e64e38dc3122e",
+        "uri": "file://0001-du-l-works-fix-to-use-145-instead-of-144.patch"
+      },
+      {
+        "sha256": "1b9c82b8ea3dd65f7d13fae1e8419d5899d8d835efdb27fedc4fd10f4b264ce7",
+        "uri": "file://0001-sysctl-ignore-EIO-of-stable_secret-below-proc-sys-ne.patch"
+      },
+      {
+        "sha256": "a4a8c7cce02bc2b062eef943a0c1e24429e48e8b0219cd63808bbdd13acbcf9e",
+        "uri": "file://0001-libbb-sockaddr2str-ensure-only-printable-characters-.patch"
+      },
+      {
+        "sha256": "176e91fb8241792c152d3565a872bd034d70bac3f19aa75308104caf089618a2",
+        "uri": "file://0002-nslookup-sanitize-all-printed-strings-with-printable.patch"
+      },
+      {
+        "sha256": "0cac505b892c88e13e45da17949660012349b78fb39121d1fef34a18f6558d59",
+        "uri": "file://CVE-2022-30065.patch"
+      },
+      {
+        "sha256": "9f714721020c19c81fc0680f5afe3194d42b04b6d60baa1850a6c54a008f1dd0",
+        "uri": "file://0001-devmem-add-128-bit-width.patch"
+      },
+      {
+        "sha256": "4d95bd23e1293d69fdc8a1daba63f75e67d64bbec812f4c3349d0513f6f6675c",
+        "uri": "file://netcat_server_opt.cfg"
+      },
+      {
+        "sha256": "132d256c730aba3f8cce28af5668333267dbac6d9634b927619575c87bc8e4e0",
+        "uri": "file://mkfs.cfg"
+      },
+      {
+        "sha256": "51eea1ee2d93b64163a917f385f7385d4992bf12b25d3087500e60b2e2766d93",
+        "uri": "file://resize.cfg"
+      },
+      {
+        "sha256": "838c693ae5742416de5516a804ffa865da1ed4d33b1d4658af63af8c37de24dc",
+        "uri": "file://top.cfg"
+      },
+      {
+        "sha256": "9ead00cdb92890004f8d675faedbb1900694622a4d29c9a88968ddfdd188c850",
+        "uri": "file://wchar.cfg"
+      },
+      {
+        "sha256": "e4bbeef34fc27bb48ce658b546f5aec55c81327ded1df292d14daecfea1df646",
+        "uri": "file://lsusb.cfg"
+      },
+      {
+        "sha256": "ade5e2162f702b3d92c5009db7e2cef537f96927b801b2a85b84521cc56281ee",
+        "uri": "file://hwclock.cfg"
+      },
+      {
+        "sha256": "644e6ff894a1674f6f83bb683faaadf6dac33deceadca2eaa019aaa649194646",
+        "uri": "file://basic.cfg"
+      },
+      {
+        "sha256": "6e10437a129b125d6e854d7cdb398501793db411d21c10f04ea974d6ebca92ac",
+        "uri": "file://debug.cfg"
+      },
+      {
+        "sha256": "b63d970ad5eb36a1f7edf3948e055bae1a17d9e88d1a0dff4eaef3c519e6d2a7",
+        "uri": "file://file_system.cfg"
+      },
+      {
+        "sha256": "e8b7fb59317d8d4b123aaec039a4bf431897509dc88ffaea161f85b89d1bd1c8",
+        "uri": "file://misc.cfg"
+      },
+      {
+        "sha256": "a66efc5487baf63255a448b5e0328faa4cc03d31d599350b8ae0b91c10cdd2e3",
+        "uri": "file://network.cfg"
+      },
+      {
+        "sha256": "8f56e9974ff8a2b4d2fedb56964df5503274c87dbb66fdcaf75b4675685f19ef",
+        "uri": "file://k230-nano3s-slim.cfg"
+      }
+    ],
+    "license": "GPL-2.0-only & bzip2-1.0.4",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-core/busybox/busybox_1.35.0.bb",
+    "version": "1.35.0"
+  },
+  "busybox-inittab": {
+    "inputs": [
+      {
+        "sha256": "1ecc17b475e4be3313cf4fca2fcc5c716f3cb488649d8cabefb8480802586a1b",
+        "uri": "file://inittab"
+      }
+    ],
+    "license": "GPL-2.0-only",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-core/busybox/busybox-inittab_1.35.0.bb",
+    "version": "1.35.0"
+  },
+  "ca-certificates": {
+    "inputs": [
+      {
+        "sha256": "dd8286d0a9dd35c756fea5f1df3fed1510fb891f376903891b003cd9b1ad7e03",
+        "uri": "https://snapshot.debian.org/archive/debian/20241223T143500Z/pool/main/c/ca-certificates/ca-certificates_20241223.tar.xz"
+      },
+      {
+        "sha256": "6873cddcb4b319e5ea9cc19b2331c346f6b9dd8f0cae16b34890e7f75c424d81",
+        "uri": "file://0002-update-ca-certificates-use-SYSROOT.patch"
+      },
+      {
+        "sha256": "dcc31cf499c625948f1befaadc25c513be3efced98e820a4dd9a95fde0943dde",
+        "uri": "file://0001-update-ca-certificates-don-t-use-Debianisms-in-run-p.patch"
+      },
+      {
+        "sha256": "cc3bef23b4d3edb32d7ba32f796d12e123d86ed6fe7a54f129c84c0d9d699f66",
+        "uri": "file://default-sysroot.patch"
+      },
+      {
+        "sha256": "f373a1d09015bf9ff1ce44d35bb96f507a7185f98f6a690f9b7630ee0d00b3d9",
+        "uri": "file://0003-update-ca-certificates-use-relative-symlinks-from-ET.patch"
+      },
+      {
+        "sha256": "bab5e974a40176b335c8af09b2e7d464efc8aa87a889b279881b16663c5a25d3",
+        "uri": "file://0001-Revert-mozilla-certdata2pem.py-print-a-warning-for-e.patch"
+      }
+    ],
+    "license": "GPL-2.0-or-later & MPL-2.0",
+    "recipe": "build/yocto/meta-xuantie/recipes-support/ca-certificates/ca-certificates_20241223.bb",
+    "version": "20241223"
+  },
+  "chrony": {
+    "inputs": [
+      {
+        "sha256": "9d0da889a865f089a5a21610ffb6713e3c9438ce303a63b49c2fb6eaff5b8804",
+        "uri": "https://download.tuxfamily.org/chrony/chrony-4.3.tar.gz"
+      },
+      {
+        "sha256": "e9f7ba438e56e98cb1e421117327a672ad37fa1cd2a8d6ebf7e60ee24d4a7293",
+        "uri": "file://chrony.conf"
+      },
+      {
+        "sha256": "5070d134b8b33ff5acc09e9e1c20ca55b26cf8ac8212b04c6d47d84fa40a7925",
+        "uri": "file://chronyd"
+      },
+      {
+        "sha256": "78ad2239060909c0b03f6ae9138b59026579c2188dfa968f1d08b9381e4204f1",
+        "uri": "file://arm_eabi.patch"
+      }
+    ],
+    "license": "GPL-2.0-only",
+    "recipe": "build/yocto/meta-openembedded/meta-networking/recipes-support/chrony/chrony_4.3.bb",
+    "version": "4.3"
+  },
+  "civetweb": {
+    "inputs": [
+      {
+        "revisions": {
+          "default": "d110e8731c6aa0fcd04504deb449bdb773cfb9da"
+        },
+        "uri": "git://github.com/civetweb/civetweb.git;branch=master;protocol=https"
+      },
+      {
+        "sha256": "a321a7db38b164a519cfb20e230b4be53bebbc0a937e7f92a8223bcf9569d558",
+        "uri": "file://0001-Unittest-Link-librt-and-libm-using-l-option.patch"
+      }
+    ],
+    "license": "MIT",
+    "recipe": "build/yocto/meta-openembedded/meta-networking/recipes-connectivity/civetweb/civetweb_git.bb",
+    "version": "1.16+gitAUTOINC+d110e8731c"
+  },
+  "curl": {
+    "inputs": [
+      {
+        "sha256": "88b54a6d4b9a48cb4d873c7056dcba997ddd5b7be5a2d537a4acb55c20b04be6",
+        "uri": "https://curl.se/download/curl-7.85.0.tar.xz"
+      },
+      {
+        "sha256": "ba557eea09abfb21cb6e4244fc3be90e9cd4ac7beeae909cc032720960d42315",
+        "uri": "file://run-ptest"
+      },
+      {
+        "sha256": "d656c1795178d930bb3a5e0b2f6c7343cb678958540916524005beb1e64d3363",
+        "uri": "file://disable-tests"
+      },
+      {
+        "sha256": "1199da51115acfe50922e4a18abea3ec42ba990956efaa690be2e112d9a655db",
+        "uri": "file://CVE-2022-32221.patch"
+      },
+      {
+        "sha256": "8572d0d3599727b4f005adba9f71f349e45bfc60c279c7f7e6c595c1389715d8",
+        "uri": "file://CVE-2022-35260.patch"
+      },
+      {
+        "sha256": "47cc2876292fedf85c985b0d2e9fd041f6ab582c6b081a6ddcfe3fcdef543a7e",
+        "uri": "file://CVE-2022-42915.patch"
+      },
+      {
+        "sha256": "d0d5743d8c5a2d60370425648d97b4f1494fdebae132113dabaa09cb3287bb5b",
+        "uri": "file://CVE-2022-42916.patch"
+      }
+    ],
+    "license": "MIT-open-group",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-support/curl/curl_7.85.0.bb",
+    "version": "7.85.0"
+  },
+  "dbus": {
+    "inputs": [
+      {
+        "sha256": "ccd7cce37596e0a19558fd6648d1272ab43f011d80c8635aea8fd0bad58aebd4",
+        "uri": "https://dbus.freedesktop.org/releases/dbus/dbus-1.14.0.tar.xz"
+      },
+      {
+        "sha256": "e8c9e1945b47f81e7d8580ccb20268915a563d68d4aebdfef970e99d0dee56c3",
+        "uri": "file://run-ptest"
+      },
+      {
+        "sha256": "159351f7f3c833aba28ad964e245978096c57cd76f4cf857af0fce60e6dfaa8d",
+        "uri": "file://tmpdir.patch"
+      },
+      {
+        "sha256": "a162136178e80e0ff522e16e1b16cf6515900cddbf088170cc4e2978677fa590",
+        "uri": "file://dbus-1.init"
+      }
+    ],
+    "license": "AFL-2.1 | GPL-2.0-or-later",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-core/dbus/dbus_1.14.0.bb",
+    "version": "1.14.0"
+  },
+  "ethtool": {
+    "inputs": [
+      {
+        "sha256": "d4cdb4f7498781fb516e2b3d0eadab28691da3fd3e3445954e82d745de95fb96",
+        "uri": "https://cdn.kernel.org/pub/software/network/ethtool/ethtool-6.6.tar.gz"
+      },
+      {
+        "sha256": "33f262e4e4ac71a1d55f48b889710bc56bbbeb717dc1c169e1b08080f5f4cbe1",
+        "uri": "file://run-ptest"
+      },
+      {
+        "sha256": "fe155169b120dcf72910f273d6fb2793be4042f0d9b7abb6de189ea340f4fe56",
+        "uri": "file://avoid_parallel_tests.patch"
+      }
+    ],
+    "license": "GPL-2.0-or-later",
+    "recipe": "build/yocto/meta-xuantie/recipes-extended/ethtool/ethtool_6.6.bb",
+    "version": "6.6"
+  },
+  "eudev": {
+    "inputs": [
+      {
+        "sha256": "19847cafec67897da855fde56f9dc7d92e21c50e450aa79068a7e704ed44558b",
+        "uri": "https://github.com/eudev-project/eudev/releases/download/v3.2.11/eudev-3.2.11.tar.gz"
+      },
+      {
+        "sha256": "48f40c545ab2b28f83b3e38383ea20eadc0cf8cb9540320eea47c3c68d344e94",
+        "uri": "file://init"
+      },
+      {
+        "sha256": "d4c4be4f5989492df05402f2424c41d542f88f4ef0ba69a9157c25a15d9a0453",
+        "uri": "file://local.rules"
+      },
+      {
+        "sha256": "14ee92a5a0954d4530cb5e93f7e423cffd51752776815329c9972e2f35f7c9c4",
+        "uri": "file://0001-build-Remove-dead-g-i-r-configuration.patch"
+      }
+    ],
+    "license": "GPL-2.0-or-later & LGPL-2.1-or-later",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-core/udev/eudev_3.2.11.bb",
+    "version": "3.2.11"
+  },
+  "evtest": {
+    "inputs": [
+      {
+        "revisions": {
+          "default": "da347a8f88d2e5729dd12d61ee9743f902065b55"
+        },
+        "uri": "git://gitlab.freedesktop.org/libevdev/evtest.git;protocol=https;branch=master"
+      },
+      {
+        "sha256": "6c565ada596d54781eee2a9d386fdcd3ba0c671eec588fcdee32c7382a87594d",
+        "uri": "file://0001-Fix-build-on-32bit-arches-with-64bit-time_t.patch"
+      }
+    ],
+    "license": "GPL-2.0-only",
+    "recipe": "build/yocto/meta-openembedded/meta-oe/recipes-test/evtest/evtest_1.35.bb",
+    "version": "1.35"
+  },
+  "expat": {
+    "inputs": [
+      {
+        "sha256": "7f44d1469b110773a94b0d5abeeeffaef79f8bd6406b07e52394bcf48126437a",
+        "uri": "https://github.com/libexpat/libexpat/releases//download/R_2_4_9/expat-2.4.9.tar.bz2"
+      },
+      {
+        "sha256": "342e6d06ae8b9a340372a32407793c9a4eb83b9eca4ce26c995c2847942d69af",
+        "uri": "file://run-ptest"
+      }
+    ],
+    "license": "MIT",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-core/expat/expat_2.4.9.bb",
+    "version": "2.4.9"
+  },
+  "fb-test": {
+    "inputs": [
+      {
+        "revisions": {
+          "default": "063ec650960c2d79ac51f5c5f026cb05343a33e2"
+        },
+        "uri": "git://github.com//ponty/fb-test-app.git;branch=master;protocol=https"
+      }
+    ],
+    "license": "GPL-2.0-only",
+    "recipe": "build/yocto/meta-openembedded/meta-oe/recipes-test/fbtest/fb-test_1.1.0.bb",
+    "version": "1.1.0"
+  },
+  "gcc-source-12.2.0": {
+    "inputs": [
+      {
+        "sha256": "e549cf9cf3594a00e27b6589d4322d70e0720cdd213f39beb4181e06926230ff",
+        "uri": "https://ftp.gnu.org/gnu/gcc/gcc-12.2.0/gcc-12.2.0.tar.xz"
+      },
+      {
+        "sha256": "bbc665ff388c6c2b38c0c274b94712f3da9ce47573dae22bf42d80ff6e0b2a69",
+        "uri": "file://0001-gcc-4.3.1-ARCH_FLAGS_FOR_TARGET.patch"
+      },
+      {
+        "sha256": "8bd5412e2eff628beb33e542bc8cde71980ea791a9f76b5707b343d1a2f39602",
+        "uri": "file://0002-gcc-poison-system-directories.patch"
+      },
+      {
+        "sha256": "febfeb647ce235ceb6fd1681de00adff38a0f0699397cb1ef634a502f8be78ef",
+        "uri": "file://0003-64-bit-multilib-hack.patch"
+      },
+      {
+        "sha256": "98094f39da4e54021e626449b938274bdd683bf1c6b99358397eeb5fb62c963f",
+        "uri": "file://0004-Pass-CXXFLAGS_FOR_BUILD-in-a-couple-of-places-to-avo.patch"
+      },
+      {
+        "sha256": "0b9ecd9c1fb5eb9564c4864b95590bd9b9e9ff4efc34d9458b6e70b54319bd9f",
+        "uri": "file://0005-Use-the-defaults.h-in-B-instead-of-S-and-t-oe-in-B.patch"
+      },
+      {
+        "sha256": "cac37f562e38dedc4e3c0986359fc6a5e4dc5b85b74d8da4f1220163d77b9b33",
+        "uri": "file://0006-cpp-honor-sysroot.patch"
+      },
+      {
+        "sha256": "8c91f7ec28f6d39f1c8ddcc1c34d46ebbce537d9e622100450a52327d9bf4c50",
+        "uri": "file://0007-Define-GLIBC_DYNAMIC_LINKER-and-UCLIBC_DYNAMIC_LINKE.patch"
+      },
+      {
+        "sha256": "10eeaf148932bb83e3e94a54d2c52e2b7b95ad2017bc16a643cdc13c2b8c2368",
+        "uri": "file://0008-libtool.patch"
+      },
+      {
+        "sha256": "5a2426f8d52ba9fa107457e4df70a242ff8aa7f76000f3908484c8bc2b28a717",
+        "uri": "file://0009-gcc-armv4-pass-fix-v4bx-to-linker-to-support-EABI.patch"
+      },
+      {
+        "sha256": "da4b8ee0ade90c8d37cb44768c63733dbe4b258296f4ef834a0edc8342bf2440",
+        "uri": "file://0010-Use-the-multilib-config-files-from-B-instead-of-usin.patch"
+      },
+      {
+        "sha256": "6bed7a6525101a0b0e9a2ea4742227f94fcaff7db0b12a36b71d39652ad4b641",
+        "uri": "file://0011-Avoid-using-libdir-from-.la-which-usually-points-to-.patch"
+      },
+      {
+        "sha256": "c172ef1461bc1312f50c23e7def43bdb395a9ea4bd3979f5a07ee26142b82567",
+        "uri": "file://0013-Ensure-target-gcc-headers-can-be-included.patch"
+      },
+      {
+        "sha256": "9a42561de952af0809387f3d0cca406f84ee823b4c426a413901ad6632998aaf",
+        "uri": "file://0014-Don-t-search-host-directory-during-relink-if-inst_pr.patch"
+      },
+      {
+        "sha256": "a07cc2656af7a2fe45e54591ce9a14daf4ecc97605bdb7e7e8cb1a7e4a1ca6c9",
+        "uri": "file://0015-libcc1-fix-libcc1-s-install-path-and-rpath.patch"
+      },
+      {
+        "sha256": "f5d3de50b78f4cea92c10742730b705586bbf9d29d136a2a5c02e1bbfdd9490c",
+        "uri": "file://0016-handle-sysroot-support-for-nativesdk-gcc.patch"
+      },
+      {
+        "sha256": "9a62feab43e64358aa26ba91769725ea8287dadd919b361094d67431f3b18ea8",
+        "uri": "file://0017-Search-target-sysroot-gcc-version-specific-dirs-with.patch"
+      },
+      {
+        "sha256": "be6faf9b9613f5052feb9e60d3f20fae3576982198f33027bb86e3e2ae075d14",
+        "uri": "file://0018-Add-ssp_nonshared-to-link-commandline-for-musl-targe.patch"
+      },
+      {
+        "sha256": "6b2e58e9c7059ea8f630ef674ca1de015431c8231298494c8b71f35326aeb710",
+        "uri": "file://0019-Re-introduce-spe-commandline-options.patch"
+      },
+      {
+        "sha256": "74f417f7f65c28c650a0c013580986dfdf31d9833ad6a5cf0e57de911295647f",
+        "uri": "file://0020-libgcc_s-Use-alias-for-__cpu_indicator_init-instead-.patch"
+      },
+      {
+        "sha256": "5f0440186e36e6cc5e9ead618ac40f65c185196d33ea971545551d881d6b998f",
+        "uri": "file://0021-gentypes-genmodes-Do-not-use-__LINE__-for-maintainin.patch"
+      },
+      {
+        "sha256": "2225e17820024f6854499d6f6698ad8c4c9be1f983181de28fc3aa3b222df493",
+        "uri": "file://0023-libatomic-Do-not-enforce-march-on-aarch64.patch"
+      },
+      {
+        "sha256": "9780fa7b23d55caf7578027cc8725fdb573b94312c07b266f22da9bb5a6eb14c",
+        "uri": "file://0024-Fix-install-path-of-linux64.h.patch"
+      },
+      {
+        "sha256": "0f544bdc88922efdff64c297129881f0c089885d3ab6d78c170ff847a795c52f",
+        "uri": "file://0026-rust-recursion-limit.patch"
+      },
+      {
+        "sha256": "6822be5815079c8409ff048c4617f1304295b89cf6e4d526b525bd02fcddaff3",
+        "uri": "file://prefix-map-realpath.patch"
+      },
+      {
+        "sha256": "9df047a0c03472cddfafb089db6c0ad3bad06b4044823cae0caa9ace4ccb0716",
+        "uri": "file://hardcoded-paths.patch"
+      }
+    ],
+    "license": "GPL-3.0-with-GCC-exception & GPL-3.0-only",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-devtools/gcc/gcc-source_12.2.bb",
+    "version": "12.2.0"
+  },
+  "glib-2.0": {
+    "inputs": [
+      {
+        "sha256": "4a39a2f624b8512d500d5840173eda7fa85f51c109052eae806acece85d345f0",
+        "uri": "https://download.gnome.org/sources//glib/2.72/glib-2.72.3.tar.xz"
+      },
+      {
+        "sha256": "40c2a95d38e622d5dd0cac49276dc760aec2b930c703f700289a4601813196d2",
+        "uri": "file://run-ptest"
+      },
+      {
+        "sha256": "0cb5204b8b0bd5934933291682714ccf859d613acc55f3b73203185a325015d4",
+        "uri": "file://0001-Fix-DATADIRNAME-on-uclibc-Linux.patch"
+      },
+      {
+        "sha256": "0b9c7bc4cc9c5c91561706df0bdfbbf5f4f9a6d47520ac12939db215f204965b",
+        "uri": "file://Enable-more-tests-while-cross-compiling.patch"
+      },
+      {
+        "sha256": "22b46f1735fd7ecd47996fc4805a7ea977d4c50d972f76505b61999625ede4ef",
+        "uri": "file://0001-Remove-the-warning-about-deprecated-paths-in-schemas.patch"
+      },
+      {
+        "sha256": "365dfb78c40c98741e03e22810a5b8c792402024c7bb78be49f18457475ccb7a",
+        "uri": "file://0001-Install-gio-querymodules-as-libexec_PROGRAM.patch"
+      },
+      {
+        "sha256": "537e92b021ea919d7bdcf93446e153af6734f4ea30fab10138c57ae10fbbaa45",
+        "uri": "file://0001-Do-not-ignore-return-value-of-write.patch"
+      },
+      {
+        "sha256": "febf5df4dbcf4c2bf0b219c39b1202e67a6e07c1908d4c424ed5130a879c00cf",
+        "uri": "file://0010-Do-not-hardcode-python-path-into-various-tools.patch"
+      },
+      {
+        "sha256": "d02ca899f967449fdffdfd3ac5565c752e594334a1d7bdafe205a3e18cc39c30",
+        "uri": "file://0001-Set-host_machine-correctly-when-building-with-mingw3.patch"
+      },
+      {
+        "sha256": "cb430e53a1795d48958b64e7e50b4d8fdd45cf5ecea4ddbe1e6c04067e27cc7e",
+        "uri": "file://0001-Do-not-write-bindir-into-pkg-config-files.patch"
+      },
+      {
+        "sha256": "b300f68e89c2963cf0ff90c72125d8c11769c5eec656cdb2bad6aae98ce4f78e",
+        "uri": "file://0001-meson-Run-atomics-test-on-clang-as-well.patch"
+      },
+      {
+        "sha256": "404bc5a03522ae0998562f8d4e8dd07089bb548f05db08c3f2e6415df01069ce",
+        "uri": "file://0001-gio-tests-resources.c-comment-out-a-build-host-only-.patch"
+      },
+      {
+        "sha256": "96dc8e3f232e4256a0e39c3f87ee5066dd1805b49d7d6a7a2c1d00571fe8ff82",
+        "uri": "file://0001-gio-tests-g-file-info-don-t-assume-million-in-one-ev.patch"
+      }
+    ],
+    "license": "LGPL-2.1-or-later & BSD-3-Clause & PD",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-core/glib-2.0/glib-2.0_2.72.3.bb",
+    "version": "2.72.3"
+  },
+  "glibc": {
+    "inputs": [
+      {
+        "revisions": {
+          "glibc": "c399271c10bd00714504e8d4dfbec8aebf996dd4"
+        },
+        "uri": "git://sourceware.org/git/glibc.git;branch=release/2.36/master;name=glibc"
+      },
+      {
+        "sha256": "27d7ebd402e1b9a20fd3a0663ccc10e1b1feff2d9dfb1ad7dd12bb76cfe0880a",
+        "uri": "file://etc/ld.so.conf"
+      },
+      {
+        "sha256": "1c701b6ca01f71301fa30550a4bc2d89471cc9f966d996af4d1dab5ce4089489",
+        "uri": "file://generate-supported.mk"
+      },
+      {
+        "sha256": "f2733e1ddaab760c64aa4ce44858ca4e1d2a7931b950331ef1132f48f2a42360",
+        "uri": "file://makedbs.sh"
+      },
+      {
+        "sha256": "e351a4a64701fdbc8e4fe89f8506f552647ed3a24e443190e49a072264b3b352",
+        "uri": "file://0009-yes-within-the-path-sets-wrong-config-variables.patch"
+      },
+      {
+        "sha256": "d2a4571e5721721ec6911a8a46ff99d20f8cb6e56a5f0312483cc9ea4c6cc638",
+        "uri": "file://0010-eglibc-Cross-building-and-testing-instructions.patch"
+      },
+      {
+        "sha256": "95de5d6b89b1599e275050f7e7468f357f5c677198e746fb6c4e78bfaee453ad",
+        "uri": "file://0011-eglibc-Help-bootstrap-cross-toolchain.patch"
+      },
+      {
+        "sha256": "45aa99c22b4ef590a5829485209cb036d3c0abc3a93aa5487a2c72e18870c5d2",
+        "uri": "file://0012-eglibc-Resolve-__fpscr_values-on-SH4.patch"
+      },
+      {
+        "sha256": "017258ca33f051b4bd20392ebebe81c8e2beb9af89a96ac98c5cf920aa32a096",
+        "uri": "file://0013-eglibc-Forward-port-cross-locale-generation-support.patch"
+      },
+      {
+        "sha256": "f3bcb7049271b8bca9ecbf626a6bdcfb8772be5830bfec0c0b8efc5c80b1dae4",
+        "uri": "file://0014-localedef-add-to-archive-uses-a-hard-coded-locale-pa.patch"
+      },
+      {
+        "sha256": "8430434e2bf259300405e83314a6160ca9a373d9ce23ec204022dbbe9d074a2e",
+        "uri": "file://0015-locale-prevent-maybe-uninitialized-errors-with-Os-BZ.patch"
+      },
+      {
+        "sha256": "a5d17069d72a889b909f203a51e4a7794900e1d3cab4d4ffec8b48e16c4e175e",
+        "uri": "file://0016-readlib-Add-OECORE_KNOWN_INTERPRETER_NAMES-to-known-.patch"
+      },
+      {
+        "sha256": "88765ecebd31f68eaa45ca3bf0f290803e81c0680e565d512425352f595ffe7d",
+        "uri": "file://0017-powerpc-Do-not-ask-compiler-for-finding-arch.patch"
+      },
+      {
+        "sha256": "5508da2c093ebd2c478cbf4660832c5e24dbb0daef4c550988e20cb4e37c7ad6",
+        "uri": "file://0018-wordsize.h-Unify-the-header-between-arm-and-aarch64.patch"
+      },
+      {
+        "sha256": "396cc2402fe113917e687ed3a3bd17ef8563714761cd8257b7abcb0ade746114",
+        "uri": "file://0019-Replace-echo-with-printf-builtin-in-nscd-init-script.patch"
+      },
+      {
+        "sha256": "9abec0fc264a2797997d8b1504bcb3cad070fe4780ed897c7a7538e20e2d5c5c",
+        "uri": "file://0020-sysdeps-gnu-configure.ac-Set-libc_cv_rootsbindir-onl.patch"
+      },
+      {
+        "sha256": "5510659cc45c71f1664d526f7a09c3e85bb492b8ad0f1348088a8d76d891fdf1",
+        "uri": "file://0021-timezone-Make-shell-interpreter-overridable-in-tzsel.patch"
+      },
+      {
+        "sha256": "1da20d44c3ee288648e4ce5d6fad4bb129080e9c710a22ef7dd06f15ba37c743",
+        "uri": "file://0022-tzselect.ksh-Use-bin-sh-default-shell-interpreter.patch"
+      },
+      {
+        "sha256": "469eacafcf6f9d225b7c710937fcac2358e3aa7991678a56920c1abb065f26da",
+        "uri": "file://0023-fix-create-thread-failed-in-unprivileged-process-BZ-.patch"
+      },
+      {
+        "sha256": "9e9fc97436a4c48c56ba5d4a8c5aa26842837ef122e7b043569264b51163d1dc",
+        "uri": "file://0024-Avoid-hardcoded-build-time-paths-in-the-output-binar.patch"
+      },
+      {
+        "sha256": "1705e6ddc3c27251b9f2cb0951e177ee4e7fb2174c000a7f14bd203298512939",
+        "uri": "file://0025-startup-Force-O2.patch"
+      }
+    ],
+    "license": "GPL-2.0-only & LGPL-2.1-only",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-core/glibc/glibc_2.36.bb",
+    "version": "2.36"
+  },
+  "glibc-locale": {
+    "inputs": [],
+    "license": "GPL-2.0-only & LGPL-2.1-only",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-core/glibc/glibc-locale_2.36.bb",
+    "version": "2.36"
+  },
+  "i2c-tools": {
+    "inputs": [
+      {
+        "sha256": "eec464e42301d93586cbeca3845ed61bff40f560670e5b35baec57301d438148",
+        "uri": "https://cdn.kernel.org/pub/software/utils/i2c-tools/i2c-tools-4.3.tar.gz"
+      }
+    ],
+    "license": "GPL-2.0-or-later",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-devtools/i2c-tools/i2c-tools_4.3.bb",
+    "version": "4.3"
+  },
+  "init-ifupdown": {
+    "inputs": [
+      {
+        "sha256": "c72606efed09f6bf6e17e38541d34a1d21caf4d7c9ca190c19b84a26da4b85d3",
+        "uri": "file://copyright"
+      },
+      {
+        "sha256": "516d7d447849b787d1f57f18bc1fa1e540fe396cd5586b6fa052b0317c814b03",
+        "uri": "file://init"
+      },
+      {
+        "sha256": "fd4f95c26d96890549439f3ef307f0608e299afd62f97fefe816d5ebd135020e",
+        "uri": "file://interfaces"
+      },
+      {
+        "sha256": "4f32cc1b3b449916920e46c97fe6c7d4a04b69afada25877a3cad1a2daea40a3",
+        "uri": "file://nfsroot"
+      },
+      {
+        "sha256": "fd4f95c26d96890549439f3ef307f0608e299afd62f97fefe816d5ebd135020e",
+        "uri": "file://interfaces"
+      },
+      {
+        "sha256": "714cf2a9021d59f1dd9ab5f1575e03253315a7c7eb920bf361059d65903916df",
+        "uri": "file://udhcpc-eth0.script"
+      }
+    ],
+    "license": "GPL-2.0-only",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-core/init-ifupdown/init-ifupdown_1.0.bb",
+    "version": "1.0"
+  },
+  "init-system-helpers": {
+    "inputs": [
+      {
+        "revisions": {
+          "default": "c440893051406c11f0a315058939657d5937be4f"
+        },
+        "uri": "git://salsa.debian.org/debian/init-system-helpers.git;protocol=https;branch=master"
+      }
+    ],
+    "license": "BSD-3-Clause & GPL-2.0-only",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-core/initscripts/init-system-helpers_1.64.bb",
+    "version": "1.64"
+  },
+  "initscripts": {
+    "inputs": [
+      {
+        "sha256": "71c9fff8fa6139bf9fa25760948c37f52997298eb938aaf66594a5f59063cf1c",
+        "uri": "file://functions"
+      },
+      {
+        "sha256": "5b53a0521fa14c98202829cdf1127c0327be20bb218ca4ec336250470c4bdbff",
+        "uri": "file://halt"
+      },
+      {
+        "sha256": "0443d7277b3f3af34e54eff1181bf7d770d4ae0c9399963514258cc2e92dd24f",
+        "uri": "file://umountfs"
+      },
+      {
+        "sha256": "30d1288eb0c9c4bb9e10978818e3d5ed39fbacafffe20cb1f4d6c0b9d9b4ba93",
+        "uri": "file://devpts.sh"
+      },
+      {
+        "sha256": "e0e22c2d3df7dc7ffee2d4d95c0645e5a1ba671cd4f232e7145f9c1428c15a08",
+        "uri": "file://devpts"
+      },
+      {
+        "sha256": "995b107100e7ce71f920e9fd5bd9ca2e3513edc9c1ef43acca716c113d128b93",
+        "uri": "file://hostname.sh"
+      },
+      {
+        "sha256": "b40fbd3beb1c3d0614971a26b74bdfa6d9bca9e4140ddf3b1e91050cd3c3f54a",
+        "uri": "file://mountall.sh"
+      },
+      {
+        "sha256": "a9a42e54f50d2b01ef7add74bb410e5a7e2d4458b7753569a9ed962fd601344f",
+        "uri": "file://banner.sh"
+      },
+      {
+        "sha256": "5e9f31ac52e8e3ef8578a9e73b1d90fd79f5623faf68a3df5487b8c436186ec9",
+        "uri": "file://bootmisc.sh"
+      },
+      {
+        "sha256": "ec4337610e484da5ca07f95d41bfc6a11330837864539eb2ba93d52e6a83e5a9",
+        "uri": "file://mountnfs.sh"
+      },
+      {
+        "sha256": "cd666a6acde75b54277d3412b5ec328286906c72db3f2401eb9ae3b18953fc28",
+        "uri": "file://reboot"
+      },
+      {
+        "sha256": "b45fda7678b2ca1746cea13c828cad5f3cbfefef86b08afdad23f3555f96dc12",
+        "uri": "file://checkfs.sh"
+      },
+      {
+        "sha256": "5b8620f62ebbb7b2c5823ff4028d03c915a2d58deb5facccdb06bff485ef4a37",
+        "uri": "file://single"
+      },
+      {
+        "sha256": "2c83a59b27989d531b09f5aec15bb5e64979763d32d558e54bedae7d03e2db24",
+        "uri": "file://sendsigs"
+      },
+      {
+        "sha256": "d0a3a93742298d65b60e57fc92e84e93ee97665206070f90825230c4abdcbe28",
+        "uri": "file://urandom"
+      },
+      {
+        "sha256": "e549a2139e6f774cc08e73892961fe19dbddbb22859caeb1d564c197801c71c4",
+        "uri": "file://rmnologin.sh"
+      },
+      {
+        "sha256": "2c2b4b2ed5f5a704909654936b42a55a05fe53ae1901a8e31f913ecd7d7288c3",
+        "uri": "file://checkroot.sh"
+      },
+      {
+        "sha256": "8e75580903fe282c5c87baa9391b7665187964336a0577da6dd37d0355361fd3",
+        "uri": "file://umountnfs.sh"
+      },
+      {
+        "sha256": "1cca59b62e5d8591383ae275b63532de09e8b5296fd8fd6bfcc5cee763ac755f",
+        "uri": "file://sysfs.sh"
+      },
+      {
+        "sha256": "4dba2b4593b7f2af9fa5d788d6cab4d460146629720531fbda73d2e5263a402d",
+        "uri": "file://populate-volatile.sh"
+      },
+      {
+        "sha256": "17e173987e53054c7bc61153270d1c880c7a6ee2640efe8c53309d3b9039e4e3",
+        "uri": "file://read-only-rootfs-hook.sh"
+      },
+      {
+        "sha256": "d3ec623dd83317c0df0ae30449ec1503542e2489b89ff81328c480e59d907079",
+        "uri": "file://volatiles"
+      },
+      {
+        "sha256": "8170a83ce53ddd728d646981877abcf15d159e925cd8876091fdc0bcd3b1cd1a",
+        "uri": "file://save-rtc.sh"
+      },
+      {
+        "sha256": "e58a05fd834184725d79b6210d15d1c65100c67dc7cee7a8628a9777e92ad31b",
+        "uri": "file://dmesg.sh"
+      },
+      {
+        "sha256": "3e3dc71b783ad5ddecd89bef918ab19aa188ab9b3693ba7fabce5b1344f15538",
+        "uri": "file://logrotate-dmesg.conf"
+      },
+      {
+        "sha256": "bf43f7e10689f0a1138f983e69f686f4034b42df0450a65e52bad3c90e2fa26f",
+        "uri": "file://sysfs-shm.sh"
+      }
+    ],
+    "license": "GPL-2.0-only",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-core/initscripts/initscripts_1.0.bb",
+    "version": "1.0"
+  },
+  "iperf3": {
+    "inputs": [
+      {
+        "revisions": {
+          "default": "e61aaf8c95df956cefbc54fab7b3d78914664180"
+        },
+        "uri": "git://github.com/esnet/iperf.git;branch=master;protocol=https"
+      },
+      {
+        "sha256": "48853b5f3fc639a9631e8beb8ec206ab9d3db80f008be5c09551931fa7a31b44",
+        "uri": "file://0002-Remove-pg-from-profile_CFLAGS.patch"
+      },
+      {
+        "sha256": "3b1ee7e30e21316d30ee3d55687d4fa5694c7980a59a94024b45cb71ae9d6a46",
+        "uri": "file://0001-configure.ac-check-for-CPP-prog.patch"
+      }
+    ],
+    "license": "BSD-3-Clause",
+    "recipe": "build/yocto/meta-openembedded/meta-oe/recipes-benchmark/iperf3/iperf3_3.12.bb",
+    "version": "3.12"
+  },
+  "iw": {
+    "inputs": [
+      {
+        "sha256": "2a44676d28a87bbc232903d5d573e7618e4fae0cea3a1aff067a26fa66652b75",
+        "uri": "http://www.kernel.org/pub/software/network/iw/iw-5.19.tar.gz"
+      },
+      {
+        "sha256": "e37c6ef10a82b60f5baaba985d58167d0d53cb22b55ea36538a08848021cdc72",
+        "uri": "file://0001-iw-version.sh-don-t-use-git-describe-for-versioning.patch"
+      },
+      {
+        "sha256": "6ce32c74171e97f8c23def3292d98411f5e216b5120f1907af556d8a8d06391e",
+        "uri": "file://separate-objdir.patch"
+      }
+    ],
+    "license": "BSD-2-Clause",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-connectivity/iw/iw_5.19.bb",
+    "version": "5.19"
+  },
+  "kmod": {
+    "inputs": [
+      {
+        "revisions": {
+          "default": "5d46434a63ae0160150a0efdde1914873697e273"
+        },
+        "uri": "git://git.kernel.org/pub/scm/utils/kernel/kmod/kmod.git;branch=master"
+      },
+      {
+        "sha256": "cd7d184ab2ce77d74df3c4d9165f428e5dcae1a26ae506601975db9751f5b163",
+        "uri": "file://depmod-search.conf"
+      },
+      {
+        "sha256": "4a94a8da24186d8fe6c71aea7cdccc81bd7cc8e662ba913de758de2fea644914",
+        "uri": "file://avoid_parallel_tests.patch"
+      }
+    ],
+    "license": "GPL-2.0-or-later & LGPL-2.1-or-later",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-kernel/kmod/kmod_30.bb",
+    "version": "30"
+  },
+  "libbsd": {
+    "inputs": [
+      {
+        "sha256": "19b38f3172eaf693e6e1c68714636190c7e48851e45224d720b3b5bc0499b5df",
+        "uri": "https://libbsd.freedesktop.org/releases/libbsd-0.11.6.tar.xz"
+      }
+    ],
+    "license": "BSD-3-Clause & BSD-4-Clause & ISC & PD",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-support/libbsd/libbsd_0.11.6.bb",
+    "version": "0.11.6"
+  },
+  "libffi": {
+    "inputs": [
+      {
+        "sha256": "540fb721619a6aba3bdeef7d940d8e9e0e6d2c193595bc243241b77ff9e93620",
+        "uri": "https://github.com/libffi/libffi/releases//download/v3.4.2/libffi-3.4.2.tar.gz"
+      },
+      {
+        "sha256": "cf52b57e75942edccc08ccdbc9d3021f816c6d8a56708165866f3651c98848af",
+        "uri": "file://not-win32.patch"
+      },
+      {
+        "sha256": "851edb5ec9a893bb9baa043647d3b81fd8b77a18d3daafe850229281799d686e",
+        "uri": "file://0001-arm-sysv-reverted-clang-VFP-mitigation.patch"
+      }
+    ],
+    "license": "MIT",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-support/libffi/libffi_3.4.2.bb",
+    "version": "3.4.2"
+  },
+  "libgcc": {
+    "inputs": [],
+    "license": "GPL-3.0-with-GCC-exception & GPL-3.0-only",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-devtools/gcc/libgcc_12.2.bb",
+    "version": "12.2.0"
+  },
+  "libgpiod": {
+    "inputs": [
+      {
+        "sha256": "841be9d788f00bab08ef22c4be5c39866f0e46cb100a3ae49ed816ac9c5dddc7",
+        "uri": "https://www.kernel.org/pub/software/libs/libgpiod/libgpiod-1.6.3.tar.xz"
+      },
+      {
+        "sha256": "7edcf065bae824b7a28f8499b9a366f946296cfd0f30f3fd5e093eefa15bd82b",
+        "uri": "file://run-ptest"
+      }
+    ],
+    "license": "LGPL-2.1-or-later",
+    "recipe": "build/yocto/meta-openembedded/meta-oe/recipes-support/libgpiod/libgpiod_1.6.3.bb",
+    "version": "1.6.3"
+  },
+  "libidn2": {
+    "inputs": [
+      {
+        "sha256": "f3ac987522c00d33d44b323cae424e2cffcb4c63c6aa6cd1376edacbf1c36eb0",
+        "uri": "https://ftp.gnu.org/gnu/libidn/libidn2-2.3.3.tar.gz"
+      }
+    ],
+    "license": "(GPL-2.0-or-later | LGPL-3.0-only) & GPL-3.0-or-later & Unicode-DFS-2016",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-extended/libidn/libidn2_2.3.3.bb",
+    "version": "2.3.3"
+  },
+  "libmd": {
+    "inputs": [
+      {
+        "sha256": "f51c921042e34beddeded4b75557656559cf5b1f2448033b4c1eec11c07e530f",
+        "uri": "https://archive.hadrons.org/software/libmd/libmd-1.0.4.tar.xz"
+      }
+    ],
+    "license": "BSD-3-Clause & BSD-2-Clause",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-support/libmd/libmd_1.0.4.bb",
+    "version": "1.0.4"
+  },
+  "libmnl": {
+    "inputs": [
+      {
+        "sha256": "274b9b919ef3152bfb3da3a13c950dd60d6e2bcd54230ffeca298d03b40d0525",
+        "uri": "https://netfilter.org/projects/libmnl/files/libmnl-1.0.5.tar.bz2"
+      }
+    ],
+    "license": "LGPL-2.1-or-later",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-extended/libmnl/libmnl_1.0.5.bb",
+    "version": "1.0.5"
+  },
+  "libnl": {
+    "inputs": [
+      {
+        "sha256": "9fe43ccbeeea72c653bdcf8c93332583135cda46a79507bfd0a483bb57f65939",
+        "uri": "https://github.com/thom311/libnl/releases/download/libnl3_7_0/libnl-3.7.0.tar.gz"
+      },
+      {
+        "sha256": "43ced3187198770367c279ba63846de964be69fa898e6e00c9c9d88559ba44a9",
+        "uri": "file://enable-serial-tests.patch"
+      },
+      {
+        "sha256": "34cd9c17dc39b0e8c2ff87ca5ffb547adb13863fbaf940a3ed877ff93bfde068",
+        "uri": "file://run-ptest"
+      }
+    ],
+    "license": "LGPL-2.1-only",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-support/libnl/libnl_3.7.0.bb",
+    "version": "3.7.0"
+  },
+  "libpam": {
+    "inputs": [
+      {
+        "sha256": "e4ec7131a91da44512574268f493c6d8ca105c87091691b8e9b56ca685d4f94d",
+        "uri": "https://github.com/linux-pam/linux-pam/releases/download/v1.5.2/Linux-PAM-1.5.2.tar.xz"
+      },
+      {
+        "sha256": "5940980348ca750d25893eaa1cd6bb3cffeb9b412e502049693ec0ef1225d291",
+        "uri": "file://99_pam"
+      },
+      {
+        "sha256": "aa8a63d72e79399b6c51ebe4e9f828c954145a799eb4b8f3224724f51cbb9fac",
+        "uri": "file://pam.d/common-account"
+      },
+      {
+        "sha256": "3a917a6ada2daeaa7439545cca5e3360175f742336bd01a255bd96cebba33958",
+        "uri": "file://pam.d/common-auth"
+      },
+      {
+        "sha256": "b59dee3f27ac3365a299496fa3bf0aab7dd01e0c9f94d92b224cb101ffd95c5f",
+        "uri": "file://pam.d/common-password"
+      },
+      {
+        "sha256": "023b35a394e4552ff0574b8a449bf793f098faf072aadda274cb4dc322c1b50c",
+        "uri": "file://pam.d/common-session"
+      },
+      {
+        "sha256": "c13982fc04f8c7f9dbca139cc202279951e551eec6827cc19a03e1aa5dc7821a",
+        "uri": "file://pam.d/common-session-noninteractive"
+      },
+      {
+        "sha256": "5a1fab1e862bb6e7d2061d89b112c98f344c2f229bfe059789e5cb5b55add5b5",
+        "uri": "file://pam.d/other"
+      },
+      {
+        "sha256": "02e1ea1e49b791050eaa79873f537852d2c933bab951e4ac05286978e812acb7",
+        "uri": "file://libpam-xtests.patch"
+      },
+      {
+        "sha256": "9e0c1b2642525f68db74724e2f6def8fb555f8b879249fa0348f817368bef03f",
+        "uri": "file://0001-run-xtests.sh-check-whether-files-exist.patch"
+      },
+      {
+        "sha256": "e951b7f726dfbc04f5be7b6e0923d8b341db47ffe1c27924718f962521a82768",
+        "uri": "file://run-ptest"
+      },
+      {
+        "sha256": "b9430ea75e502fc69292537f34408f8f762053ae02134b2332e1af8fa0ab1ee0",
+        "uri": "file://pam-volatiles.conf"
+      }
+    ],
+    "license": "GPL-2.0-or-later | BSD-3-Clause",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-extended/pam/libpam_1.5.2.bb",
+    "version": "1.5.2"
+  },
+  "libpcap": {
+    "inputs": [
+      {
+        "sha256": "ed285f4accaf05344f90975757b3dbfe772ba41d1c401c2648b7fa45b711bdd4",
+        "uri": "https://www.tcpdump.org/release/libpcap-1.10.1.tar.gz"
+      }
+    ],
+    "license": "BSD-3-Clause",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-connectivity/libpcap/libpcap_1.10.1.bb",
+    "version": "1.10.1"
+  },
+  "libpcre": {
+    "inputs": [
+      {
+        "sha256": "4dae6fdcd2bb0bb6c37b5f97c33c2be954da743985369cddac3546e3218bffb8",
+        "uri": "https://downloads.sourceforge.net/pcre/pcre-8.45.tar.bz2"
+      },
+      {
+        "sha256": "53046f41ba5e03a9a73846571c17e96e6d4a89f0280c78fc68bdbcb6866fca8b",
+        "uri": "file://run-ptest"
+      },
+      {
+        "sha256": "0420edd9cb2c42d77e755ef559d757972391b26cb18062fccac7026574555e90",
+        "uri": "file://Makefile"
+      }
+    ],
+    "license": "BSD-3-Clause",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-support/libpcre/libpcre_8.45.bb",
+    "version": "8.45"
+  },
+  "libubootenv": {
+    "inputs": [
+      {
+        "revisions": {
+          "default": "5507339628b5caf244e1ff9d58cb3fa534b16beb"
+        },
+        "uri": "git://github.com/sbabic/libubootenv;protocol=https;branch=master"
+      }
+    ],
+    "license": "LGPL-2.1-or-later",
+    "recipe": "build/yocto/meta-xuantie/recipes-bsp/u-boot/libubootenv_0.3.6.bb",
+    "version": "0.3.6"
+  },
+  "libunistring": {
+    "inputs": [
+      {
+        "sha256": "3c0184c0e492d7c208ce31d25dd1d2c58f0c3ed6cbbe032c5b248cddad318544",
+        "uri": "https://ftp.gnu.org/gnu/libunistring/libunistring-1.0.tar.gz"
+      }
+    ],
+    "license": "LGPL-3.0-or-later | GPL-2.0-or-later",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-support/libunistring/libunistring_1.0.bb",
+    "version": "1.0"
+  },
+  "libxcrypt": {
+    "inputs": [
+      {
+        "revisions": {
+          "default": "50cf2b6dd4fdf04309445f2eec8de7051d953abf"
+        },
+        "uri": "git://github.com/besser82/libxcrypt.git;branch=develop;protocol=https"
+      },
+      {
+        "sha256": "e076662e106f8f9bb4ced3f8b5ff651bd0aa1618f6bd43348a1a7061c609a6a6",
+        "uri": "file://fix_cflags_handling.patch"
+      }
+    ],
+    "license": "LGPL-2.1-only",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-core/libxcrypt/libxcrypt_4.4.28.bb",
+    "version": "4.4.28"
+  },
+  "libxml2": {
+    "inputs": [
+      {
+        "sha256": "60d74a257d1ccec0475e749cba2f21559e48139efba6ff28224357c7c798dfee",
+        "uri": "https://download.gnome.org/sources//libxml2/2.9/libxml2-2.9.14.tar.xz;name=archive"
+      },
+      {
+        "sha256": "96151685cec997e1f9f3387e3626d61e6284d4d6e66e0e440c209286c03e9cc7",
+        "uri": "http://www.w3.org/XML/Test/xmlts20080827.tar.gz;subdir=libxml2-2.9.14;name=testtar"
+      },
+      {
+        "sha256": "506f4f1192f3f94e8b51cc3e206f81bba987ea3ef724c92a4862fa32ff8dc2a2",
+        "uri": "file://libxml-64bit.patch"
+      },
+      {
+        "sha256": "9dcda74dc985358964f8954b9eb817cc5d4fec8bc95efa8ea4a37a06b666ed26",
+        "uri": "file://runtest.patch"
+      },
+      {
+        "sha256": "066b5d6fe37fa5715596f23f2fdc826fe2f3a74c322256fc65a81814bcfe8f04",
+        "uri": "file://run-ptest"
+      },
+      {
+        "sha256": "80011fe5065ad58a04ebcd065872f19bbc3351fb70b14cc608f027b48780b826",
+        "uri": "file://python-sitepackages-dir.patch"
+      },
+      {
+        "sha256": "ad081a86faaef16b577885a5203ad59c8865abf1294b217d6394a000409044a8",
+        "uri": "file://0001-Make-ptest-run-the-python-tests-if-python-is-enabled.patch"
+      },
+      {
+        "sha256": "26c083a9f6c04c3a712d2a4b94c1b5ef8948961cae0db344b3c221754a633be4",
+        "uri": "file://fix-execution-of-ptests.patch"
+      },
+      {
+        "sha256": "395bb1a9c67f8f6f4ac96d7fa0341b76997fb2412afe6b5d653276634db10ec7",
+        "uri": "file://remove-fuzz-from-ptests.patch"
+      },
+      {
+        "sha256": "2ea1c02bfafcb848b27e2214e3d8e5c981de0c767789a724c24a2b3bbf490010",
+        "uri": "file://libxml-m4-use-pkgconfig.patch"
+      },
+      {
+        "sha256": "6cd9b813107e447287c99d06be9aaf57846caf3346ad9931d77bc0a86403947a",
+        "uri": "file://0001-Port-gentest.py-to-Python-3.patch"
+      }
+    ],
+    "license": "MIT",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-core/libxml/libxml2_2.9.14.bb",
+    "version": "2.9.14"
+  },
+  "libyaml": {
+    "inputs": [
+      {
+        "sha256": "c642ae9b75fee120b2d96c712538bd2cf283228d2337df2cf2988e3c02678ef4",
+        "uri": "https://pyyaml.org/download/libyaml/yaml-0.2.5.tar.gz"
+      }
+    ],
+    "license": "MIT",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-support/libyaml/libyaml_0.2.5.bb",
+    "version": "0.2.5"
+  },
+  "linux-k230": {
+    "inputs": [
+      {
+        "revisions": {
+          "default": "7d4e1f444f461dbe3833bd99a4640e7b6c2cd529"
+        },
+        "uri": "git://github.com/ruyisdk/linux-xuantie-kernel.git;branch=linux-6.6.36;nobranch=1;protocol=https;destsuffix=linux-src"
+      },
+      {
+        "sha256": "36fa8cc7dbfe42f6594613362e3fbfe957bcdca250d0bea250deb125979f35df",
+        "uri": "file://0001-dt-bindings-pinctrl-k230-iomux.patch"
+      },
+      {
+        "sha256": "62b9a3fe31886e6f569b0fab73f379ecf0d58cd0a87f32519019d865d1ff6c37",
+        "uri": "file://0002-pinctrl-canaan-k230-iomux-driver.patch"
+      },
+      {
+        "sha256": "ed382a5c033af13659eb4614aca0bd266b39598d7c762d3bdea843198ffcc5e4",
+        "uri": "file://0003-pinctrl-build-k230-iomux-driver.patch"
+      },
+      {
+        "sha256": "6519ac7c01c637842fa8cf36a35f3def267e05fb9a702ed14d71fecf957a5827",
+        "uri": "file://0004-canaan-hwtimer-k230-timer-driver.patch"
+      },
+      {
+        "sha256": "75f107d36d7250e6b3c175fc8420e457bbb8ecd1ecb35be9a807d86ff1a01ee9",
+        "uri": "file://0005-drivers-build-canaan-hwtimer.patch"
+      },
+      {
+        "sha256": "f8a9365973404d37d97e37a11366e2522619861681456ef6a28680084b3d1da7",
+        "uri": "file://0006-canaan-ws2812-k230-i2s-led-driver.patch"
+      },
+      {
+        "sha256": "596c3404c2df4d3446c2c04e65617264f2ee5191667d520103524943a4a43ce8",
+        "uri": "file://0007-drivers-build-canaan-ws2812.patch"
+      },
+      {
+        "sha256": "54a48dd668e378e7dec5df82228409f8636a3d043fe2daf6663be94816c8d3ad",
+        "uri": "file://0008-canaan-hardlock-k230-spinlock-driver.patch"
+      },
+      {
+        "sha256": "72388479e8cf96f3fb27907ffd6eb37e3fa57d0e0d13f03306602cb2187244e9",
+        "uri": "file://0009-drivers-build-canaan-hardlock.patch"
+      },
+      {
+        "sha256": "795ea1501fc951bd90f7ba6491d22bb9c43fcdbcfc057c1c2b550fb75d392562",
+        "uri": "file://0010-spi-dw-k230-enhanced-definitions.patch"
+      },
+      {
+        "sha256": "02e8669f005b4f84638b87c2d66b8b176a293d8c7e7c9bbcee245950260068f5",
+        "uri": "file://0011-spi-dw-k230-enhanced-driver.patch"
+      },
+      {
+        "sha256": "8144c48cb86b017a97d64f887ab582ad824d93bf7b5620bb7e7fd141372b6e22",
+        "uri": "file://0012-spi-build-k230-enhanced-driver.patch"
+      },
+      {
+        "sha256": "5bfee5e2dd2187cedd0d4907804083fc4234a18db5c3afe2d08bee8cdcb435e6",
+        "uri": "file://0013-riscv-dts-k230-iomux-controllers.patch"
+      },
+      {
+        "sha256": "1e1d8922c974427089c863d808e0e2a96b3c780b21ddab4bd2214173311c8df9",
+        "uri": "file://0014-riscv-dts-k230-ai-clocks.patch"
+      },
+      {
+        "sha256": "10f5f8b7b7c893b784346ce4e287cc13ea242cfd109c70800e59e12ff88f3182",
+        "uri": "file://0015-riscv-dts-k230-nonai2d-gdma-nodes.patch"
+      },
+      {
+        "sha256": "c12cad456f690dd4c7d5b417132461297ec6cf672417eeeefb0d228ffe8eeb52",
+        "uri": "file://0016-riscv-dts-k230-sdhci0-emmc-clock.patch"
+      },
+      {
+        "sha256": "1138b57eba51ab4899898f90ee09beaf00f8bf1c964bb1f205ac27203d2dcd0d",
+        "uri": "file://0017-riscv-dts-k230-pwm-node-names.patch"
+      },
+      {
+        "sha256": "29e52a71a08f27fee34a532675dc04b3fa7fd2d5618d446407728a8c98e08c24",
+        "uri": "file://0018-riscv-dts-k230-per-pin-gpio-provider.patch"
+      },
+      {
+        "sha256": "450b9883e15e32861113f60c0fc5b1d9c8e3629f64494457120761a0b9a1c445",
+        "uri": "file://0019-riscv-dts-k230-use-per-pin-gpio.patch"
+      },
+      {
+        "sha256": "033f4e3b2a0ec3b367773203398159d51e835748b16d75fd71992f741aa06d30",
+        "uri": "file://0020-riscv-dts-k230-hwtimer-nodes.patch"
+      },
+      {
+        "sha256": "4dcd9ea3d8d1959d3bb854686c6e9e86b2fb329443d6f05ad9029c0876cd4caf",
+        "uri": "file://0021-riscv-dts-k230-watchdog-wdt0.patch"
+      },
+      {
+        "sha256": "a3e6c8c4b765b7d05fc1428d38bf4c5cab8ac659a587720821a5f9582cf68008",
+        "uri": "file://0022-riscv-dts-k230-shared-memory-layout.patch"
+      },
+      {
+        "sha256": "d8cc980909cc958851c5d0fcc3c0f7ec89382ad910d58b052d43e8b67dfbf83b",
+        "uri": "file://0023-riscv-k230-defconfig-update.patch"
+      },
+      {
+        "sha256": "b204eb19cf3d44cb0a23e8dafd3dded18ab7d5d654f43349b9d4930e41da5b41",
+        "uri": "file://0024-crypto-canaan-k230-puf-dma-lock.patch"
+      },
+      {
+        "sha256": "c642174614d9601ace8a49a54d3cb21fb39d6287c407b5bda0b7eddf7ce04274",
+        "uri": "file://0025-crypto-build-k230-puf-dma-lock.patch"
+      },
+      {
+        "sha256": "73edc0a6acf67a224af24c6219d054a5d00565730f21dbe71248c3c475e0d33d",
+        "uri": "file://0026-soc-canaan-k230-pmu-power-key-driver.patch"
+      },
+      {
+        "sha256": "049ccef2aa2b494f5ca7d79acc5c2dd4a4e748e541d68f9497d241412145843b",
+        "uri": "file://0027-soc-canaan-build-k230-pmu-driver.patch"
+      },
+      {
+        "sha256": "c0d9b621e0a6a2ff479f425e5aece5a1d377b940fa06ac2ca58c53df9fd67bc0",
+        "uri": "file://0028-riscv-dts-k230-pmu-node.patch"
+      },
+      {
+        "sha256": "b7a9bcb03ead345163dbcb3a85b5d0f408c7a593321fb49bcd13c71be77d42a2",
+        "uri": "file://0100-riscv-sparsemem-physmem-bits-32.patch"
+      },
+      {
+        "sha256": "52c0b664a9754fbbc64cdfc253df4518b42cfc96101a7dfcda025c2d1e8d19bb",
+        "uri": "file://0101-clk-k230-keep-gate-no-reparent.patch"
+      },
+      {
+        "sha256": "988eec4c60458fed4f1fe908b7ec6b69faaef16b0494c78e6688ef8d6a783d30",
+        "uri": "file://0102-soc-canaan-k230-drop-hardlock-props.patch"
+      },
+      {
+        "sha256": "dc1eb95caaa802f3af10ab804d376d54501901a22448dfced550f8f8f20383b3",
+        "uri": "file://0103-misc-canaan-ai-power-and-clocks.patch"
+      },
+      {
+        "sha256": "0367a0ba550849dab1185b6fe160b0e3730c733f3b75420eae3b559f45fc6bc8",
+        "uri": "file://0104-drm-bridge-lt9611-k230-display.patch"
+      },
+      {
+        "sha256": "97bb7251fbbcff4dc6a650a2ec0f18e23f73606a0cc58d063d271e0c6771e32a",
+        "uri": "file://0105-drm-canaan-reset-display-on-enable.patch"
+      },
+      {
+        "sha256": "80cb9308a77b30b14408d478220067315e31337df1966a72d29d91bcfe618bf7",
+        "uri": "file://0106-mmc-kendryte-tuning-loop-count.patch"
+      },
+      {
+        "sha256": "c3120cab965b045a7f24cf04fa6901f7c4114e03b3a4760989baa6d0bbd17559",
+        "uri": "file://0107-r8152-k230-trng-mac-address.patch"
+      },
+      {
+        "sha256": "a9e4385be991653fa12c32934210ad7f7631bc8bb1059dd09e4cae19d9c6c87a",
+        "uri": "file://0108-asoc-inno-k230-digital-mute.patch"
+      },
+      {
+        "sha256": "160e63027a4715dd0cdab56010ff672273d6ff5782c7af24fd501dedac081ce9",
+        "uri": "file://0109-gpio-k230-per-pin-definitions.patch"
+      },
+      {
+        "sha256": "a07c25603aeefe21200e0f618fd389a9579cce33ccb2965891b16b3d5e484adc",
+        "uri": "file://0110-gpio-k230-per-pin-driver.patch"
+      },
+      {
+        "sha256": "dfd4de6e41a38c7225f08959a4740c4e1d0305a2c742404ccb86889e17dd4d91",
+        "uri": "file://0111-pwm-k230-normal-polarity-clean-stop.patch"
+      },
+      {
+        "sha256": "f33918f8729947d397497c9d9214d6d31c87c1c92081f252104a05459a5c1705",
+        "uri": "file://0112-dma-k230-peridma-llt-and-null-desc.patch"
+      },
+      {
+        "sha256": "b5c271c5c0c85cbd731c9b9b83e4d339372fa0f0988f17f3865ee6434d0ed2fb",
+        "uri": "file://0113-dma-k230-peridma-burst-from-maxburst.patch"
+      },
+      {
+        "sha256": "b4451a84f43ba59e707906a960fdf2848fed122eae3e408e9a8aef04ea815cd9",
+        "uri": "file://0114-dma-k230-peridma-w1c-clear-per-channel.patch"
+      },
+      {
+        "sha256": "56446c1cca95c52fab440b3d87466ae961cf668a1d8cc0b025562a4238303fd9",
+        "uri": "file://0115-serial-8250-tx-only-dma-shadow-thr.patch"
+      },
+      {
+        "sha256": "fa9868eff578fdc6a8ebcb480e47e9e7b8a6869d43b5d236cd1957e84d4945d2",
+        "uri": "file://0116-spi-dw-quad-dual-read.patch"
+      },
+      {
+        "sha256": "0b9abab915d06bc84077347caf6ff450d08d5e3a713ffc7859486b0fa0082ecf",
+        "uri": "file://0117-spi-dw-bound-rx-drain-quiet-errors.patch"
+      },
+      {
+        "sha256": "f7081002049821fa568e46f49b875ef3d752930adb586039b8d64c66599b083b",
+        "uri": "file://0118-spi-dw-mmio-k230-optional-irqs.patch"
+      },
+      {
+        "sha256": "84a96e0a6c899e416fffc6eb672ef439dd132f6a3bde6fdccec6902c60c0f618",
+        "uri": "file://0119-mtd-spinand-winbond-w25n02kw.patch"
+      },
+      {
+        "sha256": "fe1377c745b1e22ee6336e3fbe4b7df9a5a32c824ccc44e8ca98c10572354613",
+        "uri": "file://0120-iio-adc-k230-fixed-delay.patch"
+      },
+      {
+        "sha256": "b219ab9e69008ec4b53d8c3fb308ae0f9d11e919c628162fe87b28bf6008d855",
+        "uri": "file://0121-staging-fbtft-keep-boot-logo.patch"
+      },
+      {
+        "sha256": "cbcc127c50e4b0b887124b38c6f5dcf7327deadaef005175b7ac5eacac2e92d8",
+        "uri": "file://0122-input-pwm-beeper-snd-volume.patch"
+      },
+      {
+        "sha256": "6d9e360a42936974be4ad1481b08e2b2e8cfba69c9351609ead43bae2613bb35",
+        "uri": "file://0123-watchdog-dw-wdt-pretimeout-sigusr2.patch"
+      },
+      {
+        "sha256": "3fd4c54fc57c817821464596a64de0ee651b6bcc217212d92986174600654c7d",
+        "uri": "file://0124-watchdog-dw-wdt-bootstatus.patch"
+      },
+      {
+        "sha256": "8f70678b7ac0b230a02019300628ba3c7ebbcdd09c7b135635e64af7edb7fe76",
+        "uri": "file://0125-rtc-k230-day-field-five-bits.patch"
+      },
+      {
+        "sha256": "9c73038c58fa906d6a6e1280d025f763c0cf979b7a9bf2fa5fda45e77cad922a",
+        "uri": "file://0126-watchdog-dw-wdt-panic-record.patch"
+      },
+      {
+        "sha256": "6ae5d321794ffa96816beb43deb0228fa022a2d2d4e7f7454aebcc4d9e626710",
+        "uri": "file://0127-crypto-kendryte-hash-data-path.patch"
+      },
+      {
+        "sha256": "407d6efffa77f2b152e8f2aa34acf19a0dd4bb9b006b29c31b10f5fb12c74394",
+        "uri": "file://0128-crypto-kendryte-aes-puf-dma-lock.patch"
+      },
+      {
+        "sha256": "62fc8ee330e5bac227b464f32802343fbbb8153a6ddf4d59ead28ec95e81b400",
+        "uri": "file://0129-reset-k230-map-restart-register-at-probe.patch"
+      },
+      {
+        "sha256": "30188739f2323b0627fbfa7241e5bdc55c32b30510bc2f8c26281701ecde55b7",
+        "uri": "file://0200-riscv-dts-k230-add-nano3s-board.patch"
+      },
+      {
+        "sha256": "6c8b9948b2eaa929872a9c03252650b6c71cde4c95d6dab98e7a511c4fec100b",
+        "uri": "file://0201-riscv-dts-canaan-build-nano3s-dtb.patch"
+      }
+    ],
+    "license": "GPL-2.0-only",
+    "recipe": "product/k230/common/recipes-kernel/linux/linux-k230_6.6.36.bb",
+    "version": "6.6.36+gitAUTOINC+7d4e1f444f"
+  },
+  "lsof": {
+    "inputs": [
+      {
+        "revisions": {
+          "default": "67d8c828e7bdc01ba93f8ff79765dd424da0c9d7"
+        },
+        "uri": "git://github.com/lsof-org/lsof;branch=master;protocol=https"
+      },
+      {
+        "sha256": "32b571d4a3203d25fa332abf72831355133d4661d78af4edb1e5c65f8f5e29a6",
+        "uri": "file://lsof-remove-host-information.patch"
+      }
+    ],
+    "license": "Spencer-94",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-extended/lsof/lsof_4.95.0.bb",
+    "version": "4.95.0"
+  },
+  "lvgl": {
+    "inputs": [
+      {
+        "sha256": "8a5e30223fd5b08cdeccb060f45b37a29868d6b1fdfc5bdbdf0dd89aaefb5a0e",
+        "uri": "https://github.com/lvgl/lvgl/archive/7f07a129e8d77f4984fff8e623fd5be18ff42e74.tar.gz;downloadfilename=lvgl-9.2.2-7f07a129.tar.gz"
+      },
+      {
+        "sha256": "b002f35fb4e2963ff9fb9d8dbf9ea4186c78523309ad24c69904b1146ee90522",
+        "uri": "file://lv_conf.h"
+      },
+      {
+        "sha256": "04838bb3d5599339e6a0ed0972ddb0b28d49e215f5fe93a6fcc19cb4b8d5df56",
+        "uri": "file://0001-fbdev-open-framebuffer-close-on-exec.patch"
+      },
+      {
+        "sha256": "5629efa3e243f3304df97475ac1290b6760a68efc31867ccc46ed4e0441c0404",
+        "uri": "file://0002-fbdev-create-the-display-at-240x240.patch"
+      }
+    ],
+    "license": "MIT & Zlib & BSD-3-Clause & PD & OFL-1.1",
+    "recipe": "product/k230/miner/avalon-home/nano3s/recipes-graphics/lvgl/lvgl_9.2.2.bb",
+    "version": "9.2.2"
+  },
+  "lzo": {
+    "inputs": [
+      {
+        "sha256": "c0f892943208266f9b6543b3ae308fab6284c5c90e627931446fb49b4221a072",
+        "uri": "http://www.oberhumer.com/opensource/lzo/download/lzo-2.10.tar.gz"
+      },
+      {
+        "sha256": "f570d84f9bdccb3ae3c519ab5a26fc1354c1bef1fc4b5c3adcf2e5f65782f8c9",
+        "uri": "file://0001-Use-memcpy-instead-of-reinventing-it.patch"
+      },
+      {
+        "sha256": "13d59af8e395fd0577f9b40e8c2a3b757e130d8c8468ddda9ebe13b5575d05cb",
+        "uri": "file://0001-Add-pkgconfigdir-to-solve-the-undefine-error.patch"
+      },
+      {
+        "sha256": "a7b58a0c028cfa59f19a0112cf2f920ef2c7425f903e0e6fb53808ed5c7e52c6",
+        "uri": "file://run-ptest"
+      }
+    ],
+    "license": "GPL-2.0-or-later",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-support/lzo/lzo_2.10.bb",
+    "version": "2.10"
+  },
+  "memtester": {
+    "inputs": [
+      {
+        "sha256": "1c5fc2382576c084b314cfd334d127a66c20bd63892cac9f445bc1d8b4ca5a47",
+        "uri": "http://pyropus.ca/software/memtester/old-versions/memtester-4.5.1.tar.gz"
+      },
+      {
+        "sha256": "b2dd2bfc91bf2310e36885d409a758cd15d388a69d856bdc97179160fb9a04bc",
+        "uri": "file://Makefile.patch"
+      }
+    ],
+    "license": "GPL-2.0-only",
+    "recipe": "build/yocto/meta-openembedded/meta-oe/recipes-benchmark/memtester/memtester_4.5.1.bb",
+    "version": "4.5.1"
+  },
+  "miner-web": {
+    "inputs": [],
+    "license": "MIT",
+    "project_source": "apps/miner-web",
+    "recipe": "product/k230/miner/common/recipes-apps/miner-web/miner-web_0.1.bb",
+    "version": "0.1"
+  },
+  "modutils-initscripts": {
+    "inputs": [
+      {
+        "sha256": "6e44ab57948d64b8d9e6c52a74c81ce86e809f0a4f05d33082a9326f711aa823",
+        "uri": "file://modutils.sh"
+      }
+    ],
+    "license": "MIT",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-kernel/modutils-initscripts/modutils-initscripts.bb",
+    "version": "1.0"
+  },
+  "mtd-utils": {
+    "inputs": [
+      {
+        "revisions": {
+          "default": "c7f1bfa44a84d02061787e2f6093df5cc40b9f5c"
+        },
+        "uri": "git://git.infradead.org/mtd-utils.git;branch=master"
+      },
+      {
+        "sha256": "13b8087d1eafcbc7bf8686796a88f1f3e5a90d23ebf55b08dab914f2964aaef5",
+        "uri": "file://0001-tests-Remove-unused-linux-fs.h-header-from-includes.patch"
+      }
+    ],
+    "license": "GPL-2.0-or-later",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-devtools/mtd/mtd-utils_git.bb",
+    "version": "2.1.4"
+  },
+  "ncurses": {
+    "inputs": [
+      {
+        "revisions": {
+          "default": "20db1fb41ec91cd8a1f528e770362092c5403378"
+        },
+        "uri": "git://github.com/mirror/ncurses.git;protocol=https;branch=master"
+      },
+      {
+        "sha256": "8cbcfe3ddcd5eebf1cd0e1e3e13a0e4378c020ebd6a8aaf20fbfdf8ccef3a47d",
+        "uri": "file://0001-tic-hang.patch"
+      },
+      {
+        "sha256": "a71c51847257e261d24750e47f9eeea37e25d84bdb69f8b813b9b5e85ecb9dbd",
+        "uri": "file://0002-configure-reproducible.patch"
+      },
+      {
+        "sha256": "41a4f974a6ffabd9c19d571124ff062e293d5b6f045b2c30e8238e0feb018851",
+        "uri": "file://0003-gen-pkgconfig.in-Do-not-include-LDFLAGS-in-generated.patch"
+      },
+      {
+        "sha256": "a17644324c4775ca47afa49292574c40426652c2f46dc7732cb2afc6a3fc1683",
+        "uri": "file://exit_prototype.patch"
+      }
+    ],
+    "license": "MIT",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-core/ncurses/ncurses_6.3+20220423.bb",
+    "version": "6.3+20220423"
+  },
+  "netbase": {
+    "inputs": [
+      {
+        "sha256": "7c42a6a1cafa0c64103c71cab6431fc8613179b2449a1a00e55e3584e860d81c",
+        "uri": "http://ftp.debian.org/debian/pool/main/n/netbase/netbase_6.3.tar.xz"
+      }
+    ],
+    "license": "GPL-2.0-only",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-core/netbase/netbase_6.3.bb",
+    "version": "6.3"
+  },
+  "opensbi": {
+    "inputs": [
+      {
+        "sha256": "d84cbd1199d39b32e81a4e8a1b6bf8dfe14f8e7f4dc1410e213fbe46b3181e86",
+        "uri": "file://0001-xuantie-pmu-riscv32-Support-cycles-instructions-over.patch"
+      },
+      {
+        "revisions": {
+          "default": "ec52ac7d13cb477d3adf70b46a306c817a5b5603"
+        },
+        "uri": "git://bootloader/opensbi;protocol=file;branch=master;nobranch=1"
+      },
+      {
+        "sha256": "5ba4f4c9bab770ed74b9ccf7e386223d6b1692475536d50c31670595e093120c",
+        "uri": "file://0001-thead-clear-c908-maee-for-k230.patch"
+      }
+    ],
+    "license": "BSD-2-Clause & BSD-3-Clause & GPL-2.0-only",
+    "recipe": "build/yocto/meta-xuantie/recipes-bsp/opensbi/opensbi_1.7.bb",
+    "version": "1.7"
+  },
+  "openssl": {
+    "inputs": [
+      {
+        "sha256": "603f5602e2eef00d77fbd429d34dcd5822bb301757a1bc9cdb24c670f1eb859a",
+        "uri": "https://github.com/openssl/openssl/releases/download/openssl-3.5.9/openssl-3.5.9.tar.gz"
+      },
+      {
+        "sha256": "3fb1607e3fe443009f8e9e02df4166053e4fa39e32dc23bac7ffb49d2a90e2dd",
+        "uri": "file://run-ptest"
+      },
+      {
+        "sha256": "5c0cfeed4c47880c6dd3ecf8265eeb14031270d56bfc072a4166320141079908",
+        "uri": "file://0001-buildinfo-strip-sysroot-and-debug-prefix-map-from-co.patch"
+      },
+      {
+        "sha256": "824df9cda8cf04cd8b121761c472cf634f4254e40602cf615b662c56de8670df",
+        "uri": "file://0001-Configure-do-not-tweak-mips-cflags.patch"
+      },
+      {
+        "sha256": "2b8af6501b22d94125c03032d8166df6196f8a0762675e70ea653d0725df8864",
+        "uri": "https://git.openembedded.org/openembedded-core/plain/meta/recipes-connectivity/openssl/openssl/0001-Added-handshake-history-reporting-when-test-fails.patch?id=c4fc6ee6986fbd05d72bf1e6bb1d2c4eee84e5db;downloadfilename=openssl-0001-Added-handshake-history-reporting-when-test-fails.patch;name=handshake"
+      }
+    ],
+    "license": "Apache-2.0",
+    "recipe": "build/yocto/meta-canaan/recipes-connectivity/openssl/openssl_3.5.9.bb",
+    "version": "3.5.9"
+  },
+  "opkg-utils": {
+    "inputs": [
+      {
+        "revisions": {
+          "default": "9239541f14a2529b9d01c0a253ab11afa2822dab"
+        },
+        "uri": "git://git.yoctoproject.org/opkg-utils;protocol=https;branch=master"
+      },
+      {
+        "sha256": "abeb71d627e626b0940619a6eb4ebb72767f78cb640c782f6e6b9d44896a25e5",
+        "uri": "file://0001-update-alternatives-correctly-match-priority.patch"
+      }
+    ],
+    "license": "GPL-2.0-or-later",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-devtools/opkg-utils/opkg-utils_0.5.0.bb",
+    "version": "0.5.0"
+  },
+  "os-release": {
+    "inputs": [],
+    "license": "MIT",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-core/os-release/os-release.bb",
+    "version": "1.0"
+  },
+  "packagegroup-canaan-debug": {
+    "inputs": [],
+    "license": "MIT",
+    "recipe": "product/k230/common/recipes-core/packagegroups/packagegroup-canaan-debug.bb",
+    "version": "1.0"
+  },
+  "packagegroup-core-boot": {
+    "inputs": [],
+    "license": "MIT",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-core/packagegroups/packagegroup-core-boot.bb",
+    "version": "1.0"
+  },
+  "procps": {
+    "inputs": [
+      {
+        "revisions": {
+          "default": "19a508ea121c0c4ac6d0224575a036de745eaaf8"
+        },
+        "uri": "git://gitlab.com/procps-ng/procps.git;protocol=https;branch=master"
+      },
+      {
+        "sha256": "e06a7ad30e1b181125bd0dd05e556469df64ea379a33970dbc4246f438207357",
+        "uri": "file://sysctl.conf"
+      },
+      {
+        "sha256": "9a3a3310fc65f18b927e829ae3270396a6893b0f37b8b3738c1e3a5c5dd0eb82",
+        "uri": "file://0001-w.c-correct-musl-builds.patch"
+      },
+      {
+        "sha256": "604b3fa73f6ec62fdce63d1a51619765a1a7cc0491569986a2b43076fa0c809f",
+        "uri": "file://0002-proc-escape.c-add-missing-include.patch"
+      }
+    ],
+    "license": "GPL-2.0-or-later & LGPL-2.0-or-later",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-extended/procps/procps_3.3.17.bb",
+    "version": "3.3.17"
+  },
+  "rtl8723d-bt-fw": {
+    "inputs": [
+      {
+        "sha256": "6b70723b2db9b658cd9535fe36f1494b4494699e1ad07920c9356f8bd90d9263",
+        "uri": "https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/rtl_bt/rtl8723d_fw.bin?id=a2dcb924f0897368b0b4f305cbf9808cdda90ce0;downloadfilename=linux-firmware-20261019-rtl8723d_fw.bin;name=fw"
+      },
+      {
+        "sha256": "292717b0610ce920f66b734c299d349ea59a4c4400044078d8fc65625f17e382",
+        "uri": "https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/rtl_bt/rtl8821c_config.bin?id=a2dcb924f0897368b0b4f305cbf9808cdda90ce0;downloadfilename=linux-firmware-20261019-rtl8821c_config.bin;name=config"
+      },
+      {
+        "sha256": "a61351665b4f264f6c631364f85b907d8f8f41f8b369533ef4021765f9f3b62e",
+        "uri": "https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/LICENSES/LICENCE.rtlwifi_firmware.txt?id=a2dcb924f0897368b0b4f305cbf9808cdda90ce0;downloadfilename=linux-firmware-20261019-LICENCE.rtlwifi_firmware.txt;name=licence"
+      },
+      {
+        "sha256": "40e7ff2691c24792f2b57c7d2a5efd40ab1885e9b438beb4be5f447436313b2e",
+        "uri": "file://rtl8723d-bt-reprobe"
+      }
+    ],
+    "license": "Firmware-rtlwifi_firmware & MIT",
+    "recipe": "build/yocto/meta-canaan/recipes-connectivity/rtl8723d-bt-fw/rtl8723d-bt-fw_1.0.bb",
+    "version": "1.0"
+  },
+  "rtl8723du": {
+    "inputs": [
+      {
+        "revisions": {
+          "default": "ae03b0861351f72808405ddda80e8aab105bcfce"
+        },
+        "uri": "git://github.com/lwfinger/rtl8723du.git;protocol=https;branch=master"
+      },
+      {
+        "sha256": "ff86b0beebc3e773bfe03210a9b47ce9ba4226143ed32a6546435e2efb6a9eaa",
+        "uri": "file://0001-rtl8723du-out-of-tree-pmkid-scan-fixes.patch"
+      }
+    ],
+    "license": "GPL-2.0-only",
+    "recipe": "build/yocto/meta-canaan/recipes-connectivity/rtl8723du/rtl8723du_1.0.bb",
+    "version": "1.0"
+  },
+  "run-postinsts": {
+    "inputs": [
+      {
+        "sha256": "567c7e58de9cab5abf6cf18c89d94a273433ad04fd69f4adbd742c54064a86e1",
+        "uri": "file://run-postinsts"
+      },
+      {
+        "sha256": "048487504db89c239a21f518d91d9ee584b7e6b11d6dbc0d492dc6337554916e",
+        "uri": "file://run-postinsts.init"
+      },
+      {
+        "sha256": "9ea57acda1c3ce06f2c6f7f5f20d782ccd28e36890ab599f35937d69c2744835",
+        "uri": "file://run-postinsts.service"
+      }
+    ],
+    "license": "MIT",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-devtools/run-postinsts/run-postinsts_1.0.bb",
+    "version": "1.0"
+  },
+  "shadow": {
+    "inputs": [
+      {
+        "sha256": "a12d8394be8840816d10155d5325d1e23278f7ff13da49ad915e044b435359d0",
+        "uri": "https://github.com/shadow-maint/shadow/releases/download/4.14.3/shadow-4.14.3.tar.gz"
+      },
+      {
+        "sha256": "b6c7165137d7e72ddeb618b941863a13ec2c3fb5af94f41c4ce5f959fc99c2bb",
+        "uri": "file://0001-lib-copydir-copy_entry-use-temporary-stat-buffer.patch"
+      },
+      {
+        "sha256": "e480bd886ae8171a9bf8ba553771a8dee3c83853de8999e28ec36cc2a9d7941b",
+        "uri": "file://pam.d/chfn"
+      },
+      {
+        "sha256": "da40c1705752c2285b96537da6160c295493a104c6918a466bb5af4c5a9922b3",
+        "uri": "file://pam.d/chpasswd"
+      },
+      {
+        "sha256": "177a6f253482da13146e983fc122b9fa593bacf45f8d92801949d3b2f8442ebb",
+        "uri": "file://pam.d/chsh"
+      },
+      {
+        "sha256": "e0d2e9f5a1e54c7dca8524b952e00767e934b6f6d63e13c92b292cae3257526b",
+        "uri": "file://pam.d/login"
+      },
+      {
+        "sha256": "fccdd2a4b879895e0f66c403c6be82f080f3d016412b53bd2bde7ccfe447526d",
+        "uri": "file://pam.d/newusers"
+      },
+      {
+        "sha256": "d24623471e5900400f67330b9c94dd88e916a2d42d490c722e80ed6058317ffc",
+        "uri": "file://pam.d/passwd"
+      },
+      {
+        "sha256": "9859ea814ba0558c0236007dca31743863bfaa68922a7d509f89a86c1dafab10",
+        "uri": "file://pam.d/su"
+      },
+      {
+        "sha256": "676d9b042379a7857fb776a128e34fb70009477909554cfa5a287b5fd85e50a5",
+        "uri": "file://useradd"
+      },
+      {
+        "sha256": "a1aabd46260a13529a61faa66106f855269295694842b3b04a7e4a3f914f07ad",
+        "uri": "file://login_defs_pam.sed"
+      },
+      {
+        "sha256": "b1a6f4760062305919dcedabb9cee0277c481ab20dd1771247c0ea0ceb326de3",
+        "uri": "file://shadow-update-pam-conf.patch"
+      }
+    ],
+    "license": "BSD-3-Clause",
+    "recipe": "build/yocto/meta-xuantie/recipes-extended/shadow/shadow_4.14.3.bb",
+    "version": "4.14.3"
+  },
+  "shadow-securetty": {
+    "inputs": [
+      {
+        "sha256": "d1992ff6ac5beb7ea77ae32841538b9b8b8e6c55190be257296741c88c0da203",
+        "uri": "file://securetty"
+      }
+    ],
+    "license": "MIT",
+    "recipe": "build/yocto/meta-xuantie/recipes-extended/shadow/shadow-securetty_4.6.bb",
+    "version": "4.6"
+  },
+  "shared-mime-info": {
+    "inputs": [
+      {
+        "revisions": {
+          "default": "13695c7225c2f525a435e72739c33ac32bbfbbb9"
+        },
+        "uri": "git://gitlab.freedesktop.org/xdg/shared-mime-info.git;protocol=https;branch=master"
+      }
+    ],
+    "license": "GPL-2.0-only",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-support/shared-mime-info/shared-mime-info_git.bb",
+    "version": "2.2"
+  },
+  "spitools": {
+    "inputs": [
+      {
+        "revisions": {
+          "default": "1748e092425a4a0ff693aa347062a57fc1ffdd00"
+        },
+        "uri": "git://github.com/cpb-/spi-tools.git;protocol=https;branch=master"
+      }
+    ],
+    "license": "GPL-2.0-only",
+    "recipe": "build/yocto/meta-openembedded/meta-oe/recipes-support/spitools/spitools_git.bb",
+    "version": "1.0.2"
+  },
+  "strace": {
+    "inputs": [
+      {
+        "sha256": "8552dfab08abc22a0f2048c98fd9541fd4d71b6882507952780dab7c7c512f51",
+        "uri": "https://github.com/strace/strace/releases//download/v6.15/strace-6.15.tar.xz"
+      },
+      {
+        "sha256": "3e040db61386ff661f321fb4bb9aca160f56558e698f7898c094ba9e93962992",
+        "uri": "file://update-gawk-paths.patch"
+      },
+      {
+        "sha256": "a0a585693b7c1ba3f097708cac514d8713cafa831bcf6653374cedcd13551aef",
+        "uri": "file://Makefile-ptest.patch"
+      },
+      {
+        "sha256": "d3e7b7a55cda9380985f83355d099ce2877838608e0eb7670b58af57c08b389f",
+        "uri": "file://run-ptest"
+      },
+      {
+        "sha256": "84cb64755eae51005b1015e76f791689e5340998c2d931d2551b6dcfd0a43b29",
+        "uri": "file://ptest-spacesave.patch"
+      },
+      {
+        "sha256": "c851f79196babe3f670c05edf79c51a18941fbecfb2df7a8468c6ad62c23bd0f",
+        "uri": "file://0001-strace-fix-reproducibilty-issues.patch"
+      },
+      {
+        "sha256": "c85f7c2f46f3c697b5e2a39b12f0b9479a8293e665603cad3f030f2ec32f18a4",
+        "uri": "file://skip-load.patch"
+      },
+      {
+        "sha256": "67c1e999b7597a1204fb31e67732c1650c347bf61ac069f073c6262a69b161c8",
+        "uri": "file://0001-configure-Use-autoconf-macro-to-detect-largefile-sup.patch"
+      },
+      {
+        "sha256": "a38b829156801001404095ac676ea5f0588320c8e220a83a462e2d59cff7b112",
+        "uri": "file://0002-tests-Replace-off64_t-with-off_t.patch"
+      }
+    ],
+    "license": "LGPL-2.1-or-later & GPL-2.0-or-later",
+    "recipe": "build/yocto/meta-xuantie/recipes-devtools/strace/strace_6.15.bb",
+    "version": "6.15"
+  },
+  "tcpdump": {
+    "inputs": [
+      {
+        "sha256": "79b36985fb2703146618d87c4acde3e068b91c553fb93f021a337f175fd10ebe",
+        "uri": "http://www.tcpdump.org/release/tcpdump-4.99.1.tar.gz"
+      },
+      {
+        "sha256": "2e48c6c8aa6adba1f9551c57cee9df1c0e1691a261d0f44800f5796759ab22f1",
+        "uri": "file://add-ptest.patch"
+      },
+      {
+        "sha256": "ad77faf835b6ff948f9f66f0f74f3ca1b52f2698f206388db5e7a3fe887cc76d",
+        "uri": "file://run-ptest"
+      }
+    ],
+    "license": "BSD-3-Clause",
+    "recipe": "build/yocto/meta-openembedded/meta-networking/recipes-support/tcpdump/tcpdump_4.99.1.bb",
+    "version": "4.99.1"
+  },
+  "tzdata": {
+    "inputs": [
+      {
+        "sha256": "d644ba0f938899374ea8cb554e35fb4afa0f7bd7b716c61777cd00500b8759e0",
+        "uri": "http://www.iana.org/time-zones/repository/releases/tzcode2022d.tar.gz;name=tzcode"
+      },
+      {
+        "sha256": "6ecdbee27fa43dcfa49f3d4fd8bb1dfef54c90da1abcd82c9abcf2dc4f321de0",
+        "uri": "http://www.iana.org/time-zones/repository/releases/tzdata2022d.tar.gz;name=tzdata"
+      }
+    ],
+    "license": "PD & BSD-3-Clause",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-extended/timezone/tzdata.bb",
+    "version": "2022d"
+  },
+  "u-boot-k230": {
+    "inputs": [
+      {
+        "revisions": {
+          "default": "e37de002fac3895e8d0b60ae2015e17bb33e2b5b"
+        },
+        "uri": "git://bootloader/u-boot;protocol=file;branch=master;nobranch=1"
+      },
+      {
+        "sha256": "2c7507b06f387d74f126e9b1fbb9a2abf4b66f3379353542532c643065897ee4",
+        "uri": "file://0001-riscv-k230-add-c908-cpu-support.patch"
+      },
+      {
+        "sha256": "ec514e67f9d0f02bea739d6e1619a50b9791cc1187326dcc76221dd2fb8dff1c",
+        "uri": "file://0002-riscv-k230-boot-through-spl-opensbi.patch"
+      },
+      {
+        "sha256": "34ee084369a352e158cafe93806046a76928216a7c3b99872d2461bd466b8413",
+        "uri": "file://0003-riscv-make-reset-cpu-weak.patch"
+      },
+      {
+        "sha256": "ef345813b6a5b6baf3170c05f97f4f0435e2e9a1fb807b2089b046584ca34d25",
+        "uri": "file://0004-lib-gunzip-make-gunzip-weak.patch"
+      },
+      {
+        "sha256": "eb096a0c7aec33c03cd190b4d4a35c40142475edace9dbbf4196b9fef8718cbc",
+        "uri": "file://0005-dt-bindings-pinctrl-k230-pin-functions.patch"
+      },
+      {
+        "sha256": "0626d6feaebe49bd95e4aec68b170df0aa06e14b26eec3639eec3d7574c540b9",
+        "uri": "file://0006-riscv-dts-k230-add-soc-dtsi.patch"
+      },
+      {
+        "sha256": "64ef16c49bc72144c4aa891c4e96e28d720f4db3d2ccd8c864185c3008920f48",
+        "uri": "file://0007-board-canaan-add-k230-common-board.patch"
+      },
+      {
+        "sha256": "377a78de2764f9b902c83e5847e3eb77e846a50537d28677a2fdb52f1d1beb95",
+        "uri": "file://0008-riscv-source-k230-common-kconfig.patch"
+      },
+      {
+        "sha256": "0a22aa70b20f97e3a6f51a87fbae5fc7e90bbe16f715fcecfbdf32a63262819f",
+        "uri": "file://0009-env-add-spi-nand-backend.patch"
+      },
+      {
+        "sha256": "ed2e893fd5631b40f4eadd625bb0fc22861094cd0bff0a7e951f6f94c3414188",
+        "uri": "file://0010-pwm-add-kendryte-pwm-driver.patch"
+      },
+      {
+        "sha256": "e7216a3ffb8656217b41a186642ddd7449b861b9e5a2ec14952e5cf5cfc1c6e9",
+        "uri": "file://0100-spi-designware-k230-enhanced-spi.patch"
+      },
+      {
+        "sha256": "280def746612039fe22e7bed62086989fb22eb6656ce0c9fa7ad31d327652e3d",
+        "uri": "file://0101-mtd-build-spi-nand-core-in-spl.patch"
+      },
+      {
+        "sha256": "ff276e3d7f53de6190c19a59ad58f8ed3085990d5d248632c2e8719a0b28f2b8",
+        "uri": "file://0102-mtd-spinand-gigadevice-add-gd5f4gm8.patch"
+      },
+      {
+        "sha256": "cde8696eb615bcd017bf78d67195ae6c3c2ff097f17e9f07366aae9ec9348b35",
+        "uri": "file://0103-mtd-spinand-winbond-add-w25n02kw.patch"
+      },
+      {
+        "sha256": "d9de7f6934722e6110545c8f57b3c487271276717c5186a68ec371311b75384d",
+        "uri": "file://0104-mtd-spinand-keep-unreadable-marker-good.patch"
+      },
+      {
+        "sha256": "9dc20555f3b0923ea17f03e2a60a2879eac9fa78e74b613b5d9f2c0d9ef6c2ad",
+        "uri": "file://0200-board-canaan-k230-nano3s-board.patch"
+      },
+      {
+        "sha256": "3fbb312c8d154c8fd184232bf3e156ca75ffcd714fc35bbd658f8bb5ad0171a9",
+        "uri": "file://0201-riscv-add-k230-nano3s-target.patch"
+      },
+      {
+        "sha256": "405ad16f0e7b04d2296523f19c913405824f216544101f54a707ffb680dea503",
+        "uri": "file://0202-riscv-k230-use-numeric-cache-csr.patch"
+      },
+      {
+        "sha256": "23375217a4b4c481f42c921c595181172354b09c25f40def6597ec81a55ac5c7",
+        "uri": "file://firmware_gen.py"
+      }
+    ],
+    "license": "GPL-2.0-or-later & GPL-2.0-only & BSD-2-Clause",
+    "recipe": "build/yocto/meta-canaan/recipes-bsp/u-boot/u-boot-k230_2025.07.bb",
+    "version": "2025.07"
+  },
+  "update-rc.d": {
+    "inputs": [
+      {
+        "revisions": {
+          "default": "8636cf478d426b568c1be11dbd9346f67e03adac"
+        },
+        "uri": "git://git.yoctoproject.org/update-rc.d;branch=master"
+      }
+    ],
+    "license": "GPL-2.0-or-later",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-core/update-rc.d/update-rc.d_0.8.bb",
+    "version": "0.8"
+  },
+  "util-linux": {
+    "inputs": [
+      {
+        "sha256": "60492a19b44e6cf9a3ddff68325b333b8b52b6c59ce3ebd6a0ecaa4c5117e84f",
+        "uri": "https://cdn.kernel.org/pub/linux/utils/util-linux/v2.38/util-linux-2.38.1.tar.xz"
+      },
+      {
+        "sha256": "df91c90f5c1021af5986c663e0e3d8fef0d447432f922a69a62e98b4332e9172",
+        "uri": "file://configure-sbindir.patch"
+      },
+      {
+        "sha256": "63191afb0e0dcc151f9bdcbe8212dd2547be339a31185977f220594e7f16c863",
+        "uri": "file://runuser.pamd"
+      },
+      {
+        "sha256": "e22f86245b45d1aebb9627b6de9ac82b968338d76e2f11aefc60c3009d21452f",
+        "uri": "file://runuser-l.pamd"
+      },
+      {
+        "sha256": "2bf01cb449eac3b0d77faa2bcfef7c930913d037e47418d5e19f7ec0140d957d",
+        "uri": "file://ptest.patch"
+      },
+      {
+        "sha256": "d97aea5d097d3b7e8ccd6b9fa803ad921a2eb700d4cc30bb49d21b0faa3d52e7",
+        "uri": "file://run-ptest"
+      },
+      {
+        "sha256": "42729f98924770bba7c1a10b869bea6fbc4e5c3f19979b218830c1824d2fa263",
+        "uri": "file://display_testname_for_subtest.patch"
+      },
+      {
+        "sha256": "8fbc259e89221b8ed65a0c3f63ec7c760969f39c72da40da3042c5823a065ba8",
+        "uri": "file://avoid_parallel_tests.patch"
+      },
+      {
+        "sha256": "2c38c4cddd63c63c01b9a575a653a605686aed4ff3e7a3c31fd38de7ef9372bc",
+        "uri": "file://0001-check-for-sys-pidfd.h.patch"
+      },
+      {
+        "sha256": "d813b92fab5f845ec480b72d64404087fe51767f345bf5f92adef586f1fb978a",
+        "uri": "file://0001-configure.ac-Improve-check-for-magic.patch"
+      }
+    ],
+    "license": "GPL-2.0-or-later & LGPL-2.1-or-later & BSD-3-Clause & BSD-4-Clause",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-core/util-linux/util-linux_2.38.1.bb",
+    "version": "2.38.1"
+  },
+  "util-linux-libuuid": {
+    "inputs": [
+      {
+        "sha256": "60492a19b44e6cf9a3ddff68325b333b8b52b6c59ce3ebd6a0ecaa4c5117e84f",
+        "uri": "https://cdn.kernel.org/pub/linux/utils/util-linux/v2.38/util-linux-2.38.1.tar.xz"
+      },
+      {
+        "sha256": "df91c90f5c1021af5986c663e0e3d8fef0d447432f922a69a62e98b4332e9172",
+        "uri": "file://configure-sbindir.patch"
+      },
+      {
+        "sha256": "63191afb0e0dcc151f9bdcbe8212dd2547be339a31185977f220594e7f16c863",
+        "uri": "file://runuser.pamd"
+      },
+      {
+        "sha256": "e22f86245b45d1aebb9627b6de9ac82b968338d76e2f11aefc60c3009d21452f",
+        "uri": "file://runuser-l.pamd"
+      },
+      {
+        "sha256": "2bf01cb449eac3b0d77faa2bcfef7c930913d037e47418d5e19f7ec0140d957d",
+        "uri": "file://ptest.patch"
+      },
+      {
+        "sha256": "d97aea5d097d3b7e8ccd6b9fa803ad921a2eb700d4cc30bb49d21b0faa3d52e7",
+        "uri": "file://run-ptest"
+      },
+      {
+        "sha256": "42729f98924770bba7c1a10b869bea6fbc4e5c3f19979b218830c1824d2fa263",
+        "uri": "file://display_testname_for_subtest.patch"
+      },
+      {
+        "sha256": "8fbc259e89221b8ed65a0c3f63ec7c760969f39c72da40da3042c5823a065ba8",
+        "uri": "file://avoid_parallel_tests.patch"
+      },
+      {
+        "sha256": "2c38c4cddd63c63c01b9a575a653a605686aed4ff3e7a3c31fd38de7ef9372bc",
+        "uri": "file://0001-check-for-sys-pidfd.h.patch"
+      },
+      {
+        "sha256": "d813b92fab5f845ec480b72d64404087fe51767f345bf5f92adef586f1fb978a",
+        "uri": "file://0001-configure.ac-Improve-check-for-magic.patch"
+      }
+    ],
+    "license": "BSD-3-Clause",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-core/util-linux/util-linux-libuuid_2.38.1.bb",
+    "version": "2.38.1"
+  },
+  "wpa-supplicant": {
+    "inputs": [
+      {
+        "sha256": "20df7ae5154b3830355f8ab4269123a87affdea59fe74fe9292a91d0d7e17b2f",
+        "uri": "http://w1.fi/releases/wpa_supplicant-2.10.tar.gz"
+      },
+      {
+        "sha256": "18654997f570f90946dd8991d63bb2d5b0617d9e1075c76ca9cf68a9088d42da",
+        "uri": "file://wpa-supplicant.sh"
+      },
+      {
+        "sha256": "1299ca56e5c80df356e436954c245f99ca3122416796ac475afcbbd0f85c6f97",
+        "uri": "file://wpa_supplicant.conf"
+      },
+      {
+        "sha256": "20aa3e3c07a134ad55c2117e9707095ad1a69fcd248c5b791b7bc647c90ffdc6",
+        "uri": "file://wpa_supplicant.conf-sane"
+      },
+      {
+        "sha256": "6305c268bdc76fa5e90beff1a18b9e1cfb36ab35c3b79d83d78dcf613ce83591",
+        "uri": "file://99_wpa_supplicant"
+      },
+      {
+        "sha256": "7444134d08881027d33edceeffea7b2a9b5391cba7c3acd701e7236898bbfefa",
+        "uri": "file://0001-build-Re-enable-options-for-libwpa_client.so-and-wpa.patch"
+      },
+      {
+        "sha256": "401f185cc1edc4efcd028a0c2aba4076e7ebad873032ea810521173ab3644fc2",
+        "uri": "file://0002-Fix-removal-of-wpa_passphrase-on-make-clean.patch"
+      },
+      {
+        "sha256": "eaa6b2bcf025d35774a8051a906e5188a868a148faa1b4a29037f2d0b81c93c1",
+        "uri": "file://0001-Install-wpa_passphrase-when-not-disabled.patch"
+      }
+    ],
+    "license": "BSD-3-Clause",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-connectivity/wpa-supplicant/wpa-supplicant_2.10.bb",
+    "version": "2.10"
+  },
+  "xz": {
+    "inputs": [
+      {
+        "sha256": "a2105abee17bcd2ebd15ced31b4f5eda6e17efd6b10f921a01cda4a44c91b3a0",
+        "uri": "https://tukaani.org/xz/xz-5.2.6.tar.gz"
+      }
+    ],
+    "license": "GPL-2.0-or-later & GPL-3.0-with-autoconf-exception & LGPL-2.1-or-later & PD",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-extended/xz/xz_5.2.6.bb",
+    "version": "5.2.6"
+  },
+  "zlib": {
+    "inputs": [
+      {
+        "sha256": "b3a24de97a8fdbc835b9833169501030b8977031bcb54b3b3ac13740f846ab30",
+        "uri": "https://zlib.net/zlib-1.2.13.tar.gz"
+      },
+      {
+        "sha256": "e6f221cffe070aafd582731ef15a70f55322747271a88df16a884105f5c6130f",
+        "uri": "file://0001-configure-Pass-LDFLAGS-to-link-tests.patch"
+      },
+      {
+        "sha256": "81427abbc02da3dcf7aa7a94aa1d62e446b8be07be23050018a212f7f17619dc",
+        "uri": "file://run-ptest"
+      }
+    ],
+    "license": "Zlib",
+    "recipe": "build/yocto/openembedded-core/meta/recipes-core/zlib/zlib_1.2.13.bb",
+    "version": "1.2.13"
+  }
+}
