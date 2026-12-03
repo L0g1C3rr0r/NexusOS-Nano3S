@@ -37,6 +37,20 @@
         </header>
         <main class="nx-main">
             <div class="nx-heading"><h1>Firmware update</h1><a href="dashboard.html" class="nx-link">← Dashboard</a></div>
+            <section class="nx-panel" aria-labelledby="github-title">
+                <h2 id="github-title">GitHub release</h2>
+                <dl class="release-versions">
+                    <div><dt>Installed version</dt><dd id="github-installed">Unknown</dd></div>
+                    <div><dt>Latest published version</dt><dd id="github-published">Checking…</dd></div>
+                </dl>
+                <p id="github-state" role="status">Checking for an update…</p>
+                <pre id="github-notes"></pre>
+                <div class="nx-actions">
+                    <button type="button" id="github-check" class="nx-button">Check for updates</button>
+                    <a id="github-release" class="nx-link" target="_blank" rel="noopener noreferrer" hidden>Release on GitHub</a>
+                    <button type="button" id="github-install" class="nx-button" hidden>Download and install</button>
+                </div>
+            </section>
             <section class="nx-panel" aria-label="Firmware upload">
                 <button type="button" class="drop-area" onclick="pickFile()">
                     <span class="nx-upload-icon" aria-hidden="true">↑</span>
@@ -263,18 +277,26 @@
 
         const form = new FormData();
         form.append("file", picked, picked.name);
+        startUpgrade("/api/v1/upgrade", form);
+    }
 
+    function installRelease(release) {
+        startUpgrade("/api/v1/upgrade?github_install&" + new URLSearchParams(release), null);
+    }
+
+    function startUpgrade(url, form) {
+        if (busy) return;
         const xhr = new XMLHttpRequest();
-        xhr.open("POST", "/api/v1/upgrade", true);
+        xhr.open("POST", url, true);
         xhr.timeout = 0;
-        xhr.upload.onprogress = function (e) {
+        if (form) xhr.upload.onprogress = function (e) {
             if (e.lengthComputable) {
                 const percent = Math.floor(e.loaded * 100 / e.total);
                 setProgress(percent);
                 setState(`Uploading ${percent}%`);
             }
         };
-        xhr.upload.onload = function () {
+        if (form) xhr.upload.onload = function () {
             setProgress(100);
             setState("Writing the image, do not power off the device...");
         };
@@ -311,7 +333,26 @@
         busy = true;
         $('.submit').classList.add("busy");
         setProgress(0);
-        setState("Uploading 0%");
+        setState(form ? "Uploading 0%" : "Miner is connecting to GitHub…");
+        if (!form) {
+            let pending = false;
+            const timer = setInterval(async () => {
+                if (pending) return;
+                pending = true;
+                try {
+                    const response = await fetch("/api/v1/upgrade?github_status", {method: "POST"});
+                    if (!response.ok) return;
+                    const {percent} = await response.json();
+                    if (busy && xhr.readyState !== 4 && percent >= 0) {
+                        setProgress(percent);
+                        setState(percent === 100 ? "Finishing signed update…" : "Downloading from GitHub · " + percent + "%");
+                    }
+                } catch (_) {
+                    // The install request reports the final outcome, including a lost connection.
+                } finally { pending = false; }
+            }, 2000);
+            xhr.onloadend = () => clearInterval(timer);
+        }
         xhr.send(form);
     }
 
@@ -334,3 +375,4 @@
     getDashboardTimer = setInterval(function () { updateDashboard() }, 3000);
     updateDashboard();
 </script>
+<script src="github-updates.js"></script>

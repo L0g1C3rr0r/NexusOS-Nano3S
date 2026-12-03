@@ -21,3 +21,17 @@ python test/scripts/check_nexus_images.py NexusOS-Nano3S-RC10.kdimg \
 ```
 
 The release includes a SHA-256 file manifest. The OTA signature is the authentication check. The USB image and OTA contain matching firmware components; USB also initializes device data. See the [component source index](release/rc10/sources.md), [root filesystem licenses](release/rc10/rootfs-licenses.txt) and [application licenses](release/rc10/app-licenses.txt). The SDK, component pins, patches, configurations and scripts in this repository provide the build inputs alongside the upstream sources referenced by its recipes.
+
+## Publishing a dashboard update
+
+Update the README feature list and the release's public changelog with every user-facing change. Describe how to use it, the first supported version and the scope of hardware testing. Review screenshots for private device and pool details.
+
+The dashboard follows the repository's **latest public release**. Use the matching two-digit source tag (for example, `rc11`), the exact OTA filename and GitHub's SHA-256 asset digest. Drafts, prereleases and source-only tags do not produce an install button.
+
+Once images and corresponding sources are ready for public distribution, push the source tag for the exact build. Run the command below from the checkout with Python 3, the `cryptography` package and an authenticated GitHub CLI. The script verifies the signed OTA against the USB image and production public key, computes the checksums and creates a draft with only the two images, checksums and named changelog. Add `--verify-only` for an offline check.
+
+```sh
+python3 test/scripts/draft_nexus_release.py rc11 /path/to/RC11 docs/release/rc11/notes.md
+```
+
+Review the draft's assets, corresponding sources and release notes on GitHub. Publish it as a regular release and mark it **Latest** when it is ready for owners. Keep test builds as prereleases. Treat published OTA assets as immutable and use a higher revision for corrections.

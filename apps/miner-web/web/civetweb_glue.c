@@ -104,6 +104,7 @@ static const char *const g_static_files[] = {
     "/nexus-logo.png",
     "/nexus.css",
     "/performance.js",
+    "/github-updates.js",
     "/pools.html",
     "/qr_login.html",
     "/upgrade.html",

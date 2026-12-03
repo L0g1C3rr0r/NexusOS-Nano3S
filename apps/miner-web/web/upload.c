@@ -15,6 +15,7 @@
 #define _DEFAULT_SOURCE
 
 #include "upload.h"
+#include "github_ota.h"
 #include "web_logfmt.h"
 #include "aup.h"
 #include "ota_proto.h"
@@ -387,9 +388,6 @@ static int upload_handler(struct mg_connection *c, void *cbdata)
         return send_status(c, 403, WEB_STATUS_HTTPS_CODE, WEB_STATUS_HTTPS_MSG);
     }
 
-    web_log("INFO", "upload started: %s from %s, %lld bytes", ri->local_uri ? ri->local_uri : "-",
-            ri->remote_addr, (long long)ri->content_length);
-
     if (!web_upload_authed(c, cfg->systemcfg)) {
         web_log("WARN", "upload refused (HTTP 401): not logged in");
         web_logf_noweb(stderr, "WARN", "firmware upload refused: not logged in\n");
@@ -398,6 +396,27 @@ static int upload_handler(struct mg_connection *c, void *cbdata)
         return send_status(c, 401, WEB_STATUS_AUTH_CODE, WEB_STATUS_NO_LOGIN_MSG);
     }
 
+    if (ri->query_string && !strcmp(ri->query_string, "github_status")) {
+        len = (size_t)snprintf(out, sizeof out, "{\"percent\":%d}", github_ota_percent());
+        return send_reply(c, 200, CT_JSON, out, len);
+    }
+    web_log("INFO", "upload started: %s from %s, %lld bytes", ri->local_uri ? ri->local_uri : "-",
+            ri->remote_addr, (long long)ri->content_length);
+    if (ri->query_string && !strncmp(ri->query_string, "github_install&", 15)) {
+        const char *error;
+        int status;
+        if (upgrading_take())
+            return send_status(c, 409, WEB_STATUS_FAULT_CODE, WEB_UPLOAD_BUSY_MSG);
+        status = github_ota_install(ri->query_string + 15, cfg->sock, &st, &error);
+        upgrading_release();
+        if (error) {
+            web_log("WARN", "GitHub install: %s", error);
+            return send_status(c, status, WEB_STATUS_FAULT_CODE, error);
+        }
+        web_log("INFO", "GitHub install: OTA service HTTP %d, result %d", status, st.error);
+        len = web_upload_reply(&st, out, sizeof out);
+        return send_reply(c, status, CT_JSON, out, len);
+    }
     ct = mg_get_header(c, "Content-Type");
     if (!web_upload_ct_is_multipart(ct)) {
         web_log("WARN", "upload refused (HTTP 400): not a file upload (Content-Type %s)",

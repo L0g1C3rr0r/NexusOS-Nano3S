@@ -273,6 +273,23 @@ int main(void)
             !strcmp(stub_handler_uri(0), WEB_UPGRADE_URI);
     CHECK(ok, "the upload handler is registered on " WEB_UPGRADE_URI " only");
 
+    r = post_req();
+    r.query = "github_status";
+    rc = stub_invoke(WEB_UPGRADE_URI, &r, &rsp);
+    CHECK(rc == 200 && strstr(rsp.body, "\"percent\":-1"), "authenticated idle GitHub status");
+    r.query = "github_install&rev=00";
+    rc = stub_invoke(WEB_UPGRADE_URI, &r, &rsp);
+    CHECK(rc == 400 && nothing_connected() && lock_is_free(), "invalid release never reaches OTA");
+    r.cookie = NULL;
+    rc = stub_invoke(WEB_UPGRADE_URI, &r, &rsp);
+    CHECK(rc == 401, "GitHub install requires login");
+    r = post_req();
+    r.host = "127.0.0.1";
+    r.origin = "https://unrelated.example";
+    r.query = "github_install&rev=00";
+    rc = stub_invoke(WEB_UPGRADE_URI, &r, &rsp);
+    CHECK(rc == 403 && nothing_connected(), "GitHub install requires a permitted request origin");
+
     r              = post_req();
     r.method       = "GET";
     r.content_type = MULTIPART_CT;

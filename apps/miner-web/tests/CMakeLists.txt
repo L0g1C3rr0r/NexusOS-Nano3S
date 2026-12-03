@@ -26,7 +26,7 @@ set(CFGWR_DIR ${COMMON_DIR}/cfgwr)
 
 set(WEB_STACK_SRCS stub_civetweb.c ${WEB_DIR}/warmup.c
     ${CFGWR_DIR}/cfgwr_client.c ${CFGWR_DIR}/cfgwr_io.c
-    ${WEB_DIR}/upload.c ${WEB_DIR}/router.c ${WEB_DIR}/web_plugin_stub.c
+    ${WEB_DIR}/upload.c ${WEB_DIR}/github_ota.c ${WEB_DIR}/router.c ${WEB_DIR}/web_plugin_stub.c
     ${WEB_DIR}/webform.c ${WEB_DIR}/logexport.c ${WEB_DIR}/webcred.c webtoken_paths.c
     ${WEB_DIR}/webstatus.c ${WEB_DIR}/core_api.c
     ${POOL_DIR}/pool.c ${POOL_DIR}/pool_config.c
@@ -39,6 +39,13 @@ set(WEB_STACK_INCS
     ${COMMON_DIR}/json ${COMMON_DIR}/ini ${COMMON_DIR}/sha ${COMMON_DIR}/proto)
 
 find_package(OpenSSL REQUIRED)
+
+add_executable(test_github_ota test_github_ota.c ${WEB_DIR}/github_ota.c
+    ${WEB_DIR}/webform.c ${POOL_DIR}/pool.c ${COMMON_DIR}/sha/sha256.c)
+target_include_directories(test_github_ota PRIVATE ${WEB_STACK_INCS} ${COMMON_DIR}/util)
+target_compile_definitions(test_github_ota PRIVATE NEXUS_REVISION="11")
+target_link_options(test_github_ota PRIVATE -Wl,--wrap=posix_spawn)
+add_test(NAME github_ota COMMAND test_github_ota)
 
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../../miner/osif)
 include_directories(${COMMON_DIR}/util)

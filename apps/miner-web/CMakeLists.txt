@@ -23,7 +23,7 @@ set(MINER ${W}/../miner)
 add_executable(miner_web
     app/miner_web_main.c
     web/router.c web/civetweb_glue.c web/warmup.c web/telemetry.c web/core_api.c web/webform.c web/logexport.c
-    web/upload.c web/webcred.c web/webtoken.c web/webstatus.c web/tlscert.c
+    web/upload.c web/github_ota.c web/webcred.c web/webtoken.c web/webstatus.c web/tlscert.c
     web/setup_gate.c web/setup_form.c web/setup_portal.c web/setup_submit.c web/setup_service.c
     ${MINER}/miner_mgmt/api/webauth.c ${MINER}/miner_mgmt/api/status.c
     ${MINER}/common/pool/pool.c
@@ -61,3 +61,8 @@ target_link_libraries(miner_web PRIVATE ${CIVETWEB_LIBRARY})
 # The HTTPS certificate is made on the device (web/tlscert.c).
 find_package(OpenSSL REQUIRED)
 target_link_libraries(miner_web PRIVATE OpenSSL::Crypto pthread)
+set(NEXUS_REVISION "00" CACHE STRING "Two-digit revision eligible for GitHub OTA")
+if(NOT NEXUS_REVISION MATCHES "^[0-9][0-9]$")
+    message(FATAL_ERROR "Expected a two-digit Nexus revision")
+endif()
+target_compile_definitions(miner_web PRIVATE NEXUS_REVISION="${NEXUS_REVISION}")

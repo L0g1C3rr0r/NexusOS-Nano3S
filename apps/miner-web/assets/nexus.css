@@ -137,3 +137,8 @@ body.nexus {
     .nx-main, .nx-settings { margin-top: 22px; }
 }
 @media (prefers-reduced-motion: reduce) { .nx-main ~ .loading .spinner { animation: none; } }
+#github-notes { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; max-height: 18rem; overflow: auto; }
+#github-notes:empty, #github-install[hidden], #github-release[hidden] { display: none; }
+.release-versions { display: flex; gap: 1rem 3rem; flex-wrap: wrap; }
+.release-versions dt { color: var(--secondary); font-size: .875rem; }
+.release-versions dd { margin: .25rem 0 0; font-weight: 650; }

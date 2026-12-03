@@ -4,29 +4,37 @@ NexusOS is community firmware for the Canaan Avalon Nano 3S. It provides a local
 
 **Who earns the first shares?** Once connected to the internet, a fresh installation mines Bitcoin for the NexusOS maintainer on Nexus Pool until you save your own pool and worker. A factory reset restores that default. To receive payouts yourself, open **Pools**, enter your pool's host and port and your own payout address or worker, save, then verify accepted shares with your pool. You can change pools while the miner is hashing. The [pool routing guide](POOL-ROUTING-REVIEW.md) lists the exact default.
 
-[RC10 release and available downloads](https://github.com/L0g1C3rr0r/NexusOS-Nano3S/releases/tag/rc10) · [Installation and recovery](FLASHING-AND-RECOVERY.md) · [Wi-Fi setup](CONNECTIVITY-AND-UPDATES.md)
+[Releases](https://github.com/L0g1C3rr0r/NexusOS-Nano3S/releases) · [Installation and recovery](FLASHING-AND-RECOVERY.md) · [Wi-Fi setup](CONNECTIVITY-AND-UPDATES.md)
 
 ![NexusOS dashboard with example mining data](docs/images/dashboard-preview.png)
 
-## Installing a release
+## What you can do with NexusOS
 
-The RC10 release page lists the files available for download. The tagged SDK can be built with the instructions below. For a prebuilt installation, use the matching signed release assets when available.
+- **Set up over Wi-Fi.** The round LCD shows the setup network, password and browser address. Join from a phone or computer, enter your Wi-Fi details and open the dashboard on your LAN.
+- **Mine two chains at once.** Give a solo BTC pool 50% and a solo BCH pool 50%, for example. Split mode assigns chips across up to four simultaneous Stratum pools. Set a percentage for each pool totaling 100%. Alternatively, choose a primary and backup pool. Change the host, port or worker while hashing.
+- **See where the work goes.** Each pool row shows its role or split percentage, chip count, miner-side and pool-accepted hashrate, current share difficulty, accepted and rejected shares, and time since the last share. The rates cover five minutes and can diverge while a pool waits for shares.
+- **See how fast the miner ramps up.** Follow live hashrate, power and temperature over one, five or fifteen minutes. Compare this boot with the previous one by hashrate, ASIC clock or power.
+- **Tune within the miner's limits.** Choose Low, Medium or High. The tuning comparison tests eligible calibrated power profiles for the fastest stable hashrate. Set a fan duty floor or a target temperature and watch the actual fan RPM and ASIC temperature.
+- **Adjust the front panel.** Choose LED color, brightness and effects including steady, blink, breathe and color cycle. Dark mode turns off the LEDs and LCD.
+- **Track efficiency and cooling.** See energy use in joules per terahash, board temperature and the hottest ASIC. Cooling history plots the ASIC temperature against your target and fan duty. Under **Settings**, choose the miner's time zone and change the dashboard password.
+- **Keep settings through upgrades.** Upload a signed OTA from the local dashboard. The updater writes the inactive firmware slots and preserves the data partition.
 
-| Starting point | File | What happens |
-| --- | --- | --- |
-| Compatible NexusOS installation | `NexusOS-Nano3S-RC10.aup` | Upload from the local dashboard's Upgrade page. The signed update writes the inactive slots and preserves the data partition. |
-| First installation or USB recovery | `NexusOS-Nano3S-RC10.kdimg` | Use the K230 USB tool with SPI NAND. A full flash initializes data, including settings and device-specific calibration. Back up your unit first. |
+![Two active split pools with per-pool hashrate, share difficulty and assigned chips, using example data](docs/images/split-preview.png)
 
-## Pool and miner controls
+**In the RC11 candidate:** the dashboard announces newer installable GitHub releases. Open **Firmware** to compare the installed and latest published versions, read the changelog and choose **Download and install**. The miner downloads the signed image directly from the project. [GitHub update instructions](FLASHING-AND-RECOVERY.md)
 
-- Choose a primary and failover pool, or split work among up to four concurrent Stratum connections. In split mode, give every enabled pool a percentage totaling 100. The dashboard shows assigned chips and accepted and rejected shares per pool.
-- RC10 shows locally measured hashrate, the rate estimated from accepted shares, and current share difficulty for each pool. Rates use a five-minute window with shorter warm-up after startup. The [split dashboard preview](docs/images/split-preview.png) uses example data.
-- Track hashrate, power and temperature over one, five or fifteen minutes. Choose Low, Medium or High, or compare eligible calibrated modes for maximum stable hashrate.
-- Set a fan duty floor or temperature target and check actual RPM and ASIC temperature. Front LED settings and the local display remain available during mining.
+<details>
+<summary>Preview the GitHub flasher with an example release</summary>
 
-RC10 has been observed mining on a Nano 3S with two active pools. The published images passed signature, partition, settings-preservation and contents checks. See the [release notes](RELEASE-STATUS.md) for the scope of testing.
+![Flasher showing RC11 installed, an example RC12 release, its changes and the install button](docs/images/github-flasher-preview.png)
+
+</details>
+
+RC10 has been observed mining on a Nano 3S with two active pools. Its local release images passed signature, partition, settings-preservation and contents checks. The RC10 GitHub release is source-only. See the [release notes](RELEASE-STATUS.md) for the scope of testing.
 
 ## Build and verify
+
+The public RC10 tag includes source code. When a release includes binaries, use its signed `.aup` for a dashboard update or its `.kdimg` for first installation and USB recovery. A full USB flash initializes settings and device-specific calibration. Back up your unit before using it. [Installation and recovery](FLASHING-AND-RECOVERY.md)
 
 The project is based on [Canaan's SDK at commit 07fe73f](https://github.com/Canaan-Creative/canaan_sdk_for_linux/tree/07fe73fae805007c8d84a268dfbbcb6ed669658f). Clone this repository, then fetch the pinned dependencies on a supported Linux builder with Docker.
 

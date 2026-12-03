@@ -54,13 +54,18 @@ def inspect_volume(partition, filename, expected, check):
         image_file.close()
 
 
-def main(path):
+def main(path, revision=None):
     with (gzip.open(path, "rb") if path.suffix == ".gz" else path.open("rb")) as usb:
         slots = usb_contents(usb.read())
     assets = {f"/usr/share/miner-web/www/{name}": (SDK/"apps/miner-web/assets"/name).read_bytes()
               for name in ("setup.html", "controls.html", "nexus-logo.png", "nexus.css", "dashboard.html", "upgrade.html",
                            "pools.html", "qr_login.html", "login.html", "performance.js")}
     defaults = {name: (SEED/name).read_bytes() for name in ("pools.conf","systemcfg.ini","wpa_supplicant.conf")}
+    if revision is not None:
+        require(re.fullmatch(r"[0-9]{2}", revision), "Expected a two-digit revision")
+        js = (SDK/"apps/miner-web/assets/github-updates.js").read_bytes()
+        assets["/usr/share/miner-web/www/github-updates.js"] = js.replace(
+            b"@NEXUS_REVISION@", revision.encode("ascii"))
     pools = json.loads(defaults["pools.conf"])["pools"]
     require(pools == {"pool0": {"url":"stratum+tcp://us.nexus-pool.com:3333",
             "user":"bc1qs0q0v2jphcaklxgnt9sg67p8vqerarvgm9eqah.defaultworker","pass":"x"}}, "Pool default")
@@ -70,6 +75,10 @@ def main(path):
 
     def root_check(name, data):
         if name == "/usr/sbin/miner_web":
+            if revision is not None:
+                require(b"github_install&" in data and b"/usr/bin/curl" in data and
+                        b"https://github.com/L0g1C3rr0r/NexusOS-Nano3S/releases/download" in data,
+                        "Missing direct GitHub installer in the packaged web server")
             require(all(token in data for token in (b"Work: In Fault,", b"Work: In Idle,",
                     b"chip_temp_c", b"board_temp_c", b"fan-min", b"tuning/results", b"share_age_s")), "Stale web telemetry or fan service")
         if name in assets:
@@ -112,6 +121,9 @@ def main(path):
     with tempfile.TemporaryDirectory() as tmp:
         volume = Path(tmp)/"volume.ubi"
         root = inspect_volume(slots["rootfs_a"], volume, "ubi_rootfs_part", root_check)
+        if revision is not None:
+            require({"/usr/bin/curl", "/etc/ssl/certs/ca-certificates.crt"} <= root,
+                    "Missing GitHub HTTPS downloader or CA bundle")
         for name in (*assets, "/usr/sbin/miner_web", "/etc/shadow", "/etc/wpa_action.sh", "/usr/sbin/wpa_supplicant",
                      "/usr/sbin/udhcpd", "/sbin/udhcpc", "/sbin/ip", "/etc/nexus-setup-udhcpd.conf"):
             require(name in root, f"Missing root volume file {name}")
@@ -131,4 +143,6 @@ def main(path):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("usb", type=Path)
-    main(parser.parse_args().usb)
+    parser.add_argument("--github-revision", help="check the packaged GitHub downloader and its two-digit UI revision")
+    args = parser.parse_args()
+    main(args.usb, args.github_revision)

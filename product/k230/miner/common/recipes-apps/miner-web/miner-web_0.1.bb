@@ -22,6 +22,10 @@ LIC_FILES_CHKSUM = " \
 
 # openssl creates the device HTTPS certificate.
 DEPENDS = "civetweb openssl"
+MINER_BUILD_REV ?= "00"
+NEXUS_REVISION = "${@d.getVar('MINER_BUILD_REV') if d.getVar('CANAAN_IMAGE_TYPE') == 'nexus' else '00'}"
+EXTRA_OECMAKE += "-DNEXUS_REVISION=${NEXUS_REVISION}"
+RDEPENDS:${PN} += "${@'curl ca-certificates' if d.getVar('NEXUS_REVISION') != '00' else ''}"
 
 inherit externalsrc cmake
 EXTERNALSRC = "${CANAAN_SDK_ROOT}/apps/miner-web"
@@ -51,6 +55,7 @@ do_install() {
     # civetweb document_root; on the rootfs because the app volume mounts over /mntapp/release.
     install -d ${D}${datadir}/miner-web/www
     cp -r ${S}/assets/* ${D}${datadir}/miner-web/www/
+    sed -i 's/@NEXUS_REVISION@/${NEXUS_REVISION}/g' ${D}${datadir}/miner-web/www/github-updates.js
     cp ${S}/third_party/js-sha256/sha256.min.js ${S}/third_party/qrcodejs/qrcode.min.js \
         ${D}${datadir}/miner-web/www/
 
