@@ -93,7 +93,7 @@ def main(path, revision=None):
     def check_seed(name, data, prefix):
         if name.startswith(prefix) and name[len(prefix):] in defaults:
             expected = defaults[name[len(prefix):]]
-            require(data == expected or data == expected.replace(b"\r\n", b"\n"),
+            require(data.replace(b"\r\n", b"\n") == expected.replace(b"\r\n", b"\n"),
                     f"Stale factory setting {name}")
 
     def app_check(name, data):
