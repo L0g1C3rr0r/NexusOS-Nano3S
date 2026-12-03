@@ -1,0 +1,32 @@
+Subject: [PATCH] riscv: k230: address the C908 cache CSR by number
+
+GNU binutils does not recognize the vendor mhcr alias. Use the same CSR
+number as the K230 SPL for both cache-control operations.
+
+Upstream-Status: Inappropriate [product-specific board port]
+
+--- a/arch/riscv/cpu/k230/cache.c
++++ b/arch/riscv/cpu/k230/cache.c
+@@ -58,17 +58,17 @@
+ #define CACHE_MHCR_IE_Pos	0U				/*!< CACHE MHCR: IE Position */
+ #define CACHE_MHCR_IE_Msk	(0x1UL << CACHE_MHCR_IE_Pos)	/*!< CACHE MHCR: IE Mask */
+ 
++/* C908 machine hardware configuration register, also used by the SPL. */
++#define K230_CSR_MHCR 0x7c1
++
+ __ALWAYS_STATIC_INLINE uint64_t __get_MHCR(void)
+ {
+-	uint64_t result;
+-
+-	__ASM volatile("csrr %0, mhcr" : "=r"(result));
+-	return result;
++	return csr_read(K230_CSR_MHCR);
+ }
+ 
+ __ALWAYS_STATIC_INLINE void __set_MHCR(uint64_t mhcr)
+ {
+-	__ASM volatile("csrw mhcr, %0" : : "r"(mhcr));
++	csr_write(K230_CSR_MHCR, mhcr);
+ }
+ 
+ /**

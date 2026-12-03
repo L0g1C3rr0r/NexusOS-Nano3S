@@ -29,11 +29,12 @@ SRC_URI:append = " \
     file://0104-mtd-spinand-keep-unreadable-marker-good.patch \
     file://0200-board-canaan-k230-nano3s-board.patch \
     file://0201-riscv-add-k230-nano3s-target.patch \
+    file://0202-riscv-k230-use-numeric-cache-csr.patch \
     file://firmware_gen.py \
 "
 
 inherit python3native
-DEPENDS:append = " python3-pycryptodome-native u-boot-tools-native"
+DEPENDS:append = " python3-pycryptodome-native u-boot-tools-native xxd-native"
 
 K230_RELAX_CFLAGS = " \
     -Wno-error=int-conversion \
