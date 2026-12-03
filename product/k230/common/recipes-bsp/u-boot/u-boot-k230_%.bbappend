@@ -46,6 +46,8 @@ K230_RELAX_CFLAGS = " \
 K230_AMP_CFLAGS = "${@bb.utils.contains('K230_AMP', '1', ' -DCONFIG_RT_SMART_RUN_CORE_ID=0', \
     '', d)}"
 EXTRA_OEMAKE:append = ' KCFLAGS="${K230_RELAX_CFLAGS}${K230_AMP_CFLAGS}"'
+# U-Boot asks CC for libgcc.a when linking both the SPL and U-Boot.
+EXTRA_OEMAKE:append:nexus-nano3s = ' CC="${TARGET_PREFIX}gcc --sysroot=${RECIPE_SYSROOT}"'
 
 def k230_uboot_scmversion(d):
     import subprocess, os
