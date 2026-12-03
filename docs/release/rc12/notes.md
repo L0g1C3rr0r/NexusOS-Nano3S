@@ -1,6 +1,6 @@
 # NexusOS RC12 candidate for Avalon Nano 3S
 
-**Hardware test candidate for Nano 3S (`N_MM1v1_X1` / `MM319`).** A Nano 3S owner successfully upgraded from RC11 to RC12 using the dashboard’s GitHub updater. Confirmation of fresh accepted shares after the upgrade is pending.
+**Hardware test candidate for Nano 3S (`N_MM1v1_X1` / `MM319`).** A Nano 3S owner upgraded from RC11 to RC12 using the dashboard’s GitHub updater and confirmed fresh accepted shares after the upgrade.
 
 From RC11, open **Firmware → Check for updates**, review the changelog and select **Download and install**. Keep power connected through the reboot. Reopen the dashboard and check the installed version, saved pools, fan RPM, ASIC temperature and fresh accepted shares.
 
