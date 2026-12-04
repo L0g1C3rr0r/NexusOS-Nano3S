@@ -29,7 +29,12 @@
 #include "jread.h"
 #include "webform.h"
 #include "wp_proto.h"
+#include "cfgwr_client.h"
+#include "cfgwr_proto.h"
 #include <civetweb.h>
+#include <dirent.h>
+#include <fcntl.h>
+#include <sys/stat.h>
 #include <errno.h>
 #include <openssl/rand.h>
 #include <stdint.h>
@@ -684,6 +689,103 @@ static int wp_upload(struct mg_connection *c, const struct mg_request_info *ri, 
     return wp_reply(c, status, out);
 }
 
+/* The browser supplies bottom-up BGR pixels. Only the miner constructs the
+ * bitmap header. A 240-pixel RGB row already has four-byte BMP alignment. */
+enum { PHOTO_SIDE = 240, PHOTO_BYTES = PHOTO_SIDE * PHOTO_SIDE * 3, BMP_HEADER = 54 };
+
+static int save_photo(const unsigned char *pixels)
+{
+    const unsigned size = BMP_HEADER + PHOTO_BYTES;
+    const unsigned char header[BMP_HEADER] = {
+        'B','M', [2] = size & 255, [3] = (size >> 8) & 255, [4] = size >> 16,
+        [10] = BMP_HEADER, [14] = 40, [18] = PHOTO_SIDE, [22] = PHOTO_SIDE,
+        [26] = 1, [28] = 24
+    };
+    struct stat st;
+    uint32_t uid;
+    if (mkdir(MM_CFGWR_WP_STAGE_DIR, 0755) && errno != EEXIST)
+        return -1;
+    if (lstat(MM_CFGWR_WP_STAGE_DIR, &st) || !S_ISDIR(st.st_mode) ||
+            st.st_uid != geteuid() || (st.st_mode & 0022) ||
+            RAND_bytes((unsigned char *)&uid, sizeof uid) != 1)
+        return -1;
+    char path[256];
+    snprintf(path, sizeof path, MM_CFGWR_WP_STAGE_FMT, MM_CFGWR_WP_STAGE_DIR, uid, "bmp");
+    FILE *fp = fopen(path, "wbex");
+    if (!fp) return -1;
+    int ok = fwrite(header, 1, sizeof header, fp) == sizeof header &&
+             fwrite(pixels, 1, PHOTO_BYTES, fp) == PHOTO_BYTES;
+    if (fclose(fp)) ok = 0;
+    int rc = ok ? cfgwr_write_wallpaper(uid, "bmp") : -1;
+    unlink(path);
+    return rc;
+}
+
+static int wp_photo(struct mg_connection *c, const struct mg_request_info *ri)
+{
+    if (ri->content_length != PHOTO_BYTES)
+        return send_status(c, 400, WEB_STATUS_BAD_REQ_CODE, "Expected a 240 by 240 photo");
+    unsigned char *pixels = malloc(PHOTO_BYTES);
+    if (!pixels) return send_status(c, 500, WEB_STATUS_FAULT_CODE, WEB_STATUS_INTERNAL_MSG);
+    size_t got = 0;
+    time_t progress = mono_s();
+    while (got < PHOTO_BYTES && !web_upload_body_stalled(progress, mono_s())) {
+        int n = mg_read(c, pixels + got, PHOTO_BYTES - got);
+        if (n <= 0) break;
+        got += (size_t)n;
+        progress = mono_s();
+    }
+    int saved = got == PHOTO_BYTES && save_photo(pixels) == 0;
+    free(pixels);
+    if (got != PHOTO_BYTES) return send_status(c, 400, WEB_STATUS_BAD_REQ_CODE, "Incomplete photo");
+    if (!saved) return send_status(c, 500, WEB_STATUS_FAULT_CODE, "Could not save wallpaper");
+    char out[WP_REPLY_CAP];
+    int status = wp_core_call("0,lcd,4:1", out, sizeof out);
+    if (status != 200)
+        return send_status(c, status, WEB_STATUS_FAULT_CODE, "Photo saved; LCD refresh failed");
+    return wp_reply(c, status, out);
+}
+
+static int wp_current(struct mg_connection *c)
+{
+    DIR *dir = opendir(MM_CFGWR_WP_DIR);
+    if (!dir && errno != ENOENT)
+        return send_status(c, 500, WEB_STATUS_FAULT_CODE, "Could not read wallpaper");
+    const char *type = NULL;
+    int fd = -1;
+    if (dir) {
+        struct dirent *entry;
+        while ((entry = readdir(dir))) {
+            const char *ext = strrchr(entry->d_name, '.');
+            if (!ext) continue;
+            if (!strcasecmp(ext, ".png")) type = "image/png";
+            else if (!strcasecmp(ext, ".gif")) type = "image/gif";
+            else if (!strcmp(ext, ".bmp")) type = "image/bmp";
+            else continue;
+            fd = openat(dirfd(dir), entry->d_name, O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK);
+            break;
+        }
+        closedir(dir);
+    }
+    if (!type) return send_reply(c, 204, "application/octet-stream", "", 0);
+    struct stat st;
+    if (fd < 0 || fstat(fd, &st) || !S_ISREG(st.st_mode) || st.st_size <= 0 ||
+            st.st_size > WP_SIZE_MAX) {
+        if (fd >= 0) close(fd);
+        return send_status(c, 500, WEB_STATUS_FAULT_CODE, "Could not read wallpaper");
+    }
+    mg_printf(c, "HTTP/1.1 200 OK\r\nContent-Type: %s\r\nContent-Length: %lld\r\n"
+                 "Cache-Control: private, no-store\r\nX-Content-Type-Options: nosniff\r\n"
+                 "Connection: close\r\n\r\n", type, (long long)st.st_size);
+    char buf[4096];
+    ssize_t n;
+    while ((n = read(fd, buf, sizeof buf)) > 0)
+        if (mg_write(c, buf, (size_t)n) != n) break;
+    close(fd);
+    mg_close_connection(c);
+    return 200;
+}
+
 static int wallpaper_handler(struct mg_connection *c, void *cbdata)
 {
     const upload_cfg             *cfg = cbdata;
@@ -697,8 +799,9 @@ static int wallpaper_handler(struct mg_connection *c, void *cbdata)
     if (refused)
         return wp_refused(c, 403, refused, WEB_STATUS_REFUSED_CODE, WEB_STATUS_REFUSED_MSG);
     if (!ri || !ri->request_method ||
-            (strcmp(ri->request_method, "POST") && strcmp(ri->request_method, "DELETE")))
-        return wp_refused(c, 405, "only POST and DELETE are accepted", WEB_STATUS_METHOD_CODE,
+            (strcmp(ri->request_method, "POST") && strcmp(ri->request_method, "DELETE") &&
+             strcmp(ri->request_method, "PUT") && strcmp(ri->request_method, "GET")))
+        return wp_refused(c, 405, "unsupported wallpaper method", WEB_STATUS_METHOD_CODE,
                 WEB_STATUS_METHOD_MSG);
     if (!ri->is_ssl)
         return wp_refused(c, 403, "HTTPS required", WEB_STATUS_HTTPS_CODE, WEB_STATUS_HTTPS_MSG);
@@ -711,9 +814,17 @@ static int wallpaper_handler(struct mg_connection *c, void *cbdata)
     if (!strcmp(ri->request_method, "POST"))
         return wp_upload(c, ri, out, sizeof out);
 
+    if (!strcmp(ri->request_method, "GET")) return wp_current(c);
+    if (__atomic_load_n(&g_upgrading, __ATOMIC_SEQ_CST))
+        return wp_refused(c, 409, "upgrade in progress", WEB_STATUS_FAULT_CODE, WEB_UPLOAD_BUSY_MSG);
     if (wp_busy_take())
         return wp_refused(c, 409, "a wallpaper upload is in progress", WEB_STATUS_FAULT_CODE,
                 "Another wallpaper upload is in progress");
+    if (!strcmp(ri->request_method, "PUT")) {
+        status = wp_photo(c, ri);
+        wp_busy_release();
+        return status;
+    }
     status = wp_core_call(WP_ASCSET_PREFIX "none", out, sizeof out);
     wp_busy_release();
     return wp_reply(c, status, out);

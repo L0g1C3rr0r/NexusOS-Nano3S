@@ -21,7 +21,9 @@
 #define MC_ACTIVATION_DEFAULT "/data/userconfig/activation.ini"
 #define MC_ACTIVATION_FACTORY FACTORY_DEFAULT_DIR "/activation.ini"
 #define POOL_CONFIG_DEFAULT   "/data/userconfig/pools.conf"
+#ifndef MM_CFGWR_WP_DIR
 #define MM_CFGWR_WP_DIR       "/data/userconfig/wallpaper"
+#endif
 #define MC_WEB_TOKEN_KEY      "/data/factory/miner-web.tokenkey"
 #define WPA_CONF_PATH         "/data/userconfig/wpa_supplicant.conf"
 #define WPA_CONF_FACTORY      FACTORY_DEFAULT_DIR "/wpa_supplicant.conf"

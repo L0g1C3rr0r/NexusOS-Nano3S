@@ -40,6 +40,11 @@
 <button type="button" id="lcd-save" disabled>Save LCD settings</button>
 <p id="lcd-status" class="status" role="status"></p></div>
 <figure><div class="lcd-preview" id="lcd-preview"></div><figcaption>Face preview · sample readings</figcaption></figure></div>
+<label for="wallpaper-file">Wallpaper photo</label>
+<input id="wallpaper-file" type="file" accept="image/jpeg,image/png,image/webp">
+<button id="wallpaper-apply" type="button" disabled>Apply photo</button>
+<button id="wallpaper-reset" type="button">Use Nexus logo</button>
+<p class="status" id="wallpaper-status" role="status"></p>
 </section></main></div>
 <script>
 async function sendSetting(path, command, parameter) {
@@ -241,14 +246,27 @@ el('passwordApply').addEventListener('click', async () => {
     const byId = id => document.getElementById(id);
     const save = byId('lcd-save'), status = byId('lcd-status'), pin = byId('lcd-pin');
     let order = [], enabled = new Set(), previewId = '4';
+    const photoInput = byId('wallpaper-file'), applyPhoto = byId('wallpaper-apply');
+    const resetPhoto = byId('wallpaper-reset'), photoStatus = byId('wallpaper-status');
+    const wallpaperApi = '/api/v1/wallpaper';
+    let currentPhoto = '', pendingPhoto = null, picking = 0, photoRevision = 0;
 
     function preview(id) {
         previewId = id;
         const face = byId('lcd-preview');
         face.dataset.face = id;
+        if (id === '3') {
+            const image = document.createElement('img');
+            if (pendingPhoto) image.src = pendingPhoto.preview;
+            else if (currentPhoto) image.src = currentPhoto;
+            else { face.textContent = 'Wallpaper preview unavailable'; return; }
+            image.alt = pendingPhoto ? 'Selected photo crop' : 'Current LCD wallpaper';
+            face.replaceChildren(image);
+            return;
+        }
         const lines = {
             1:['Miner summary', '6.02 TH/s', 'High · 140 W'], 2:['Analog clock', '09:41', 'AM'],
-            3:['Wallpaper', '', 'Your selected image'], 4:['Pool Split','BTC   3.08 TH/s','DGB   2.94 TH/s','50% / 50%'],
+            4:['Pool Split','BTC   3.08 TH/s','DGB   2.94 TH/s','50% / 50%'],
             5:['Cooling','78°C','Target 80°C','2,400 RPM'], 6:['','09:41','AM','Total 6.02 TH/s'],
             7:['Solo Best','BTC   1.82M','DGB   746K','Best since boot']
         }[id];
@@ -262,6 +280,87 @@ el('passwordApply').addEventListener('click', async () => {
             face.append(text);
         }
     }
+
+    async function loadWallpaper() {
+        const revision = ++photoRevision;
+        const response = await fetch(wallpaperApi, {cache:'no-store'});
+        if (!response.ok) throw Error('Could not read the saved wallpaper.');
+        const blob = response.status === 204 ? null : await response.blob();
+        if (revision !== photoRevision) return;
+        if (currentPhoto.startsWith('blob:')) URL.revokeObjectURL(currentPhoto);
+        currentPhoto = blob ? URL.createObjectURL(blob) : '/nexus-logo.png';
+        if (previewId === '3') preview('3');
+    }
+
+    photoInput.onchange = async () => {
+        const token = ++picking, file = photoInput.files[0];
+        pendingPhoto = null;
+        applyPhoto.disabled = true;
+        photoStatus.textContent = '';
+        preview('3');
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        try {
+            if (!['image/jpeg','image/png','image/webp'].includes(file.type))
+                throw Error('Choose a JPEG, PNG or WebP image.');
+            const image = new Image();
+            image.src = url;
+            await image.decode();
+            if (token !== picking) return;
+            const canvas = document.createElement('canvas');
+            const size = 240;
+            canvas.width = canvas.height = size;
+            const ctx = canvas.getContext('2d', {alpha:false});
+            const crop = Math.min(image.naturalWidth, image.naturalHeight);
+            ctx.drawImage(image, (image.naturalWidth-crop)/2, (image.naturalHeight-crop)/2,
+                          crop, crop, 0, 0, size, size);
+            const rgba = ctx.getImageData(0,0,size,size).data;
+            const pixels = new Uint8Array(size*size*3);
+            let dest = 0;
+            for (let y=size-1; y>=0; y--) {
+                for (let x=0; x<size; x++) {
+                    const src = (y*size+x)*4;
+                    pixels[dest++] = rgba[src+2];
+                    pixels[dest++] = rgba[src+1];
+                    pixels[dest++] = rgba[src];
+                }
+            }
+            pendingPhoto = {pixels, preview:canvas.toDataURL()};
+            preview('3');
+            applyPhoto.disabled = false;
+            photoStatus.textContent = 'Previewing the center crop. Apply photo to save it.';
+        } catch (e) {
+            if (token === picking) photoStatus.textContent = 'Choose a readable JPEG, PNG or WebP image.';
+        } finally { URL.revokeObjectURL(url); }
+    };
+
+    async function changeWallpaper(reset) {
+        if (!reset && !pendingPhoto) return;
+        ++picking;
+        ++photoRevision;
+        photoInput.disabled = applyPhoto.disabled = resetPhoto.disabled = true;
+        photoStatus.textContent = reset ? 'Restoring Nexus logo…' : 'Saving wallpaper…';
+        try {
+            const response = await fetch(wallpaperApi, reset ? {method:'DELETE'} :
+                {method:'PUT', headers:{'Content-Type':'application/octet-stream'}, body:pendingPhoto.pixels});
+            const data = await response.json();
+            const status = data.STATUS && data.STATUS[0];
+            if (!response.ok || !status || ['E','F'].includes(status.STATUS))
+                throw Error(status?.Msg || 'Could not update wallpaper.');
+            pendingPhoto = null;
+            photoInput.value = '';
+            previewId = '3';
+            await loadWallpaper();
+            photoStatus.textContent = reset ? 'Nexus logo restored.' : 'Wallpaper saved.';
+        } catch (e) { photoStatus.textContent = e.message; }
+        finally {
+            photoInput.disabled = resetPhoto.disabled = false;
+            applyPhoto.disabled = !pendingPhoto;
+        }
+    }
+    applyPhoto.onclick = () => changeWallpaper(false);
+    resetPhoto.onclick = () => changeWallpaper(true);
+    loadWallpaper().catch(e => { if (!photoStatus.textContent) photoStatus.textContent=e.message; });
 
     function render(startup) {
         const list = byId('lcd-order'); list.replaceChildren(); pin.replaceChildren();

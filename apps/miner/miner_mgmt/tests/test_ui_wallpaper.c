@@ -21,6 +21,7 @@
 #undef MM_CFGWR_WP_DIR
 #define MM_CFGWR_WP_DIR "wallpaper" /* Wallpaper directory, relative to the temporary test root */
 #include "../ui/ui_screen.c"
+#include "lvgl/src/draw/lv_image_decoder_private.h"
 
 int main(void)
 {
@@ -79,12 +80,30 @@ int main(void)
     screen = screen_wallpaper();
     assert(lv_obj_check_type(lv_obj_get_child(screen, 0), &lv_image_class));
     lv_obj_delete(screen);
+    assert(unlink("wallpaper/test.png") == 0);
+    f = fopen("wallpaper/test.bmp", "wb");
+    assert(f);
+    unsigned char bmp[54] = {'B','M', [2]=0x36,[3]=0xa3,[4]=2,[10]=54,[14]=40,
+                             [18]=240,[22]=240,[26]=1,[28]=24};
+    fwrite(bmp, 1, sizeof bmp, f);
+    for (int i=0; i<240*240; i++) fwrite("\x33\x55\x77",1,3,f);
+    fclose(f);
+    src = wallpaper_src(&is_gif);
+    assert(src && strstr(src, "test.bmp") && !is_gif);
+    lv_image_decoder_dsc_t decoded;
+    assert(lv_image_decoder_open(&decoded, src, NULL) == LV_RESULT_OK);
+    assert(decoded.header.w == 240 && decoded.header.h == 240);
+    lv_area_t whole = {0,0,239,239}, row = {LV_COORD_MIN,LV_COORD_MIN,LV_COORD_MIN,LV_COORD_MIN};
+    assert(lv_image_decoder_get_area(&decoded, &whole, &row) == LV_RESULT_OK);
+    assert(decoded.decoded && memcmp(decoded.decoded->data, "\x33\x55\x77",3)==0);
+    lv_image_decoder_close(&decoded);
+    assert(unlink("wallpaper/test.bmp") == 0);
+    assert(wallpaper_src(&is_gif) == NULL);
     lv_display_delete(display);
     lv_deinit();
-    unlink("wallpaper/test.png");
     rmdir("wallpaper");
     assert(chdir("/") == 0);
     rmdir(root);
-    puts("GIF decode, tick, cleanup and PNG selection OK");
+    puts("GIF, PNG, owner photo decoding and default logo OK");
     return 0;
 }

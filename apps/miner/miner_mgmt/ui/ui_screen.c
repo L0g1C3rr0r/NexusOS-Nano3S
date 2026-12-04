@@ -507,7 +507,7 @@ static const char *wallpaper_src(int *is_gif)
         if (!dot)
             continue;
         int gif = strcasecmp(dot, ".gif") == 0;
-        if (!gif && strcasecmp(dot, ".png") != 0)
+        if (!gif && strcasecmp(dot, ".png") != 0 && strcmp(dot, ".bmp") != 0)
             continue;
         snprintf(path, sizeof path, "%s%s", WALLPAPER_LV_DIR, e->d_name);
         found   = path;

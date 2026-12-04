@@ -246,7 +246,7 @@ static int valid_wp(const mm_cfgwr_req *req)
         return 0;
     if (!memchr(fmt, 0, sizeof req->u.wallpaper.format))
         return 0;
-    return strcmp(fmt, "png") == 0 || strcmp(fmt, "gif") == 0;
+    return strcmp(fmt, "png") == 0 || strcmp(fmt, "gif") == 0 || strcmp(fmt, "bmp") == 0;
 }
 
 int mm_cfgwr_wp_clear_dir(const char *dir, const char *keep)

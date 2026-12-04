@@ -151,6 +151,8 @@ body.nexus {
 .lcd-editor figcaption{margin-top:.5rem;color:#9ab2c2}
 .lcd-preview{width:210px;height:210px;box-sizing:border-box;border:4px solid #283641;border-radius:50%;background:#04090d;color:white;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.4rem}
 .lcd-preview img{width:39px;height:42px;object-fit:contain}
+.lcd-preview[data-face="3"]{overflow:hidden;background:#000}
+.lcd-preview[data-face="3"] img{width:100%;height:100%;object-fit:contain}
 .lcd-preview strong{font-size:1.35rem}
 .lcd-preview[data-face="4"]{border-color:#64e6a1 #64e6a1 #ffba46 #ffba46}
 .lcd-preview[data-face="5"] strong,.lcd-preview[data-face="6"] strong{font-size:2rem}

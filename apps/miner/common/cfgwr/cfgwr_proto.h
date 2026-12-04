@@ -24,7 +24,9 @@
 #define MM_CFGWR_MAGIC        0xc0f19420u
 #define MM_CFGWR_VERSION      6u
 #define MM_CFGWR_IO_TIMEOUT_S 5 /* socket send and receive timeout, both ends, s */
+#ifndef MM_CFGWR_WP_STAGE_DIR
 #define MM_CFGWR_WP_STAGE_DIR "/tmp/wallpaper"
+#endif
 /* staged wallpaper path: directory, upload ID, image format */
 #define MM_CFGWR_WP_STAGE_FMT "%s/wallpaper_%u.%s.tmp"
 /* published wallpaper path: directory, upload ID, image format */
@@ -44,7 +46,7 @@ enum {
 
 typedef struct {
     uint32_t uid;
-    char     format[MM_CFGWR_WP_FMT_MAX]; /* image format, "png" or "gif" */
+    char     format[MM_CFGWR_WP_FMT_MAX]; /* png, gif, or dashboard-generated bmp */
 } mm_cfgwr_wp;
 
 typedef struct {

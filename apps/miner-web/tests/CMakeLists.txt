@@ -160,6 +160,8 @@ list(REMOVE_ITEM WALLPAPER_SRCS ${WEB_DIR}/core_api.c)
 add_executable(test_wallpaper test_wallpaper.c ${WALLPAPER_SRCS})
 target_include_directories(test_wallpaper PRIVATE ${WEB_STACK_INCS})
 target_link_libraries(test_wallpaper PRIVATE pthread OpenSSL::Crypto)
+target_compile_definitions(test_wallpaper PRIVATE MM_CFGWR_WP_DIR="saved" MM_CFGWR_WP_STAGE_DIR="staged")
+target_link_options(test_wallpaper PRIVATE -Wl,--wrap=cfgwr_write_wallpaper)
 add_test(NAME wallpaper COMMAND test_wallpaper)
 
 set(WEB_HANDLER_SRCS ${WEB_STACK_SRCS} ${WEB_DIR}/setup_service.c ${WEB_DIR}/setup_portal.c

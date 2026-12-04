@@ -20,6 +20,8 @@
 #include "ota_proto.h"
 #include "stub_civetweb.h"
 #include "wp_proto.h"
+#include "cfgwr_proto.h"
+#include <sys/stat.h>
 
 #include <civetweb.h>
 #include <poll.h>
@@ -320,6 +322,55 @@ static void *ota_post_run(void *arg)
     return NULL;
 }
 
+int __wrap_cfgwr_write_wallpaper(unsigned uid, const char *fmt)
+{
+    char path[128];
+    snprintf(path, sizeof path, MM_CFGWR_WP_STAGE_FMT, MM_CFGWR_WP_STAGE_DIR, uid, fmt);
+    return strcmp(fmt, "bmp") ? -1 : rename(path, "saved/wallpaper.bmp");
+}
+
+static void test_owner_photo(stub_rsp *rsp)
+{
+    char dir[] = "/tmp/test-owner-photo-XXXXXX";
+    char *cwd = getcwd(NULL, 0);
+    if (!cwd || !mkdtemp(dir) || chdir(dir) || mkdir("saved", 0700)) abort();
+    const size_t bytes = 240 * 240 * 3;
+    stub_req r = post_req(0);
+    r.method = "GET";
+    CHECK(stub_invoke(WEB_WALLPAPER_URI, &r, rsp) == 204, "empty gallery uses the logo");
+    r.cookie = NULL;
+    CHECK(stub_invoke(WEB_WALLPAPER_URI, &r, rsp) == 401, "stored photo is private");
+    r = post_req(bytes);
+    r.method = "PUT";
+    r.cookie = NULL;
+    CHECK(stub_invoke(WEB_WALLPAPER_URI, &r, rsp) == 401, "photo upload requires login");
+    r.cookie = g_cookie;
+    r.unread = 10;
+    CHECK(stub_invoke(WEB_WALLPAPER_URI, &r, rsp) == 400 &&
+              access("saved/wallpaper.bmp", F_OK) != 0, "a truncated upload cannot replace the logo");
+    r.unread = bytes;
+    CHECK(stub_invoke(WEB_WALLPAPER_URI, &r, rsp) == 200 &&
+              g_ncalls == 1 && !strcmp(g_params[0], "0,lcd,4:1"), "saved photo requests an LCD reload");
+    FILE *f = fopen("saved/wallpaper.bmp","rb");
+    unsigned char h[54];
+    CHECK(f && fread(h,1,54,f)==54 && h[0]=='B' && h[1]=='M' && h[10]==54 &&
+            h[18]==240 && h[22]==240 && h[28]==24, "fixed 240 by 240 24-bit BMP");
+    if (f) {
+        int ok = 1;
+        for (size_t i=0; i<bytes; i++) if (fgetc(f)!=g_file[i]) {ok=0; break;}
+        CHECK(ok && fgetc(f)==EOF, "published bitmap has exactly the selected pixel data");
+        fclose(f);
+    }
+    r = post_req(0);
+    r.method = "GET";
+    CHECK(stub_invoke(WEB_WALLPAPER_URI, &r, rsp) == 200 && strstr(rsp->head,"image/bmp") &&
+            rsp->body[0]=='B' && rsp->body[1]=='M', "dashboard reads back the saved image");
+    calls_reset();
+    unlink("saved/wallpaper.bmp");
+    if (rmdir("saved") || rmdir("staged") || chdir(cwd) || rmdir(dir)) abort();
+    free(cwd);
+}
+
 int main(void)
 {
     stub_req r;
@@ -341,6 +392,7 @@ int main(void)
     stub_reset();
     mg_set_request_handler(NULL, "/api/v1/", dummy_handler, NULL);
     web_wallpaper_register(NULL, g_ini);
+    test_owner_photo(&rsp);
     CHECK(stub_route(WEB_WALLPAPER_URI) &&
                     !strcmp(stub_route(WEB_WALLPAPER_URI), WEB_WALLPAPER_URI),
             "the wallpaper URI matches its own handler before the /api/v1/ prefix handler");
@@ -348,12 +400,12 @@ int main(void)
             "other /api/v1/ resources still reach the prefix handler");
 
     r        = post_req(2500);
-    r.method = "GET";
+    r.method = "PATCH";
     rc       = stub_invoke(WEB_WALLPAPER_URI, &r, &rsp);
     CHECK(rc == 405 && rsp.status == 405 &&
                     strstr(rsp.body, "\"Code\":505,\"Msg\":\"Method not allowed\"") &&
                     g_ncalls == 0,
-            "a GET is refused 405");
+            "an unsupported method is refused 405");
 
     r        = post_req(2500);
     r.is_ssl = 0;

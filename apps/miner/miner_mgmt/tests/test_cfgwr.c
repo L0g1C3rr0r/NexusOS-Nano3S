@@ -378,7 +378,7 @@ int main(void)
     strcpy(request.path, "wp/wallpaper.png");
     assert(mm_cfgwr_apply(&request, "systemcfg.ini") == -1);
     request.path[0] = 0;
-    strcpy(request.u.wallpaper.format, "bmp");
+    strcpy(request.u.wallpaper.format, "svg");
     assert(mm_cfgwr_apply(&request, "systemcfg.ini") == -1);
     memcpy(request.u.wallpaper.format, "../png", 7);
     assert(mm_cfgwr_apply(&request, "systemcfg.ini") == -1);
@@ -420,6 +420,14 @@ int main(void)
     assert(access("wp/wallpaper_13.png", F_OK) != 0);
     assert(access("wp/.wallpaper.png.tmp", F_OK) != 0);
     assert(unlink("stage/wallpaper_13.png.tmp") == 0);
+
+    write_file("stage/wallpaper_14.bmp.tmp", "BITMAP");
+    request.u.wallpaper.uid = 14;
+    strcpy(request.u.wallpaper.format, "bmp");
+    assert(mm_cfgwr_apply(&request, "systemcfg.ini") == 0);
+    assert(count_regular("wp") == 1);
+    assert(slurp("wp/wallpaper_14.bmp", image, sizeof image) == 6);
+    assert(strcmp(image, "BITMAP") == 0);
 
     request.kind = MM_CFGWR_WALLPAPER_CLEAR;
     memset(&request.u, 0, sizeof request.u);

@@ -38,6 +38,8 @@ The next firmware adds Pool Split (measured five-minute rate and last accepted s
 
 **Pools → Coin ticker** defaults to Auto. Dedicated endpoints for BTC, BCH and DGB have built-in labels. The miner also recognizes explicit currency names in compatible pools’ optional Stratum `mining.set_goal` messages. A manual ticker takes priority. An unidentified pool appears by slot number. The clock and pool screens work with the dashboard closed.
 
+The wallpaper picker in the next update lets you choose a JPEG, PNG or WebP under **Miner settings → LCD faces → Wallpaper photo**. Preview the center crop and select **Apply photo** to save it on the miner. The photo stays on the settings partition across reboots and dashboard updates. Enable **Wallpaper** in the button cycle to see it, or select it as the startup face. **Use Nexus logo** restores the default.
+
 ## Build and verify
 
 Use the signed `.aup` for a dashboard update or the `.kdimg` for first installation and USB recovery. A full USB flash initializes settings and device-specific calibration. Back up your unit before using it. [Installation and recovery](FLASHING-AND-RECOVERY.md)
