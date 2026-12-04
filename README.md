@@ -1,6 +1,6 @@
 # NexusOS for Avalon Nano 3S
 
-NexusOS is community firmware for the Canaan Avalon Nano 3S. It provides a local dashboard for Wi-Fi setup, pool selection, cooling, power modes, LEDs and signed firmware updates. RC12 targets hardware `N_MM1v1_X1` in the `MM319` family.
+NexusOS is community firmware for the Canaan Avalon Nano 3S. It provides a local dashboard for Wi-Fi setup, pool selection, cooling, power modes, LEDs, LCD faces and signed firmware updates. RC14 targets hardware `N_MM1v1_X1` in the `MM319` family.
 
 **Who earns the first shares?** Once connected to the internet, a fresh installation mines Bitcoin for the NexusOS maintainer on Nexus Pool until you save your own pool and worker. A factory reset restores that default. To receive payouts yourself, open **Pools**, enter your pool's host and port and your own payout address or worker, save, then verify accepted shares with your pool. You can change pools while the miner is hashing. The [pool routing guide](POOL-ROUTING-REVIEW.md) lists the exact default.
 
@@ -30,15 +30,15 @@ On RC11 and later, open **Firmware → Check for updates** to see the installed 
 
 </details>
 
-**RC12 is a hardware test candidate.** A Nano 3S owner upgraded from RC11 to RC12 using the dashboard’s GitHub updater and confirmed fresh accepted shares after the upgrade. RC12 builds its C and GCC runtime libraries from pinned sources. [RC12 downloads and changelog](https://github.com/L0g1C3rr0r/NexusOS-Nano3S/releases/tag/rc12) · [Runtime source record](docs/release/rc12/runtime-sources.md) · [Earlier RC10 hardware results](RELEASE-STATUS.md)
+**RC14 adds custom LCD faces and personal wallpaper.** A Nano 3S owner upgraded from RC13 and both active split pools accepted fresh shares. The release includes the signed dashboard update, USB recovery image, component sources and checksums. [RC14 downloads and changelog](https://github.com/L0g1C3rr0r/NexusOS-Nano3S/releases/tag/rc14)
 
-## LCD faces in development
+## Customize the round LCD
 
-The next firmware adds Pool Split (measured five-minute rate and last accepted share per pool), Cooling (hottest ASIC, target and fan RPM), Nexus Clock (local time and total hashrate), and Solo Best (highest locally verified share difficulty per pool). A short press of the screen button advances to the next enabled face. With three or four pools, the pool faces alternate between pairs every six seconds. Under **Miner settings → LCD faces**, preview the layouts, choose a startup face and set the button order.
+Choose Pool Split (measured five-minute rate and last accepted share per pool), Cooling (hottest ASIC, target and fan RPM), Nexus Clock (local time and total hashrate), or Solo Best (highest locally verified share difficulty per pool). A short press of the screen button advances to the next enabled face. With three or four pools, the pool faces alternate between pairs every six seconds. Under **Miner settings → LCD faces**, preview the layouts, choose a startup face and set the button order.
 
 **Pools → Coin ticker** defaults to Auto. Dedicated endpoints for BTC, BCH and DGB have built-in labels. The miner also recognizes explicit currency names in compatible pools’ optional Stratum `mining.set_goal` messages. A manual ticker takes priority. An unidentified pool appears by slot number. The clock and pool screens work with the dashboard closed.
 
-The wallpaper picker in the next update lets you choose a JPEG, PNG or WebP under **Miner settings → LCD faces → Wallpaper photo**. Preview the center crop and select **Apply photo** to save it on the miner. The photo stays on the settings partition across reboots and dashboard updates. Enable **Wallpaper** in the button cycle to see it, or select it as the startup face. **Use Nexus logo** restores the default.
+Choose a JPEG, PNG or WebP under **Miner settings → LCD faces → Wallpaper photo**. Preview the center crop and select **Apply photo** to save it on the miner. The photo stays on the settings partition across reboots and dashboard updates. Enable **Wallpaper** in the button cycle to see it, or select it as the startup face. **Use Nexus logo** restores the default.
 
 ## Build and verify
 

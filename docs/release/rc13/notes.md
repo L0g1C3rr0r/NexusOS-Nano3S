@@ -19,4 +19,4 @@ The candidate was built from commit `294c108f2f2fd0256c7c57d564f65716a5331922` f
 
 The packed C library, dynamic loader and GCC runtime matched the files extracted from this build’s packages. The build produced the same runtime source archives and image license manifests as RC12. The RC13 component source bundle includes the updated firmware snapshot and hashes for all 42 inputs. [Runtime source record](../rc12/runtime-sources.md) · [Root filesystem licenses](../rc12/rootfs-licenses.txt) · [Application licenses](../rc12/app-licenses.txt)
 
-Hardware testing of RC13 is pending.
+A Nano 3S upgraded from RC12 to RC13, reconnected to the LAN and resumed split mining. Both active pools accepted fresh shares. The owner saw familiar LCD screens briefly before the new faces appeared. The exact startup sequence, physical button order and saved startup face on a subsequent boot still need confirmation.
