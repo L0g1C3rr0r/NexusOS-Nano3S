@@ -33,7 +33,11 @@
 /* Limit for dispatching one request on :4028 or on the trusted socket, ms */
 #define CORE_API_STALL_MS 30000u
 #define JOB_RING          16
+#ifdef NEXUS_POOL_REVISION
+#define POOL_USER_AGENT   "NexusOS/RC" NEXUS_POOL_REVISION
+#else
 #define POOL_USER_AGENT   "AvalonMiner/1.0"
+#endif
 #define POOL_PROBE_MS     30000 /* period of the probe of higher ranked Dead pools, ms */
 /* A Dead pool ranked above the active one is switched back to after it has
  * answered every probe for this long, ms */

@@ -10,6 +10,8 @@ NexusOS is community firmware for the Canaan Avalon Nano 3S. It provides a local
 
 ## What you can do with NexusOS
 
+Starting with RC15, each configured pool receives the firmware revision (for example, `NexusOS/RC15`) in the standard Stratum client identifier. Miners running the same release send the same identifier. Split mining opens one connection per active pool.
+
 - **Set up over Wi-Fi.** The round LCD shows the setup network, password and browser address. Join from a phone or computer, enter your Wi-Fi details and open the dashboard on your LAN.
 - **Mine two chains at once.** Give a solo BTC pool 50% and a solo BCH pool 50%, for example. Split mode assigns chips across up to four simultaneous Stratum pools. Set a percentage for each pool totaling 100%. Alternatively, choose a primary and backup pool. Change the host, port or worker while hashing.
 - **See where the work goes.** Each pool row shows its role or split percentage, chip count, miner-side and pool-accepted hashrate, current share difficulty, accepted and rejected shares, and time since the last share. The rates cover five minutes and can diverge while a pool waits for shares.

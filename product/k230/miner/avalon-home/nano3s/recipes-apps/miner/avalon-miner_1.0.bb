@@ -77,6 +77,7 @@ do_compile() {
     cmake ${S} -B ${B} ${TC} \
         -DFW_TYPE="${CANAAN_FW_TYPE}" -DFW_VERSION=${FW_VERSION} -DNEXUS_AUTOTUNE=ON \
         -DMINER_BUILD_REV=${MINER_BUILD_REV} ${MINER_BUILD_TIME_OPT} \
+        -DNEXUS_POOL_IDENTIFIER=${@'ON' if d.getVar('CANAAN_IMAGE_TYPE') == 'nexus' else 'OFF'} \
         -DAUP_VERIFY_PUBKEY_PEM="${AUP_VERIFY_KEY}" \
         -DBOARD_DESC=${BOARD_DESC} ${EXTRA_OECMAKE}
     cmake --build ${B} -j${BB_NUMBER_THREADS}

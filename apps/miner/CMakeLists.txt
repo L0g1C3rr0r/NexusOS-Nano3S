@@ -204,6 +204,10 @@ add_executable(core_miner app/core_miner_main.c
     app/core_softonoff.c
     app/core_ctrl.c
     app/core_ident.c)
+option(NEXUS_POOL_IDENTIFIER "Report the NexusOS revision to configured Stratum pools" OFF)
+if(NEXUS_POOL_IDENTIFIER)
+    target_compile_definitions(core_miner PRIVATE NEXUS_POOL_REVISION="${MINER_BUILD_REV}")
+endif()
 target_include_directories(core_miner PRIVATE ${M}/app ${M}/common/proto
     miner_mgmt/cali common/ini
     miner_mgmt/api common/sha
