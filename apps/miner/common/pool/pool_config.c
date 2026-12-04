@@ -76,6 +76,9 @@ static int load_profile(pool_set *ps, const json_value *pools)
         int idx = pool_add(ps, url, user, pass);
         if (idx < 0) return -1;
         {
+            const char *ticker = json_string(json_object_get(p, "ticker"));
+            if (!pool_ticker_valid(ticker)) return -1;
+            strcpy(ps->pools[idx].ticker, ticker);
             ps->pools[idx].slot = i;
             double pct = json_number(json_object_get(p, "percent"));
             ps->pools[idx].percent = pct >= 0 && pct <= 100 && pct == (int)pct ? (int)pct : -1;
@@ -218,6 +221,7 @@ static void write_profile(jwriter *w, const pool_set *ps)
         jw_kv_str(w, "url", p ? p->url : "");
         jw_kv_str(w, "user", p ? p->user : "");
         jw_kv_str(w, "pass", p ? p->pass : "");
+        if (p && *p->ticker) jw_kv_str(w, "ticker", p->ticker);
         if (ps->split && p)
             jw_kv_fmt(w, "percent", "%d", p->percent);
         if (p && !p->enabled)
@@ -341,6 +345,7 @@ int pool_config_apply_slot(pool_set *ps, int slot, const char *url, const char *
         p->slot    = slot;
         ps->count++;
     }
+    if (strcmp(p->url, url)) p->ticker[0] = 0;
     snprintf(p->url, sizeof p->url, "%s", url);
     snprintf(p->user, sizeof p->user, "%s", user);
     snprintf(p->pass, sizeof p->pass, "%s", pass);
@@ -362,8 +367,10 @@ int pool_config_apply_slots(pool_set *ps, void *slots)
         if (pool_config_apply_slot(ps, s, p ? p->url : "", p ? p->user : "", p ? p->pass : "") != 0)
             return -1;
         for (int i = 0; i < ps->count; i++)
-            if (ps->pools[i].slot == s && strcmp(ps->pools[i].url, old_url) != 0)
-                ps->pools[i].enabled = 1;
+            if (ps->pools[i].slot == s && p) {
+                strcpy(ps->pools[i].ticker, p->ticker);
+                if (strcmp(ps->pools[i].url, old_url)) ps->pools[i].enabled = 1;
+            }
     }
     return 0;
 }

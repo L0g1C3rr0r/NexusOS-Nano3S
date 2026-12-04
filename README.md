@@ -32,6 +32,12 @@ On RC11 and later, open **Firmware → Check for updates** to see the installed 
 
 **RC12 is a hardware test candidate.** A Nano 3S owner upgraded from RC11 to RC12 using the dashboard’s GitHub updater and confirmed fresh accepted shares after the upgrade. RC12 builds its C and GCC runtime libraries from pinned sources. [RC12 downloads and changelog](https://github.com/L0g1C3rr0r/NexusOS-Nano3S/releases/tag/rc12) · [Runtime source record](docs/release/rc12/runtime-sources.md) · [Earlier RC10 hardware results](RELEASE-STATUS.md)
 
+## LCD faces in development
+
+The next firmware adds Pool Split (measured five-minute rate and last accepted share per pool), Cooling (hottest ASIC, target and fan RPM), Nexus Clock (local time and total hashrate), and Solo Best (highest locally verified share difficulty per pool). A short press of the screen button advances to the next enabled face. With three or four pools, the pool faces alternate between pairs every six seconds. Under **Miner settings → LCD faces**, preview the layouts, choose a startup face and set the button order.
+
+**Pools → Coin ticker** defaults to Auto. Dedicated endpoints for BTC, BCH and DGB have built-in labels. The miner also recognizes explicit currency names in compatible pools’ optional Stratum `mining.set_goal` messages. A manual ticker takes priority. An unidentified pool appears by slot number. The clock and pool screens work with the dashboard closed.
+
 ## Build and verify
 
 Use the signed `.aup` for a dashboard update or the `.kdimg` for first installation and USB recovery. A full USB flash initializes settings and device-specific calibration. Back up your unit before using it. [Installation and recovery](FLASHING-AND-RECOVERY.md)

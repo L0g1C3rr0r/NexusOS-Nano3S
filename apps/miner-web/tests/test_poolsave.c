@@ -35,7 +35,7 @@ static const char *const DEVICE_CONF = "{\n"
 
 /* URL-encoded pool form with three pools */
 static const char *const FORM =
-        "pool1=stratum%2Btcp%3A%2F%2Fbtc.f2pool.com%3A3333&worker1=poolworker.001&passwd1=x&"
+        "pool1=stratum%2Btcp%3A%2F%2Fbtc.f2pool.com%3A3333&worker1=poolworker.001&passwd1=x&ticker1=PPC&"
         "pool2=stratum%2Btcp%3A%2F%2Fltc.f2pool.com%3A3334&worker2=poolworker.002&passwd2=y&"
         "pool3=stratum%2Btcp%3A%2F%2Fbtc.viabtc.com%3A3335&worker3=poolworker.003&passwd3=z";
 
@@ -71,6 +71,7 @@ int main(void)
     pool_init(&back, 1000, 60000);
     assert(pool_config_load(&back, CONF) == 3);
     assert(back.count == form.count);
+    assert(!strcmp(back.pools[0].ticker, "PPC"));
     for (int i = 0; i < form.count; i++) {
         assert(!strcmp(back.pools[i].url, form.pools[i].url));
         assert(!strcmp(back.pools[i].user, form.pools[i].user));
@@ -103,6 +104,7 @@ int main(void)
     assert(pool_config_update(CONF, pool_config_apply_slots, &form) == 0);
     pool_init(&back, 1000, 60000);
     assert(pool_config_load(&back, CONF) == 3);
+    assert(!strcmp(back.pools[0].ticker, "PPC"));
     for (int i = 0; i < form.count; i++)
         assert(!strcmp(back.pools[i].url, form.pools[i].url));
     assert(strstr(conf_text(), "--lowmem --real-quiet"));

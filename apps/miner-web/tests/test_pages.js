@@ -55,7 +55,7 @@ function page(name) {
     const form = {method: 'post', submit() {}};
     form.mode = {value:'failover'};
     for (let i = 1; i <= 4; i++)
-        for (const prefix of ['pool', 'port', 'worker', 'passwd', 'percent'])
+        for (const prefix of ['pool', 'port', 'worker', 'ticker', 'passwd', 'percent'])
             form[prefix + i] = {value: ''};
     const ctx = {
         console, TextEncoder, URLSearchParams, Date, Math, JSON,

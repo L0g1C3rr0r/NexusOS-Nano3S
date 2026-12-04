@@ -44,6 +44,7 @@
 #define CTRL_FWD_LEDSET       led_setter
 #define CTRL_FWD_NIGHTLAMP    led_setter
 #define CTRL_FWD_FILTER_CLEAN filterclean_setter
+#include "lcd_layout.h"
 #define CTRL_FWD_LCD          lcd_setter
 
 /* Register an mm_miner ascset setting */
@@ -592,6 +593,20 @@ static mc_set_result lcd_setter(uint16_t op, const char *args, const mc_api_stat
 {
     (void)s;
     (void)ctx;
+    if (args && !strcmp(args, "layout")) {
+        ini_t *ini = ini_load(g_systemcfg);
+        const char *layout = ini ? ini_get(ini, "lcd", "layout") : NULL;
+        if (lcd_layout_valid(layout)) snprintf(msg, msgcap, "%s", layout);
+        else {
+            const char *saved = ini ? ini_get(ini, "lcd", "id") : NULL;
+            char startup = saved && strlen(saved)==1 && strchr("1234567", saved[0]) ? saved[0] : '1';
+            snprintf(msg, msgcap, "%c:%s", startup, LCD_LAYOUT_DEFAULT+2);
+        }
+        if (ini) ini_free(ini);
+        return MC_SET_INFO;
+    }
+    if (args && !strncmp(args, "layout-", 7) && lcd_layout_valid(args+7))
+        return forward(op, args, msg, msgcap, "LCD layout saved");
     if (!args || !*args) {
         snprintf(msg, msgcap, "missing lcd setting");
         return MC_SET_ERR_ARG;

@@ -37,6 +37,10 @@ static void pool_flat(jwriter *w, int n, const mc_pool_view *p)
     }
     snprintf(key, sizeof key, "pool%d", n);
     jw_kv_str(w, key, p->url);
+    snprintf(key, sizeof key, "ticker%d", n);
+    jw_kv_str(w, key, p->ticker);
+    snprintf(key, sizeof key, "coin%d", n);
+    jw_kv_str(w, key, p->coin);
     snprintf(key, sizeof key, "worker%d", n);
     jw_kv_str(w, key, p->worker);
     snprintf(key, sizeof key, "passwd%d", n);

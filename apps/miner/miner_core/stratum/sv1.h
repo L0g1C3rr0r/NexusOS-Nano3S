@@ -107,6 +107,7 @@ typedef struct {
      * effect from the next notify. Can be fractional.
      */
     double   difficulty;
+    char goal_coin[9]; /* recognized coin name for the next job */
     double   next_diff;  /* staged for the next notify, 0 = none */
     double   diff_after; /* staged behind next_diff */
     sv1_job  job;

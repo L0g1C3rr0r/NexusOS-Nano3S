@@ -92,6 +92,7 @@ static int parse_pools_node(mw_telemetry *t, const json_value *root)
     memset(t->dash.percent,0,sizeof t->dash.percent);
     t->dash.split=0;
     const time_t wall_now = time(NULL);
+    memset(t->coin, 0, sizeof t->coin);
     memset(t->pool_url, 0, sizeof t->pool_url);
     memset(t->pool_worker, 0, sizeof t->pool_worker);
     t->current_pool[0] = 0;
@@ -105,6 +106,7 @@ static int parse_pools_node(mw_telemetry *t, const json_value *root)
         int slot=(int)json_int(json_object_get(p,"Config Slot"))-1;
         if (slot<0 || slot>=4) slot=(int)i;
         mc_pool_view *row=&t->dash.pool[slot];
+        set(t->coin[slot],sizeof t->coin[slot],json_string(json_object_get(p,"Coin")));
         row->known=1;
         row->active=json_bool(json_object_get(p,"Stratum Active"));
         row->dead=!strcmp(json_string(json_object_get(p,"Status")),"Dead");

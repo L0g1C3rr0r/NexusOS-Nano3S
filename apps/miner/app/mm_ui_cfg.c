@@ -40,7 +40,7 @@ void mm_ui_cfg_load(uint16_t *show, int *onoff)
                     "keeping the default",
                     keys[i], v);
     }
-    if (ok[0] && val[0] >= UI_SUMMARY && val[0] <= UI_WALLPAPER)
+    if (ok[0] && val[0] >= UI_SUMMARY && val[0] < UI_N_MAX)
         *show = (uint16_t)val[0];
     if (ok[1])
         *onoff = (int)val[1];

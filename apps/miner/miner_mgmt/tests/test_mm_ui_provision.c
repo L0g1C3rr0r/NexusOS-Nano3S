@@ -171,6 +171,10 @@ void beep_close(void)
 {
     beep_closes++;
 }
+int fan_dev_get_rpm(int fan) { (void)fan; return 1800; }
+void mm_fan_get_policy(uint8_t *target, uint8_t *minimum, uint8_t *custom)
+{ *target = 80; *minimum = 0; *custom = 1; }
+
 int ui_start(ui_summary_cb cb, void *cb_arg)
 {
     (void)cb;

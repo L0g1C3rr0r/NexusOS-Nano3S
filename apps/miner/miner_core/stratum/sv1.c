@@ -12,6 +12,7 @@
  */
 
 #include "sv1.h"
+#include <strings.h>
 #include "hex.h"
 #include "jread.h"
 #include <limits.h>
@@ -433,6 +434,26 @@ static void capture_error(sv1_client *c, sv1_event *ev, const json_value *error)
     ev->err_msg = c->err_msg;
 }
 
+/* BFGMiner's optional mining.set_goal names the next work. Goal names are
+ * arbitrary; accept only explicit currency names/tickers on SHA256 work. */
+static void set_goal_coin(sv1_client *c, const json_value *params)
+{
+    static const struct { const char *name, *symbol; } coins[] = {
+        {"Bitcoin", "BTC"}, {"Bitcoin Cash", "BCH"}, {"DigiByte", "DGB"},
+        {"eCash", "XEC"}, {"Peercoin", "PPC"}, {"Namecoin", "NMC"}
+    };
+    c->goal_coin[0] = 0;
+    const char *name = json_string(json_array_get(params, 0));
+    const char *algo = json_string(json_object_get(json_array_get(params, 1), "malgo"));
+    if (*algo && strcasecmp(algo, "SHA256d") && strcasecmp(algo, "SHA256")) return;
+    for (size_t i = 0; i < sizeof coins / sizeof coins[0]; i++) {
+        if (!strcasecmp(name, coins[i].symbol) || !strcasecmp(name, coins[i].name)) {
+            strcpy(c->goal_coin, coins[i].symbol);
+            return;
+        }
+    }
+}
+
 int sv1_feed_line(sv1_client *c, const char *line, sv1_event *ev)
 {
     ev->type            = SV1_EV_NONE;
@@ -458,6 +479,8 @@ int sv1_feed_line(sv1_client *c, const char *line, sv1_event *ev)
                 ev->type = SV1_EV_NOTIFY;
             else
                 ev->type = SV1_EV_ERROR;
+        } else if (!strcmp(m, "mining.set_goal")) {
+            set_goal_coin(c, params);
         } else if (!strcmp(m, "mining.set_difficulty")) {
             double d = json_number(json_array_get(params, 0));
             if (d > 0) {

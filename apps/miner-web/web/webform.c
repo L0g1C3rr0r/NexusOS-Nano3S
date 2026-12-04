@@ -163,6 +163,9 @@ int web_pools_from_form(const char *body, pool_set *ps)
         int idx = pool_add(&fresh, url, user, pass);
         if (idx < 0)
             goto out;
+        snprintf(key, sizeof key, "ticker%d", i);
+        if (web_form_get(body, key, fresh.pools[idx].ticker, sizeof fresh.pools[idx].ticker) < 0 ||
+                !pool_ticker_valid(fresh.pools[idx].ticker)) goto out;
         fresh.pools[idx].slot = i - 1;
         fresh.pools[idx].percent = *weight ? atoi(weight) : 0;
     }

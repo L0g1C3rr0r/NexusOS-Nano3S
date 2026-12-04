@@ -74,6 +74,17 @@ static void test_update(void)
 
 int main(void)
 {
+    pool_t lcd = { .url = "stratum+tcp://US.NEXUS-POOL.COM:3333" };
+    assert(!strcmp(pool_coin(&lcd), "BTC"));
+    strcpy(lcd.url, "stratum+tcp://us.nexus-pool.com:3334#xnsub");
+    assert(!strcmp(pool_coin(&lcd), "BCH"));
+    strcpy(lcd.url, "stratum+tcp://dgb.solopool.eu:3335");
+    assert(!strcmp(pool_coin(&lcd), "DGB"));
+    strcpy(lcd.url, "stratum+tcp://unknown.example:3335");
+    assert(!*pool_coin(&lcd));
+    strcpy(lcd.ticker, "PPC");
+    assert(!strcmp(pool_coin(&lcd), "PPC"));
+    assert(!pool_ticker_valid("TOO-LONG!") && pool_ticker_valid("DGB"));
     pool_set ps;
     pool_init(&ps, 1000, 60000);
     assert(pool_config_load(&ps, NEXUS_FACTORY_POOL) == 1);

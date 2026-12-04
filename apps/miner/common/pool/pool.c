@@ -14,6 +14,33 @@
 #include "pool.h"
 #include <string.h>
 
+#include <strings.h>
+
+int pool_ticker_valid(const char *ticker)
+{
+    return strlen(ticker) <= 8 && strspn(ticker, "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789") == strlen(ticker);
+}
+
+const char *pool_coin(const pool_t *pool)
+{
+    static const struct { const char *endpoint, *coin; } known[] = {
+        {"us.nexus-pool.com:3333", "BTC"}, {"us.nexus-pool.com:3334", "BCH"},
+        {"us.nexus-pool.com:4444", "BTC"}, {"us.nexus-pool.com:4454", "BCH"},
+        /* Dedicated SHA256 ports documented at solopool.eu/help. */
+        {"btc.solopool.eu:3337", "BTC"}, {"bch.solopool.eu:3333", "BCH"},
+        {"dgb.solopool.eu:3335", "DGB"}, {"dgb-stratum.solominer.net:3333", "DGB"},
+    };
+    if (pool->ticker[0]) return pool->ticker;
+    const char *host = pool->url;
+    if (!strncasecmp(host, "stratum+tcp://", 14)) host += 14;
+    size_t n = strcspn(host, "#");
+    if (host[n] && strcmp(host+n, "#xnsub")) return "";
+    for (size_t i = 0; i < sizeof known / sizeof known[0]; i++)
+        if (strlen(known[i].endpoint) == n && !strncasecmp(host, known[i].endpoint, n))
+            return known[i].coin;
+    return "";
+}
+
 void pool_init(pool_set *ps, int backoff_base_ms, int backoff_max_ms)
 {
     memset(ps, 0, sizeof *ps);
@@ -45,6 +72,7 @@ int pool_add(pool_set *ps, const char *url, const char *user, const char *pass)
     if (!pass || strlen(pass) >= sizeof p->pass)
         return -1;
     strcpy(p->pass, pass);
+    p->ticker[0] = 0;
     p->alive   = 1;
     p->enabled = 1;
     if (ps->count && ps->pools[ps->count - 1].slot + 1 >= capacity)

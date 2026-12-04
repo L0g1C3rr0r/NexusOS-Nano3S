@@ -1079,6 +1079,15 @@ static void test_inflight_clock(void)
 
 int main(void)
 {
+    sv1_client goals;
+    sv1_event event;
+    sv1_init(&goals);
+    sv1_feed_line(&goals, "{\"method\":\"mining.set_goal\",\"params\":[\"DigiByte\",{\"malgo\":\"SHA256d\"}]}", &event);
+    CHECK(!strcmp(goals.goal_coin,"DGB"), "explicit DGB work goal");
+    sv1_feed_line(&goals, "{\"method\":\"mining.set_goal\",\"params\":[\"solo\",{}]}", &event);
+    CHECK(!goals.goal_coin[0], "arbitrary goal clears previous ticker");
+    sv1_feed_line(&goals, "{\"method\":\"mining.set_goal\",\"params\":[\"DGB\",{\"malgo\":\"scrypt\"}]}", &event);
+    CHECK(!goals.goal_coin[0], "other algorithm is not a SHA256 coin label");
     test_builders();
     test_lifecycle();
     test_xnsub();

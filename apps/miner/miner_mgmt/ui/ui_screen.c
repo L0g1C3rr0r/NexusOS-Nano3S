@@ -97,6 +97,7 @@ enum {
     SC_SETUP_HOTSPOT,
     SC_SETUP_RESTART,
     SC_SETUP_JOINING,
+    SC_POOL_SPLIT, SC_COOLING, SC_NEXUS_CLOCK, SC_SOLO_BEST,
     SC_MAX,
 };
 
@@ -526,6 +527,195 @@ static lv_obj_t *screen_wallpaper(void)
     return gif ? screen_gif(wp) : screen_img(wp);
 }
 
+static const uint32_t lane_colors[] = {0xffb742, 0x67e6a1, 0x50caff, 0xb59bff};
+static struct {
+    lv_obj_t *title, *value[2], *detail[2], *footer, *arc[4];
+} pool_face[2];
+static lv_obj_t *temp_value, *target_value, *rpm_value, *temp_arc, *target_tick;
+static lv_obj_t *clock_value, *clock_period, *clock_hash;
+static uint16_t visible_face;
+static uint32_t face_entered;
+
+static lv_obj_t *face_label(lv_obj_t *parent, const lv_font_t *font, int y, const char *text,
+                            uint32_t color)
+{
+    lv_obj_t *obj = make_label(parent, font, text, color);
+    lv_obj_align(obj, LV_ALIGN_CENTER, 0, y);
+    return obj;
+}
+
+static void face_scale(lv_obj_t *obj, int zoom)
+{
+    lv_obj_set_style_transform_pivot_x(obj, lv_pct(50), 0);
+    lv_obj_set_style_transform_pivot_y(obj, lv_pct(50), 0);
+    lv_obj_set_style_transform_scale_x(obj, zoom, 0);
+    lv_obj_set_style_transform_scale_y(obj, zoom, 0);
+}
+
+static lv_obj_t *ring_segment(lv_obj_t *screen, uint32_t color)
+{
+    lv_obj_t *arc = make_arc(screen, lv_color_hex(color), 230);
+    lv_obj_set_style_arc_width(arc, 5, LV_PART_INDICATOR);
+    lv_arc_set_rotation(arc, 90);
+    lv_obj_remove_flag(arc, LV_OBJ_FLAG_CLICKABLE);
+    return arc;
+}
+
+static lv_obj_t *build_pools_face(int best)
+{
+    lv_obj_t *screen = make_screen();
+    if (!best)
+        for (int i=0; i<4; i++) pool_face[best].arc[i] = ring_segment(screen, lane_colors[i]);
+    pool_face[best].title = face_label(screen, FONT_BOLD, -72, best ? "SOLO BEST" : "POOLS", 0xffffff);
+    for (int i=0; i<2; i++) {
+        pool_face[best].value[i] = face_label(screen, FONT_BOLD, -33 + 59*i, "", 0xffffff);
+        pool_face[best].detail[i] = face_label(screen, FONT_SMALL, -12 + 59*i, "", 0xbad0d5);
+    }
+    pool_face[best].footer = face_label(screen, FONT_SMALL, 77, "", 0xbad0d5);
+    return screen;
+}
+
+static lv_obj_t *build_cooling(void)
+{
+    lv_obj_t *screen = make_screen();
+    temp_arc = ring_segment(screen, 0x2de5eb);
+    target_tick = ring_segment(screen, 0xffffff);
+    face_label(screen, FONT_BOLD, -65, "COOLING", 0xffffff);
+    temp_value = face_label(screen, FONT_LABEL, -10, "--", 0x2de5eb);
+    face_scale(temp_value, 375);
+    target_value = face_label(screen, FONT_BOLD, 27, "", 0xffffff);
+    rpm_value = face_label(screen, FONT_BOLD, 64, "", 0xffffff);
+    return screen;
+}
+
+static lv_obj_t *build_nexus_clock(void)
+{
+    lv_obj_t *screen = make_screen();
+    lv_obj_t *logo = make_img(screen, IMG_LOGO);
+    lv_image_set_scale(logo, 115);
+    lv_obj_align(logo, LV_ALIGN_CENTER, 0, -65);
+    clock_value = face_label(screen, FONT_BIG, 2, "--:--", 0xffffff);
+    face_scale(clock_value, 354);
+    clock_period = face_label(screen, FONT_BOLD, 35, "", 0xffffff);
+    clock_hash = face_label(screen, FONT_BOLD, 68, "Total -- TH/s", 0xffffff);
+    return screen;
+}
+
+static void difficulty_text(char *buf, size_t cap, double diff)
+{
+    static const char *suffix[] = {"", "K", "M", "G", "T", "P", "E"};
+    unsigned i = 0;
+    while (diff >= 1000 && i < 6) { diff /= 1000; i++; }
+    if (diff <= 0) snprintf(buf, cap, "--");
+    else snprintf(buf, cap, "%.3g%s", diff, suffix[i]);
+}
+
+static void refresh_pools(const lcd_pools *pools, int best)
+{
+    unsigned count = pools->count <= 4 ? pools->count : 0;
+    unsigned first = count > 2 && (lv_tick_elaps(face_entered) / 6000) % 2 ? 2 : 0;
+    char buf[64], metric[20], name[16], footer[48] = "";
+    unsigned degrees = 0;
+    if (!best) {
+        for (unsigned i=0; i<4; i++) {
+            unsigned end = degrees + (i<count ? pools->rows[i].percent : 0);
+            lv_obj_t *arc = pool_face[0].arc[i];
+            if (end > degrees && end <= 100) {
+                lv_arc_set_angles(arc, degrees*360/100, end*360/100-1);
+                lv_obj_remove_flag(arc, LV_OBJ_FLAG_HIDDEN);
+            } else lv_obj_add_flag(arc, LV_OBJ_FLAG_HIDDEN);
+            degrees = end;
+        }
+        lv_label_set_text(pool_face[0].title, degrees ? "POOL SPLIT" : "POOLS");
+    }
+    time_t now = time(NULL);
+    for (unsigned j=0; j<2; j++) {
+        lv_obj_t *value = pool_face[best].value[j], *detail = pool_face[best].detail[j];
+        if (first+j >= count) {
+            lv_label_set_text(value, !count && !j ? "Waiting for pools" : "");
+            lv_label_set_text(detail, "");
+            continue;
+        }
+        const lcd_pool *row = &pools->rows[first+j];
+        unsigned slot = row->slot >= 1 && row->slot <= 4 ? row->slot : first+j+1;
+        const char *coin = best && row->best > 0 ? row->best_coin : row->coin;
+        if (coin[0]) snprintf(name, sizeof name, "%s", coin);
+        else snprintf(name, sizeof name, "Pool %u", slot);
+        if (best) difficulty_text(metric, sizeof metric, row->best);
+        else if (row->ths >= 1) snprintf(metric, sizeof metric, "%.2f TH/s", row->ths);
+        else if (row->ths >= 0) snprintf(metric, sizeof metric, "%.0f GH/s", row->ths*1000);
+        else strcpy(metric, "-- TH/s");
+        int single = count == 1;
+        lv_obj_set_style_text_font(value, single ? FONT_LABEL : FONT_BOLD, 0);
+        face_scale(value, !single && strlen(name)<=4 && strlen(metric)<=10 ? 307 : 256);
+        lv_obj_align(value, LV_ALIGN_CENTER, 0, single ? -10 : -33 + 59*(int)j);
+        lv_obj_align(detail, LV_ALIGN_CENTER, 0, single ? 32 : -12 + 59*(int)j);
+        if (single) snprintf(buf, sizeof buf, "%s", metric);
+        else snprintf(buf, sizeof buf, "%s  %s", name, metric);
+        lv_label_set_text(value, buf);
+        lv_obj_set_style_text_color(value, lv_color_hex(lane_colors[first+j]), 0);
+        if (best)
+            snprintf(buf, sizeof buf, "%s%s", name, row->new_best ? "  New best!" : "");
+
+        else if (row->accepted_at && now >= (time_t)row->accepted_at) {
+            unsigned age = (unsigned)(now-row->accepted_at);
+            snprintf(buf, sizeof buf, "Last share %u%s", age<60 ? age : age/60, age<60 ? "s" : "m");
+        } else snprintf(buf, sizeof buf, "%s", row->active ? "Awaiting share" : "No recent share");
+        if (single && !best) {
+            char info[40];
+            snprintf(info, sizeof info, "%.8s  %.24s", name, buf);
+            lv_label_set_text(detail, info);
+        } else if (best && !single && !row->new_best) {
+            snprintf(buf, sizeof buf, "Pool %u", slot);
+            lv_label_set_text(detail, buf);
+        } else lv_label_set_text(detail, buf);
+    }
+    if (best) strcpy(footer, "Best since boot");
+    else if (degrees) {
+        for (unsigned i=0; i<count; i++) {
+            size_t n = strlen(footer);
+            snprintf(footer+n, sizeof footer-n, "%s%u%%", i ? " / " : "", pools->rows[i].percent);
+        }
+    } else if (count) strcpy(footer, "Failover mode");
+    lv_label_set_text(pool_face[best].footer, footer);
+}
+
+static void refresh_face(const ui_summary *s)
+{
+    char buf[40];
+    if (visible_face == UI_POOL_SPLIT || visible_face == UI_SOLO_BEST)
+        refresh_pools(&s->pools, visible_face == UI_SOLO_BEST);
+    if (visible_face == UI_NEXUS_CLOCK) {
+        time_t now = time(NULL);
+        struct tm local;
+        if (localtime_r(&now, &local)) {
+            strftime(buf, sizeof buf, "%I:%M", &local);
+            lv_label_set_text(clock_value, buf);
+            lv_label_set_text(clock_period, local.tm_hour < 12 ? "AM" : "PM");
+        }
+        snprintf(buf, sizeof buf, "Total %s TH/s", s->live_hash ? s->hashrate : "--");
+        lv_label_set_text(clock_hash, buf);
+    }
+    if (visible_face == UI_COOLING) {
+        if (s->hottest >= 0) snprintf(buf, sizeof buf, "%d°C", s->hottest);
+        else strcpy(buf, "--°C");
+        lv_label_set_text(temp_value, buf);
+        if (s->target > 0) snprintf(buf, sizeof buf, "Target %d°C", s->target);
+        else strcpy(buf, "Target --");
+        lv_label_set_text(target_value, buf);
+        if (s->rpm >= 0) snprintf(buf, sizeof buf, "%d RPM", s->rpm);
+        else strcpy(buf, "-- RPM");
+        lv_label_set_text(rpm_value, buf);
+        int temp = LV_CLAMP(0, s->hottest, 120), target = LV_CLAMP(0, s->target, 120);
+        lv_arc_set_rotation(temp_arc, 135);
+        lv_arc_set_angles(temp_arc, 0, temp*270/120);
+        lv_arc_set_rotation(target_tick, 135);
+        lv_arc_set_angles(target_tick, target*270/120, target*270/120+2);
+        if (s->target) lv_obj_remove_flag(target_tick, LV_OBJ_FLAG_HIDDEN);
+        else lv_obj_add_flag(target_tick, LV_OBJ_FLAG_HIDDEN);
+    }
+}
+
 int ui_screen_init(void)
 {
     memset(g_screens, 0, sizeof(g_screens));
@@ -539,6 +729,10 @@ int ui_screen_init(void)
         return -1;
     lv_linux_fbdev_set_file(disp, "/dev/fb0");
 
+    g_screens[SC_POOL_SPLIT] = build_pools_face(0);
+    g_screens[SC_SOLO_BEST] = build_pools_face(1);
+    g_screens[SC_COOLING] = build_cooling();
+    g_screens[SC_NEXUS_CLOCK] = build_nexus_clock();
     g_screens[SC_INFO]         = build_info();
     g_screens[SC_TIME]         = build_watch();
     g_screens[SC_HI]           = screen_img(IMG_LOGO);
@@ -577,6 +771,10 @@ static int id_to_slot(uint16_t id)
     switch (id) {
     case UI_OFF:
         return SC_BLACK;
+    case UI_POOL_SPLIT: return SC_POOL_SPLIT;
+    case UI_COOLING: return SC_COOLING;
+    case UI_NEXUS_CLOCK: return SC_NEXUS_CLOCK;
+    case UI_SOLO_BEST: return SC_SOLO_BEST;
     case UI_SUMMARY:
         return SC_INFO;
     case UI_TIME:
@@ -631,6 +829,8 @@ void ui_screen_render(uint16_t id)
     if (slot < 0 || !g_screens[slot])
         return;
 
+    visible_face = id;
+    face_entered = lv_tick_get();
     const char *code, *desc;
     if (ui_errcode(id, &code, &desc) == 0) {
         if (slot == SC_ERRORCODE && g_errcode_label) {
@@ -680,6 +880,7 @@ void ui_screen_refresh(const ui_summary *s)
     if (!s)
         return;
 
+    refresh_face(s);
     static int hash_arc_last  = ARC_BUILT_VAL;
     static int power_arc_last = ARC_BUILT_VAL;
 

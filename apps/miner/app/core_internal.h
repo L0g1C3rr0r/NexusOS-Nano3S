@@ -60,6 +60,8 @@ struct core_stratum {
 
 struct core_pool_pub {
     char url[POOL_URL_MAX], user[POOL_USER_MAX], pass[POOL_PASS_MAX];
+    char coin[9];
+    int manual_coin;
     int slot, percent;
 };
 
@@ -87,7 +89,9 @@ struct core_pool_stat {
     double   wdiff;  /* work difficulty */
     double   lsdiff; /* last share difficulty */
     uint32_t ltime;  /* last share time, s */
-    double   best;
+    double   best, lcd_best;
+    char live_coin[9], best_goal[9];
+    time_t   lcd_best_at; /* monotonic seconds */
     double   diff1; /* valid nonce difficulty */
     uint32_t bad;   /* jobs with under two merkle branches, count */
     uint32_t getworks;
@@ -109,6 +113,7 @@ typedef struct {
     uint32_t seq;
     int      pool;
     int      xnonce2_size; /* extranonce2 size, bytes */
+    char goal_coin[9];
     uint8_t  hdr[80];      /* block header template */
     int      hdr_ok;
     char     version[16], prevhash[72], nbits[16], ntime[16]; /* notify fields, hex */

@@ -12,6 +12,7 @@
  */
 
 #include "ctrl_args.h"
+#include "lcd_layout.h"
 #include "ctrl_cmds.h"
 #include "cali.h"
 #include "led_fx.h"
@@ -552,6 +553,10 @@ int ctrl_parse_cmd(uint16_t op, const char *args, mc_ctrl_cmd *out)
     case CTRL_OP_LCD: {
         uint16_t id, value;
 
+        if (args && !strncmp(args, "layout-", 7) && lcd_layout_valid(args + 7)) {
+            copy_text(out->v.text, args);
+            return 0;
+        }
         if (ctrl_parse_lcd(args, &id, &value) != 0 || strlen(args) >= CTRL_TEXT_LEN)
             return -1;
         copy_text(out->v.text, args);

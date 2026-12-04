@@ -17,6 +17,7 @@
 #include "cali.h"
 #include "fault_report.h"
 #include "led_fx.h"
+#include "lcd_pools.h"
 #include "mc_api_identity.h"
 #include "mc_api_server.h"
 #include "mc_errcode.h"
@@ -107,6 +108,34 @@ static double pool_rate_ths(const struct pool_rate_window *window, enum pool_rat
     return sum * (MHS_PER_DIFF1 / 1e6) / (double)(end - start);
 }
 
+static void push_lcd_pools(void)
+{
+    lcd_pools snapshot = {0};
+    time_t now = now_s();
+    pthread_mutex_lock(&g_pools_lock);
+    pthread_mutex_lock(&g_stats_lock);
+    for (int i = 0; i < g_pool_pub_n && i < POOL_VALID_NUM; i++) {
+        const struct core_pool_pub *p = &g_pool_pub[i];
+        const struct core_pool_stat *stats = &g_pool_st[i];
+        lcd_pool *row = &snapshot.rows[snapshot.count++];
+        row->slot = p->slot + 1;
+        row->percent = p->percent;
+        row->active = g_split_running ? atomic_load(&g_split[i].authorized) :
+                i == g_pool_active && g_worker_authorized;
+        const char *live = !p->manual_coin && stats->live_coin[0] ? stats->live_coin : p->coin;
+        const char *record = !p->manual_coin && stats->best_goal[0] ? stats->best_goal : p->coin;
+        memcpy(row->coin, live, sizeof row->coin);
+        memcpy(row->best_coin, record, sizeof row->best_coin);
+        row->ths = pool_rate_ths(&stats->rate, POOL_LOCAL, now);
+        row->best = stats->lcd_best;
+        row->new_best = stats->lcd_best > 0 && now >= stats->lcd_best_at && now-stats->lcd_best_at < 8;
+        row->accepted_at = stats->ltime;
+    }
+    pthread_mutex_unlock(&g_stats_lock);
+    pthread_mutex_unlock(&g_pools_lock);
+    osif_ipc_send(g_ipc_core_mm, MSG_CORE_LCD_POOLS, &snapshot, sizeof snapshot);
+}
+
 void core_stats_push(void)
 {
 #ifdef NEXUS_AUTOTUNE
@@ -148,6 +177,7 @@ void core_stats_push(void)
     mc_core_stats cs = {
         .ghs_avg_mhs = (uint32_t)av, .core_health = health, .job_gap_s = job_gap_s()
     };
+    push_lcd_pools();
     osif_ipc_send(g_ipc_core_mm, MSG_CORE_STATS, &cs, (int)sizeof cs);
 #ifdef NEXUS_AUTOTUNE
     osif_ipc_send(g_ipc_core_mm, MSG_CORE_TUNE_STATS, &tuning, sizeof tuning);
@@ -458,6 +488,9 @@ void api_snapshot(mc_api_stats *s, void *ctx)
             .rx_cnt          = pst[i].rxcnt,
             .rx_bytes        = pst[i].rxbytes,
         };
+        const char *coin = !g_pool_pub[i].manual_coin && pst[i].live_coin[0] ?
+                           pst[i].live_coin : g_pool_pub[i].coin;
+        memcpy(s->pool[i].coin, coin, sizeof s->pool[i].coin);
     }
     pthread_mutex_unlock(&g_pools_lock);
 }

@@ -113,6 +113,8 @@ static mc_set_result route_lcd(uint16_t op, const mc_ctrl_cmd *c)
     uint16_t id, value;
 
     (void)op;
+    if (!strncmp(c->v.text, "layout-", 7))
+        return mm_display_layout(c->v.text+7) == 0 ? MC_SET_OK : MC_SET_ERR_HW;
     if (ctrl_parse_lcd(c->v.text, &id, &value) != 0)
         return MC_SET_ERR_ARG;
     return mm_display_lcd((uint16_t)id, (uint16_t)value) == 0 ? MC_SET_OK : MC_SET_ERR_HW;

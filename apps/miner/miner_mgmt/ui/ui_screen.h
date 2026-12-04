@@ -15,6 +15,7 @@
 #define UI_SCREEN_H
 
 #include <stdint.h>
+#include "../../common/proto/lcd_pools.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -30,6 +31,8 @@ typedef struct {
     int  watt;         /* output power for the power arc, W */
     int  ready;        /* UI_RDY_* bits of the arc values that are valid */
     int  err_flag;     /* error icons shown, bit n = UI_ERR_* value n */
+    lcd_pools pools;
+    int hottest, target, rpm, live_hash;
 } ui_summary;
 
 /* bit positions of the summary screen error icons */
@@ -58,6 +61,7 @@ void     ui_stop(void);
 void     ui_show_update(int action, uint16_t id);
 int      ui_switch_regular(uint16_t id, uint16_t *settled);
 uint16_t ui_get_regular(void);
+void     ui_set_cycle_layout(const char *layout);
 void     ui_seed_regular(uint16_t id);
 void     ui_show_onoff(int onoff);
 void     ui_set_brightness(int pct);

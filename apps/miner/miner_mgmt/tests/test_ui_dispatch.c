@@ -70,7 +70,20 @@ int main(void)
     ui_show_switch(&d3, 0);
     CHECK(d3.regular.id == UI_WALLPAPER, "switch cycle -> WALLPAPER");
     ui_show_switch(&d3, 0);
+    CHECK(d3.regular.id == UI_POOL_SPLIT, "switch cycle -> Pool Split");
+    ui_show_switch(&d3, 0);
+    CHECK(d3.regular.id == UI_COOLING, "switch cycle -> Cooling");
+    ui_show_switch(&d3, 0);
+    CHECK(d3.regular.id == UI_NEXUS_CLOCK, "switch cycle -> Nexus Clock");
+    ui_show_switch(&d3, 0);
+    CHECK(d3.regular.id == UI_SOLO_BEST, "switch cycle -> Solo Best");
+    ui_show_switch(&d3, 0);
     CHECK(d3.regular.id == UI_SUMMARY, "switch cycle wraps -> SUMMARY");
+    CHECK(lcd_layout_valid("6:76") && !lcd_layout_valid("1:76") &&
+          !lcd_layout_valid("6:676"), "pin must be in a unique cycle");
+    strcpy(d3.layout, "6:76");
+    ui_show_switch(&d3, 0);
+    CHECK(d3.regular.id == UI_SOLO_BEST, "disabled face advances to first enabled face");
     ui_show_switch(&d3, UI_TIME);
     CHECK(d3.regular.id == UI_TIME, "switch explicit id");
 

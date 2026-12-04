@@ -148,7 +148,7 @@ canvas {width:100%;display:block}.chartwrap {height:auto}.chartwrap canvas {heig
                 return group;
             }
             const role=split?'Split · '+d['percent'+i]+'%':i===1?'Primary':i===2?'Failover':'Fallback';
-            cell(role,url.replace(/^stratum\+tcp:\/\//,''));
+            cell(d['coin'+i] ? d['coin'+i]+' · '+role : role,url.replace(/^stratum\+tcp:\/\//,''));
             const state=!s?'Awaiting data':s.dead?'Offline':split ?
                 s.active && s.chips>0?'Mining':s.active?'Connected':'Waiting' :
                 s.active?'Active':i===1?'Waiting':'Standby';

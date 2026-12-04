@@ -132,6 +132,12 @@ static void mm_ctrl_cb(uint32_t type, const void *data, int len)
         return;
     }
 #endif
+#ifdef SUPPORT_LCD
+    if (type == MSG_CORE_LCD_POOLS) {
+        mm_telem_ingest_pools(data, len);
+        return;
+    }
+#endif
     if (type == MSG_CORE_STATS) {
         mm_telem_ingest_core(data, len);
         return;

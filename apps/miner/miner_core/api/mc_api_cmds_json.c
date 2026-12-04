@@ -301,6 +301,10 @@ size_t mc_api_pools(const mc_api_stats *s, char *buf, size_t cap)
             snprintf(session+used,sizeof session-used,",\"Config Slot\":%d,\"Split Percent\":%d,\"Assigned Chips\":%d",
                     p->config_slot,p->split_percent,p->assigned_chips);
         }
+        if (p->coin[0]) {
+            size_t used = strlen(session);
+            snprintf(session+used, sizeof session-used, ",\"Coin\":\"%.8s\"", p->coin);
+        }
         if (p->has_local_rate) {
             size_t used = strlen(session);
             snprintf(session + used, sizeof session - used, ",\"Local TH/s 5m\":%.10g", p->local_ths_5m);

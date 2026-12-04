@@ -36,6 +36,8 @@ static int     setup_add, setup_delete, setup_has_credentials;
 static uint8_t led_dark; /* mm_led_state() ledmode */
 static char    last_log[512];
 
+static char cycle_layout[10];
+void ui_set_cycle_layout(const char *layout) { snprintf(cycle_layout, sizeof cycle_layout, "%s", layout); }
 void ui_seed_regular(uint16_t id)
 {
     regular = id;
@@ -246,6 +248,12 @@ int main(void)
     assert(ini && atoi(ini_get(ini, "lcd", "onoff")) == 0);
     assert(atoi(ini_get(ini, "lcd", "id")) == 2);
     ini_free(ini);
+    assert(mm_display_layout("6:76") == 0);
+    assert(!strcmp(cycle_layout, "6:76") && regular == UI_NEXUS_CLOCK);
+    assert(mm_display_layout("4:76") < 0);
+    regular = UI_SOLO_BEST;
+    mm_display_tick();
+    assert(mm_display_start() == 0 && regular == UI_NEXUS_CLOCK);
     unlink(same);
     char same_lock[sizeof same + 5];
     snprintf(same_lock, sizeof same_lock, "%s.lock", same);

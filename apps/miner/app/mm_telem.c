@@ -47,6 +47,25 @@ static uint64_t   g_core_at;  /* last core_miner stats time, ms */
 static int        g_core_healthy = 1;
 static uint32_t   g_core_job_gap_s; /* time since the last pool job, s */
 
+static lcd_pools g_lcd_pools;
+static uint64_t g_lcd_at;
+
+void mm_telem_ingest_pools(const void *data, int len)
+{
+    if (!data || len != sizeof(lcd_pools)) return;
+    lcd_pools pools;
+    memcpy(&pools, data, sizeof pools);
+    if (pools.count > 4) return;
+    for (unsigned i = 0; i < pools.count; i++) {
+        pools.rows[i].coin[sizeof pools.rows[i].coin - 1] = 0;
+        pools.rows[i].best_coin[sizeof pools.rows[i].best_coin - 1] = 0;
+    }
+    pthread_mutex_lock(&g_lock);
+    g_lcd_pools = pools;
+    g_lcd_at = osif_now_ms();
+    pthread_mutex_unlock(&g_lock);
+}
+
 void mm_telem_ingest_core(const void *data, int len)
 {
     static fault_report_t core_len_fault;
@@ -214,6 +233,7 @@ void mm_telem_get(mm_telem_t *out)
     uint64_t now    = osif_now_ms();
     out->poll_fresh = g_at && (now - g_at) <= TELEM_STALE_MS;
     out->core_live  = g_core_at && (now - g_core_at) <= TELEM_STALE_MS && g_core_healthy;
+    if (g_lcd_at && now - g_lcd_at <= TELEM_STALE_MS) out->pools = g_lcd_pools;
     out->job_gap_s  = g_core_job_gap_s;
     if (g_push_at && (now - g_push_at) <= TELEM_STALE_MS) {
         out->tmax             = g_push.tmax;

@@ -22,7 +22,7 @@
 
 #define MM_CFGWR_SOCK_PATH    "/tmp/sockcfgwr"
 #define MM_CFGWR_MAGIC        0xc0f19420u
-#define MM_CFGWR_VERSION      5u
+#define MM_CFGWR_VERSION      6u
 #define MM_CFGWR_IO_TIMEOUT_S 5 /* socket send and receive timeout, both ends, s */
 #define MM_CFGWR_WP_STAGE_DIR "/tmp/wallpaper"
 /* staged wallpaper path: directory, upload ID, image format */
@@ -70,7 +70,7 @@ typedef struct {
     int32_t  status; /* 0 = persisted or read, <0 = failed or rejected */
 } mm_cfgwr_rep;
 
-_Static_assert(sizeof(mm_cfgwr_req) == 4808, "mm_cfgwr_req layout");
+_Static_assert(sizeof(mm_cfgwr_req) == 4872, "mm_cfgwr_req layout");
 _Static_assert(sizeof(mm_cfgwr_rep) == 8, "mm_cfgwr_rep is 8 bytes");
 
 #endif /* CFGWR_PROTO_H */

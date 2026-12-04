@@ -216,6 +216,11 @@ static void nonce_credit_ok(const avalon_nonce_out *no, const nonce_attempt *a, 
     if (pj >= 0 && pj < POOL_VALID_NUM) {
         pool_rate_add(&g_pool_st[pj].rate, POOL_LOCAL, now_s(), dd);
         g_pool_st[pj].diff1 += dd;
+        if (a->share_diff > g_pool_st[pj].lcd_best) {
+            g_pool_st[pj].lcd_best = a->share_diff;
+            g_pool_st[pj].lcd_best_at = now_s();
+            memcpy(g_pool_st[pj].best_goal, a->t->goal_coin, sizeof a->t->goal_coin);
+        }
         if (a->share_diff > g_pool_st[pj].best)
             g_pool_st[pj].best = a->share_diff;
     }

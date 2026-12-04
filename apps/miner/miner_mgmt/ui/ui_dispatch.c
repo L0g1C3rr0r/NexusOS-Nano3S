@@ -23,6 +23,10 @@ static const ui_show ui_const_table[UI_SHOW_MAX] = {
     [UI_SUMMARY]        = { UI_SUMMARY, UI_CLEAR_INVALID },
     [UI_TIME]           = { UI_TIME, UI_CLEAR_INVALID },
     [UI_WALLPAPER]      = { UI_WALLPAPER, UI_CLEAR_INVALID },
+    [UI_POOL_SPLIT] = { UI_POOL_SPLIT, UI_CLEAR_INVALID },
+    [UI_COOLING] = { UI_COOLING, UI_CLEAR_INVALID },
+    [UI_NEXUS_CLOCK] = { UI_NEXUS_CLOCK, UI_CLEAR_INVALID },
+    [UI_SOLO_BEST] = { UI_SOLO_BEST, UI_CLEAR_INVALID },
     [UI_CONFIG_NETWORK] = { UI_CONFIG_NETWORK, UI_CLEAR_TRANSFER },
     [UI_LOST_CONNECT]   = { UI_LOST_CONNECT, UI_CLEAR_TRANSFER },
     [UI_POWER_ERR]      = { UI_POWER_ERR, UI_CLEAR_NO },
@@ -79,6 +83,7 @@ static const ui_show *ui_show_desc(uint16_t id)
 
 void ui_dispatch_init(ui_dispatch *d, uint16_t start_id)
 {
+    strcpy(d->layout, LCD_LAYOUT_DEFAULT);
     d->regular = *ui_show_desc(start_id);
     d->popup   = NULL;
     d->attach  = NULL;
@@ -162,9 +167,9 @@ void ui_show_switch(ui_dispatch *d, int16_t id)
     if (id > 0)
         nid = (uint16_t)id;
     else {
-        nid = (uint16_t)(d->regular.id + 1);
-        if (nid >= UI_N_MAX)
-            nid = UI_SUMMARY;
+        const char *order = d->layout + 2;
+        const char *current = strchr(order, '0' + d->regular.id);
+        nid = (current && current[1] ? current[1] : order[0]) - '0';
     }
     d->regular = *ui_show_desc(nid);
 }

@@ -285,8 +285,8 @@ int main(void)
     assert(mm_cfgwr_apply(&request, "systemcfg.ini") == -1);
     memset(request.u.webpass, 'a', 64);
     request.u.webpass[64] = 0;
-    assert(MM_CFGWR_VERSION == 5u);
-    request.version = 3u;
+    assert(MM_CFGWR_VERSION == 6u);
+    request.version = 5u;
     assert(mm_cfgwr_apply(&request, "systemcfg.ini") == -1);
     assert(access("systemcfg.ini", F_OK) != 0);
     request.version = MM_CFGWR_VERSION;

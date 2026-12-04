@@ -14,6 +14,7 @@
 #include "ui_screen.h"
 #include "ui_types.h"
 #include "mm_display.h"
+#include "mm_fan.h"
 #include "mm_ble.h"
 #include "mm_factory.h"
 #include "mm_led.h"
@@ -248,6 +249,13 @@ static int summary_cb(ui_summary *out, void *arg)
         strncpy(out->ip, "--", sizeof(out->ip) - 1);
     mm_telem_t t;
     mm_telem_get(&t);
+    out->pools = t.pools;
+    out->live_hash = t.asic_live;
+    out->hottest = t.asic_live && t.temp_valid_chips ? t.tmax : -1;
+    out->rpm = fan_dev_get_rpm(0);
+    uint8_t target, minimum, custom;
+    mm_fan_get_policy(&target, &minimum, &custom);
+    out->target = target;
     if (t.poll_fresh) {
         static const char *const modes[CALI_MODE_MAX] = { "Low", "Mid", "High" };
         double                   ghs                  = t.ghs_spd;

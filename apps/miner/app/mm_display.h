@@ -32,6 +32,7 @@ typedef struct {
 
 #ifdef SUPPORT_LCD
 int  mm_display_start(void);
+int  mm_display_layout(const char *layout);
 int  mm_display_lcd(int id, int value);
 void mm_display_night(int dark);
 void mm_display_tick(void);
@@ -42,6 +43,7 @@ void mm_display_snapshot(mm_display_state *out);
 int  mm_display_setup_begin(const char *ssid, const char *password, const char *address);
 void mm_display_setup_end(void);
 #else  /* SUPPORT_LCD */
+static inline int mm_display_layout(const char *layout) { (void)layout; return -1; }
 static inline int mm_display_start(void)
 {
     return 0;

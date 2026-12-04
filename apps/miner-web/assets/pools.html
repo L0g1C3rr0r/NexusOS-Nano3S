@@ -47,6 +47,7 @@
                         <div class="pool-panel-input">
                             <label>Pool address<input class="input-item input-url" name="pool1" type="text" placeholder="pool.example.com" onblur="extractPort(1)"></label>
                             <label>Port<input name="port1" type="number" min="1" max="65535" step="1" inputmode="numeric"></label>
+                            <label>Coin ticker<input name="ticker1" placeholder="Auto" maxlength="8" pattern="[A-Za-z0-9]{1,8}" oninput="this.value=this.value.toUpperCase()"></label>
                             <label>Worker<input class="input-item input-worker" name="worker1" type="text" autocomplete="off"></label>
                             <label>Password<input class="input-item input-password" name="passwd1" type="password" autocomplete="new-password"></label>
                         <label class="allocation" hidden>Allocation (%)<input name="percent1" type="number" min="1" max="100" step="1" inputmode="numeric" oninput="showTotal()"></label>
@@ -57,6 +58,7 @@
                         <div class="pool-panel-input">
                             <label>Pool address<input class="input-item input-url" name="pool2" type="text" placeholder="pool.example.com" onblur="extractPort(2)"></label>
                             <label>Port<input name="port2" type="number" min="1" max="65535" step="1" inputmode="numeric"></label>
+                            <label>Coin ticker<input name="ticker2" placeholder="Auto" maxlength="8" pattern="[A-Za-z0-9]{1,8}" oninput="this.value=this.value.toUpperCase()"></label>
                             <label>Worker<input class="input-item input-worker" name="worker2" type="text" autocomplete="off"></label>
                             <label>Password<input class="input-item input-password" name="passwd2" type="password" autocomplete="new-password"></label>
                         <label class="allocation" hidden>Allocation (%)<input name="percent2" type="number" min="1" max="100" step="1" inputmode="numeric" oninput="showTotal()"></label>
@@ -67,6 +69,7 @@
                         <div class="pool-panel-input">
                             <label>Pool address<input class="input-item input-url" name="pool3" type="text" placeholder="pool.example.com" onblur="extractPort(3)"></label>
                             <label>Port<input name="port3" type="number" min="1" max="65535" step="1" inputmode="numeric"></label>
+                            <label>Coin ticker<input name="ticker3" placeholder="Auto" maxlength="8" pattern="[A-Za-z0-9]{1,8}" oninput="this.value=this.value.toUpperCase()"></label>
                             <label>Worker<input class="input-item input-worker" name="worker3" type="text" autocomplete="off"></label>
                             <label>Password<input class="input-item input-password" name="passwd3" type="password" autocomplete="new-password"></label>
                         <label class="allocation" hidden>Allocation (%)<input name="percent3" type="number" min="1" max="100" step="1" inputmode="numeric" oninput="showTotal()"></label>
@@ -77,6 +80,7 @@
                         <div class="pool-panel-input">
                             <label>Pool address<input class="input-item input-url" name="pool4" type="text" placeholder="pool.example.com" onblur="extractPort(4)"></label>
                             <label>Port<input name="port4" type="number" min="1" max="65535" step="1" inputmode="numeric"></label>
+                            <label>Coin ticker<input name="ticker4" placeholder="Auto" maxlength="8" pattern="[A-Za-z0-9]{1,8}" oninput="this.value=this.value.toUpperCase()"></label>
                             <label>Worker<input class="input-item input-worker" name="worker4" type="text" autocomplete="off"></label>
                             <label>Password<input class="input-item input-password" name="passwd4" type="password" autocomplete="new-password"></label>
                         <label class="allocation" hidden>Allocation (%)<input name="percent4" type="number" min="1" max="100" step="1" inputmode="numeric" oninput="showTotal()"></label>
@@ -115,14 +119,14 @@
     function currentDraft() {
         const values = {saved:[...savedPools],legacyThird};
         for (let i=1; i<=4; i++)
-            for (const key of ['pool','port','worker','passwd','percent'])
+            for (const key of ['pool','port','worker','ticker','passwd','percent'])
                 values[key+i]=cgpoolform[key+i].value;
         return values;
     }
     function restoreDraft(values) {
         for (let i=1; i<=4; i++) {
             savedPools[i-1] = values.saved ? values.saved[i-1] : Boolean(values['pool'+i]);
-            for (const key of ['pool','port','worker','passwd','percent']) {
+            for (const key of ['pool','port','worker','ticker','passwd','percent']) {
                 const value=values[key+i];
                 cgpoolform[key+i].value = key==='passwd' && value==='*' ? '' : value || '';
             }
@@ -171,7 +175,7 @@
                 ['Primary pool', 'Backup pool', 'Existing third fallback'][i - 1] || '';
             $('.pool-panel' + i + ' .allocation').hidden = !split;
             cgpoolform['percent' + i].disabled = !split;
-            for (const key of ['pool','port','worker','passwd']) cgpoolform[key + i].disabled = !visible;
+            for (const key of ['pool','port','worker','ticker','passwd']) cgpoolform[key + i].disabled = !visible;
         }
         $('.plan-help').textContent = split
             ? 'Set each pool’s share of the chips. Fractional allocations adjust over time. Leave unused rows empty.'
@@ -267,6 +271,7 @@
                 extractPort(i);
                 savedPools[i - 1] = !!req['pool' + i];
                 password.placeholder = savedPools[i - 1] ? 'leave blank to keep the current password' : 'password';
+                cgpoolform['ticker' + i].value = req['ticker' + i] || '';
                 cgpoolform['percent' + i].value = req['percent' + i] || '';
             }
             changeMode();

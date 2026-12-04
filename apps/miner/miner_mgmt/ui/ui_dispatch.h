@@ -15,6 +15,7 @@
 #define UI_DISPATCH_H
 
 #include "ui_types.h"
+#include "../../common/proto/lcd_layout.h"
 
 /* one entry of a popup or attach list */
 typedef struct ui_node {
@@ -23,6 +24,7 @@ typedef struct ui_node {
 } ui_node;
 
 typedef struct {
+    char layout[LCD_LAYOUT_CAP];
     ui_show  regular; /* current regular (home-cycle) screen */
     ui_node *popup;   /* popup list, head is shown next */
     ui_node *attach;  /* transferred popups, shown as summary flags */

@@ -72,6 +72,16 @@ static struct {
     .regular       = UI_SUMMARY,
 };
 
+static char cycle_layout[LCD_LAYOUT_CAP] = LCD_LAYOUT_DEFAULT;
+
+void ui_set_cycle_layout(const char *layout)
+{
+    if (!lcd_layout_valid(layout)) return;
+    pthread_mutex_lock(&g_ui.qlock);
+    strcpy(cycle_layout, layout);
+    pthread_mutex_unlock(&g_ui.qlock);
+}
+
 static uint32_t tick_ms(void)
 {
     struct timespec ts;
@@ -89,6 +99,7 @@ static int drain_triggers(ui_dispatch *d)
     uint32_t fault_add, fault_delete;
 
     pthread_mutex_lock(&g_ui.qlock);
+    strcpy(d->layout, cycle_layout);
     fault_add      = g_ui.fault_add;
     fault_delete   = g_ui.fault_delete;
     g_ui.fault_add = g_ui.fault_delete = 0;

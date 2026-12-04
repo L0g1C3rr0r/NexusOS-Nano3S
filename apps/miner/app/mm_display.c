@@ -14,6 +14,7 @@
 #include "mm_display.h"
 #include "mm_cfgstore.h"
 #include "mm_led.h"
+#include "../common/proto/lcd_layout.h"
 #include "mm_ui_cfg.h"
 #include "ui_screen.h"
 #include "ui_types.h"
@@ -58,6 +59,14 @@ int mm_display_start(void)
         int volume     = atoi(value);
         display.volume = (uint8_t)(volume < 0 ? 0 : volume > 100 ? 100 : volume);
     }
+    char layout[LCD_LAYOUT_CAP];
+    if (mm_cfgstore_get("lcd", "layout", layout, sizeof layout) == 0 && lcd_layout_valid(layout)) {
+        display.show = layout[0] - '0';
+        ui_set_cycle_layout(layout);
+    } else {
+        ui_set_cycle_layout(LCD_LAYOUT_DEFAULT);
+
+    }
     ui_seed_regular(display.show);
     ui_show_update(UI_ACT_SWITCH, display.show);
     ui_set_brightness(100);
@@ -70,6 +79,20 @@ int mm_display_start(void)
         result = save_lcd();
     pthread_mutex_unlock(&display_lock);
     return result;
+}
+
+int mm_display_layout(const char *layout)
+{
+    if (!lcd_layout_valid(layout)) return -1;
+    pthread_mutex_lock(&display_lock);
+    const char *keys[] = {"layout"}, *values[] = {layout};
+    int rc = mm_cfgstore_commit("lcd", keys, values, 1);
+    if (rc == 0) {
+        ui_set_cycle_layout(layout);
+        ui_show_update(UI_ACT_SWITCH, layout[0] - '0');
+    }
+    pthread_mutex_unlock(&display_lock);
+    return rc;
 }
 
 int mm_display_lcd(int id, int value)
@@ -89,7 +112,7 @@ int mm_display_lcd(int id, int value)
         if (setup_active) setup_restore_brightness = value < 0 ? 0 : value > 100 ? 100 : value;
         else ui_set_brightness(value);
         display.bright = (uint16_t)value;
-    } else if (id == MM_LCD_SHOW && value >= UI_SUMMARY && value <= UI_WALLPAPER) {
+    } else if (id == MM_LCD_SHOW && value >= UI_SUMMARY && value < UI_N_MAX) {
         uint16_t settled;
         result = ui_switch_regular((uint16_t)value, &settled);
         if (result == 0) {

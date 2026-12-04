@@ -64,6 +64,7 @@ typedef struct {
     const char *session_phase;
     uint32_t    share_age_s;
     uint32_t    tx_cnt, tx_bytes, rx_cnt, rx_bytes;
+    char coin[9];
 } mc_api_pool;
 
 typedef struct {

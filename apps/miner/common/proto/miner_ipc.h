@@ -37,6 +37,7 @@ _Static_assert(MINER_MAX_CHIPS >= 1 && MINER_MAX_CHIPS <= 255,
 #define MSG_ASIC_VF      4u  /* mm   -> asic */
 #define MSG_CTRL_ACK     6u  /* mm   -> core */
 #define MSG_MM_PERIPH    7u  /* mm   -> core */
+#define MSG_CORE_LCD_POOLS 22u /* core -> management display */
 #define MSG_CORE_STATS   10u /* core -> mm */
 #define MSG_MM_STATUS    11u /* mm   -> core */
 #define MSG_CTRL_CMD     12u /* core -> mm */

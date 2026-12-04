@@ -24,6 +24,7 @@ typedef struct {
     char url[POOL_URL_MAX];
     char user[POOL_USER_MAX]; /* worker name */
     char pass[POOL_PASS_MAX];
+    char ticker[9]; /* empty selects endpoint-based identification */
     int  alive; /* 0 = marked dead, 1 = not marked dead */
     int  enabled;
     int  percent; /* active hashing time allocated in split mode */
@@ -41,6 +42,9 @@ typedef struct {
     int    backoff_max_ms;
     int    backoff_ms; /* current backoff delay, ms; 0 = reset */
 } pool_set;
+
+const char *pool_coin(const pool_t *pool);
+int pool_ticker_valid(const char *ticker);
 
 void pool_init(pool_set *ps, int backoff_base_ms, int backoff_max_ms);
 int  pool_add(pool_set *ps, const char *url, const char *user, const char *pass);

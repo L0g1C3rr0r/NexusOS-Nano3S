@@ -21,6 +21,7 @@ typedef struct {
     const char *url;
     const char *worker;
     const char *passwd;
+    const char *ticker, *coin;
     int known, active, dead, chips, has_share;
     unsigned accepted, rejected, share_age;
     int has_accepted_rate, has_local_rate;

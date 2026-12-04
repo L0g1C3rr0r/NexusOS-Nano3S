@@ -91,7 +91,9 @@ static void publish_pools_locked(const pool_set *ps)
         g_pool_enabled[i] = ps->pools[i].enabled;
         g_pool_prio[i]    = i;
         g_pool_pub[i].percent = split_percent[i] = ps->pools[i].percent;
+        g_pool_pub[i].manual_coin = ps->pools[i].ticker[0] != 0;
         g_pool_pub[i].slot = ps->pools[i].slot;
+        snprintf(g_pool_pub[i].coin, sizeof g_pool_pub[i].coin, "%s", pool_coin(&ps->pools[i]));
     }
 }
 
@@ -119,6 +121,40 @@ void publish_active_pool(int idx)
     pthread_mutex_unlock(&g_pools_lock);
 }
 
+/* Keep LCD records for the saved inactive profile while its sessions are
+ * stopped. Only record data crosses profiles; rates and session state stay local. */
+struct lcd_record {
+    char url[POOL_URL_MAX], worker[POOL_USER_MAX], goal[9];
+    int slot;
+    double best;
+    time_t at;
+};
+
+static struct lcd_record parked_records[POOL_VALID_NUM];
+
+static struct lcd_record lookup_record(const pool_t *pool)
+{
+    struct lcd_record record = {.slot=pool->slot};
+    strcpy(record.url, pool->url);
+    strcpy(record.worker, pool->user);
+    for (int i=0; i<POOL_VALID_NUM; i++) {
+        const struct lcd_record *old = &parked_records[i];
+        if (old->slot == pool->slot && !strcmp(old->url,pool->url) && !strcmp(old->worker,pool->user))
+            record = *old;
+    }
+    for (int i=0; i<g_pool_pub_n; i++) {
+        const struct core_pool_pub *old = &g_pool_pub[i];
+        const struct core_pool_stat *stats = &g_pool_st[i];
+        if (old->slot == pool->slot && !strcmp(old->url,pool->url) && !strcmp(old->user,pool->user)
+                && stats->lcd_best > record.best) {
+            record.best = stats->lcd_best;
+            record.at = stats->lcd_best_at;
+            memcpy(record.goal, stats->best_goal, sizeof record.goal);
+        }
+    }
+    return record;
+}
+
 void sync_pool_policy(pool_set *ps, int *prio)
 {
     pthread_mutex_lock(&g_pools_lock);
@@ -132,8 +168,16 @@ void sync_pool_policy(pool_set *ps, int *prio)
                 if (p->slot == old->slot && !strcmp(p->url, old->url) && !strcmp(p->user, old->user))
                     kept[i] = g_pool_st[j];
             }
+            struct lcd_record best = lookup_record(p);
+            kept[i].lcd_best = best.best;
+            kept[i].lcd_best_at = best.at;
+            memcpy(kept[i].best_goal, best.goal, sizeof best.goal);
             kept[i].dead = 0;
         }
+        struct lcd_record next_parked[POOL_VALID_NUM] = {0};
+        for (int i=0; i<next_pools.inactive_count; i++)
+            next_parked[i] = lookup_record(&next_pools.inactive[i]);
+        memcpy(parked_records, next_parked, sizeof parked_records);
         memcpy(g_pool_st, kept, sizeof kept);
         pthread_mutex_unlock(&g_stats_lock);
         next_pools.backoff_base_ms = ps->backoff_base_ms;
@@ -303,6 +347,12 @@ static void watch_pool_config(const char *path, struct stat *seen)
                 strcmp(p->user, old->user) || strcmp(p->pass, old->pass);
     }
     if (changed) next_pools = saved;
+    else {
+        for (int i = 0; i < saved.count; i++) {
+            g_pool_pub[i].manual_coin = saved.pools[i].ticker[0] != 0;
+            snprintf(g_pool_pub[i].coin, sizeof g_pool_pub[i].coin, "%s", pool_coin(&saved.pools[i]));
+        }
+    }
     atomic_store(&pool_reload_pending, changed != 0);
     pthread_mutex_unlock(&g_pools_lock);
     *seen = st;

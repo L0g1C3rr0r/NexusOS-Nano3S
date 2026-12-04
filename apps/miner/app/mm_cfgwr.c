@@ -134,7 +134,8 @@ static int valid_active_profile(const pool_set *pools)
         return 0;
     for (int index = 0; index < pools->count; index++) {
         const pool_t *pool = &pools->pools[index];
-        if (!memchr(pool->url, 0, sizeof pool->url) || !memchr(pool->user, 0, sizeof pool->user) ||
+        if (!memchr(pool->ticker, 0, sizeof pool->ticker) || !pool_ticker_valid(pool->ticker) ||
+                !memchr(pool->url, 0, sizeof pool->url) || !memchr(pool->user, 0, sizeof pool->user) ||
                 !memchr(pool->pass, 0, sizeof pool->pass))
             return 0;
         if (pool->slot < (index ? pools->pools[index - 1].slot + 1 : 0) ||

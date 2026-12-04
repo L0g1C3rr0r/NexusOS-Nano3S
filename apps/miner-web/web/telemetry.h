@@ -42,6 +42,7 @@ typedef struct {
     char mac[MW_STR], version[MW_STR];
     /* chip DNA, 16 lowercase hex chars (8 bytes) from the core API */
     char dna[MW_STR];
+    char coin[4][9];
     char pool_url[4][MW_URL], pool_worker[4][MW_CREDENTIAL];
     /* "1" in work, Activation, "1" on an ECHU/ECMM error */
     char sys_status[MW_STR], workingstatus[MW_STR], asic_status[MW_STR];
@@ -92,6 +93,7 @@ static inline void mw_telemetry_link(mw_telemetry *t)
     d->mac                 = t->mac;
     d->version             = t->version;
     for (int i = 0; i < 4; i++) {
+        d->pool[i].coin = t->coin[i];
         d->pool[i].url    = t->pool_url[i];
         d->pool[i].worker = t->pool_worker[i];
     }

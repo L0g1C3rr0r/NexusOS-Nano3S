@@ -350,6 +350,7 @@ static int notify_stats(const sv1_client *c, const job_tmpl *snap, int pa, uint3
     }
     g_block.net_diff = ndiff;
     if (pa >= 0 && pa < POOL_VALID_NUM) {
+        memcpy(g_pool_st[pa].live_coin, snap->goal_coin, sizeof snap->goal_coin);
         g_pool_st[pa].getworks++;
         g_pool_st[pa].bver   = bver;
         g_pool_st[pa].height = height;
@@ -396,6 +397,7 @@ static void on_notify(core_session_ctx *ctx, const sv1_client *c, int pa)
     if (split_index >= 0)
         seq += ((unsigned)pa + MC_SPLIT_POOLS - seq % MC_SPLIT_POOLS) % MC_SPLIT_POOLS;
     if (seq == 0) seq = split_index >= 0 ? MC_SPLIT_POOLS : 1;
+    memcpy(snap.goal_coin, c->goal_coin, sizeof snap.goal_coin);
     snprintf(snap.version, sizeof snap.version, "%s", c->job.version);
     snprintf(snap.prevhash, sizeof snap.prevhash, "%s", ph);
     snprintf(snap.nbits, sizeof snap.nbits, "%s", c->job.nbits);

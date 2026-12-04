@@ -207,6 +207,7 @@ int mm_factory_in_progress(void)
 {
     return 0;
 }
+int mm_display_layout(const char *layout) { (void)layout; return 0; }
 int mm_display_lcd(int id, int value)
 {
     (void)id;
@@ -420,6 +421,7 @@ void mm_telem_ingest(const void *d, int l, unsigned c)
     (void)l;
     (void)c;
 }
+void mm_telem_ingest_pools(const void *d, int l) { (void)d; (void)l; }
 void mm_telem_ingest_core(const void *d, int l)
 {
     (void)d;

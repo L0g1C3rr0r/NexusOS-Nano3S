@@ -33,7 +33,14 @@
 <div class="nx-table-wrap"><table class="nx-mode-table"><caption>Measured profiles</caption>
 <thead><tr><th scope="col">Profile</th><th scope="col">TH/s</th><th scope="col">W</th><th scope="col">J/TH</th><th scope="col">Peak °C</th><th scope="col">Rejected / total</th></tr></thead>
 <tbody id="mode-results"></tbody></table></div><p id="comparison-detail">Reading the last comparison…</p></section>
-</main></div>
+<section class="panel lcd-settings" aria-labelledby="lcd-title">
+<h2 id="lcd-title">LCD faces</h2><p>Choose the startup face and the order for the miner’s screen button.</p>
+<div class="lcd-editor"><div><div id="lcd-order"></div>
+<label>Startup face <select id="lcd-pin"></select></label>
+<button type="button" id="lcd-save" disabled>Save LCD settings</button>
+<p id="lcd-status" class="status" role="status"></p></div>
+<figure><div class="lcd-preview" id="lcd-preview"></div><figcaption>Face preview · sample readings</figcaption></figure></div>
+</section></main></div>
 <script>
 async function sendSetting(path, command, parameter) {
     const response = await fetch(path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({command, parameter})});
@@ -227,4 +234,93 @@ el('passwordApply').addEventListener('click', async () => {
     } catch (_) { status.textContent='Password change was not confirmed. Check your current password and try again.'; }
     finally { el('oldPassword').value='';el('newPassword').value='';el('confirmPassword').value='';button.disabled=false; }
 });
+</script>
+<script>
+(() => {
+    const names = {1:'Miner summary', 2:'Analog clock', 3:'Wallpaper', 4:'Pool Split', 5:'Cooling', 6:'Nexus Clock', 7:'Solo Best'};
+    const byId = id => document.getElementById(id);
+    const save = byId('lcd-save'), status = byId('lcd-status'), pin = byId('lcd-pin');
+    let order = [], enabled = new Set(), previewId = '4';
+
+    function preview(id) {
+        previewId = id;
+        const face = byId('lcd-preview');
+        face.dataset.face = id;
+        const lines = {
+            1:['Miner summary', '6.02 TH/s', 'High · 140 W'], 2:['Analog clock', '09:41', 'AM'],
+            3:['Wallpaper', '', 'Your selected image'], 4:['Pool Split','BTC   3.08 TH/s','DGB   2.94 TH/s','50% / 50%'],
+            5:['Cooling','78°C','Target 80°C','2,400 RPM'], 6:['','09:41','AM','Total 6.02 TH/s'],
+            7:['Solo Best','BTC   1.82M','DGB   746K','Best since boot']
+        }[id];
+        face.replaceChildren();
+        if (id === '6') {
+            const logo = document.createElement('img'); logo.src='/nexus-logo.png'; logo.alt='Nexus'; face.append(logo);
+        }
+        for (const [index,line] of lines.entries()) if (line) {
+            const text = document.createElement(index === 1 ? 'strong' : 'span');
+            text.textContent = line;
+            face.append(text);
+        }
+    }
+
+    function render(startup) {
+        const list = byId('lcd-order'); list.replaceChildren(); pin.replaceChildren();
+        for (const [i,id] of order.entries()) {
+            const row = document.createElement('div'); row.className='lcd-row';
+            const label = document.createElement('label'), check = document.createElement('input');
+            check.type='checkbox'; check.checked=enabled.has(id);
+            check.disabled=check.checked && enabled.size === 1;
+            check.onchange = () => {
+                if (check.checked) enabled.add(id); else enabled.delete(id);
+                render(enabled.has(pin.value) ? pin.value : order.find(face => enabled.has(face)));
+            };
+            label.append(check, names[id]); row.append(label);
+            function button(text, title, disabled, action) {
+                const b=document.createElement('button'); b.type='button'; b.textContent=text;
+                b.setAttribute('aria-label',title+' '+names[id]); b.disabled=disabled; b.onclick=action; row.append(b);
+            }
+            for (const [step,text,title] of [[-1,'↑','Move up'],[1,'↓','Move down']]) {
+                const j=i+step;
+                button(text,title,j<0 || j>=order.length,() => {
+                    [order[i],order[j]]=[order[j],order[i]]; render(pin.value);
+                });
+            }
+            button('Preview','Preview',false,() => preview(id));
+            list.append(row);
+            if (enabled.has(id)) pin.add(new Option(names[id],id));
+        }
+        pin.value=startup; preview(previewId);
+    }
+    async function read() {
+        const result=await sendSetting('/api/v1/lcd','lcd','layout');
+        const match=result.match(/(?:^| )([1-7]):([1-7]{1,7})$/);
+        if (!match || !match[2].includes(match[1]) || new Set(match[2]).size!==match[2].length)
+            throw Error('Could not read LCD settings.');
+        return match;
+    }
+    async function load() {
+        const [,startup,faces]=await read();
+        enabled=new Set(faces); order=[...faces,...Object.keys(names).filter(id=>!enabled.has(id))];
+        previewId=startup; render(startup); save.disabled=false;
+    }
+    save.onclick=async () => {
+        save.disabled=true;
+        const desired=pin.value+':'+order.filter(id=>enabled.has(id)).join('');
+        try {
+            await sendSetting('/api/v1/lcd','lcd','layout-'+desired);
+            status.textContent='Confirming LCD settings…';
+            for (let attempt=0; attempt<8; attempt++) {
+                const [,startup,faces]=await read();
+                if (startup+':'+faces===desired) {
+                    status.textContent='LCD settings saved.';
+                    return;
+                }
+                await new Promise(resolve=>setTimeout(resolve,250));
+            }
+            throw Error('Miner did not confirm the saved layout.');
+        } catch (e) { status.textContent=e.message; }
+        finally { save.disabled=false; }
+    };
+    load().catch(e=>{status.textContent=e.message;});
+})();
 </script></body></html>

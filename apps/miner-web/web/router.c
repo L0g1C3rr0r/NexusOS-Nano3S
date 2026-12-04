@@ -52,6 +52,7 @@
 typedef struct {
     pool_set want;
     int      no_pass;
+    unsigned ticker_fields;
 } pools_form;
 
 static pthread_once_t g_hostname_once = PTHREAD_ONCE_INIT;
@@ -273,6 +274,9 @@ static const mc_dashboard *dashboard_view(const web_ctx *ctx, int authed, mc_das
                 view->pool[p->slot]=*live;
             view->percent[p->slot] = p->percent;
             view->pool[p->slot].url = p->url;
+            view->pool[p->slot].ticker = p->ticker;
+            if (*p->ticker || !view->pool[p->slot].coin || !*view->pool[p->slot].coin)
+                view->pool[p->slot].coin = pool_coin(p);
             view->pool[p->slot].worker = p->user;
             view->pool[p->slot].passwd = p->pass;
         }
@@ -307,6 +311,11 @@ static int pools_keep_pass(pool_set *ps, void *ctx)
     for (int i = 0; i < f->want.count; i++) {
         pool_t *p = &f->want.pools[i];
 
+        if (!(f->ticker_fields & (1u << p->slot))) {
+            for (int j = 0; j < count; j++)
+                if (existing[j].slot == p->slot && !strcmp(existing[j].url, p->url))
+                    memcpy(p->ticker, existing[j].ticker, sizeof p->ticker);
+        }
         if (!strcmp(p->pass, "*"))
             p->pass[0] = '\0';
         for (int j = 0; !p->pass[0] && j < count; j++)
@@ -339,6 +348,12 @@ static int pools_write(const web_request *req, const web_ctx *ctx, char *out, si
     char       reason[POOL_URL_MAX + 64] = "";
     int        status                    = 200;
 
+    for (int slot = 0; slot < POOL_VALID_NUM; slot++) {
+        char key[16], ticker[9];
+        snprintf(key, sizeof key, "ticker%d", slot+1);
+        if (web_form_get(req->body, key, ticker, sizeof ticker) == 1)
+            f.ticker_fields |= 1u << slot;
+    }
     if (n <= 0) {
         snprintf(reason, sizeof reason, "%s",
                 n < 0 ? "invalid or oversized pool fields" : "no pool configured");
@@ -849,6 +864,7 @@ static int rest_route(const web_request *req, const web_ctx *ctx, int token_ok, 
             const pool_t *p = &ps.inactive[i];
             if (p->slot < 0 || p->slot >= POOL_VALID_NUM) continue;
             d.pool[p->slot].url = p->url;
+            d.pool[p->slot].ticker = p->ticker;
             d.pool[p->slot].worker = p->user;
             d.pool[p->slot].passwd = "*";
             d.percent[p->slot] = p->percent;

@@ -18,6 +18,7 @@
 #include <stdint.h>
 
 #include "boardconf.h"
+#include "../common/proto/lcd_pools.h"
 
 #define MM_PLL_POINTS          4    /* PLL points per chip, count */
 #define MM_TELEM_POUT_NONE     (-1) /* output power not read */
@@ -25,6 +26,7 @@
 #define MM_TELEM_WORKMODE_NONE (-1) /* work mode unknown */
 
 typedef struct {
+    lcd_pools pools;
     int      poll_fresh;
     int      tmax;             /* hottest chip, degC */
     int      tavg;             /* average chip temperature, degC */
@@ -57,6 +59,7 @@ enum {
 };
 
 void mm_telem_ingest(const void *data, int len, unsigned conn);
+void mm_telem_ingest_pools(const void *data, int len);
 void mm_telem_ingest_core(const void *data, int len);
 void mm_telem_poll(void);
 void mm_telem_get(mm_telem_t *out);
