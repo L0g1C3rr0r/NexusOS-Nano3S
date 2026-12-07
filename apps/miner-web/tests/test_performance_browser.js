@@ -33,7 +33,8 @@ const results = {winner:2, status:'Saved High. 6.40 TH/s during its comparison.'
             const page = await browser.newPage({viewport:{width, height:860}});
             const errors = [];
             page.on('pageerror', e => errors.push(e.message));
-            let posted;
+            let posted, scheduled;
+            const rules = {};
             const inactive = {pool_mode:'split',pool4:'stratum+tcp://split.example:3333',
                 worker4:'split.worker',passwd4:'*',percent4:100};
             await page.route('**/*', async route => {
@@ -42,6 +43,15 @@ const results = {winner:2, status:'Saved High. 6.40 TH/s during its comparison.'
                 if (url.pathname.startsWith('/api/')) {
                     if (url.pathname.includes('/warmup/'))
                         return route.fulfill({body:'00000000-0000-0000-0000-000000000001\n10,3.2,350,90\n50,5.5,420,110\n'});
+                    if (url.pathname.endsWith('/pools/schedule')) {
+                        const req = route.request();
+                        if (req.method() === 'GET') return route.fulfill({json:rules});
+                        scheduled = new URLSearchParams(req.postData());
+                        const at = scheduled.get('at');
+                        if (req.method() === 'DELETE') delete rules[at];
+                        else rules[at] = {mode:'split',pools:[{url:'split.example',percent:75}]};
+                        return route.fulfill({json:{result:'ok'}});
+                    }
                     if (url.pathname.endsWith('/pools/inactive')) return route.fulfill({json:inactive});
                     if (url.pathname.endsWith('/pools') && route.request().method()==='POST') {
                         posted=new URLSearchParams(route.request().postData());
@@ -92,6 +102,14 @@ const results = {winner:2, status:'Saved High. 6.40 TH/s during its comparison.'
             await page.evaluate(d=>renderPoolList({...d,pool_stats1:{...d.pool_stats1,active:0},
                 pool_stats2:{...d.pool_stats2,active:1}}),sample);
             assert.match(await page.locator('.pool-line').nth(1).innerText(),/Failover[\s\S]*Active/);
+            await page.evaluate(() => {
+                const record = {lifetime_best:9876543, pool1:'stratum+tcp://a:3333',
+                    pool_stats1:{active:1,session_best:12345,share_difficulty:2048}};
+                renderPoolList(record);
+            });
+            assert.match(await page.locator('#lifetime-best').innerText(),/9,876,543/);
+            assert.match(await page.locator('#pool-list').innerText(),/Session best · 12,345/);
+            assert.match(await page.locator('#pool-list').innerText(),/Share difficulty · 2,048/);
             await page.evaluate(d=>{
                 const state={...d,pool_mode:'split'};
                 [40,30,20,10].forEach((percent,i)=>{
@@ -152,6 +170,15 @@ const results = {winner:2, status:'Saved High. 6.40 TH/s during its comparison.'
             await page.locator('[name=worker2]').fill('second.worker');
             await page.locator('[name=passwd2]').fill('x');
             await page.locator('[name=percent2]').fill('25');
+            await page.locator('#schedule-time').fill('20:00');
+            await page.locator('#schedule-save').click();
+            await page.getByRole('button',{name:'Remove 20:00 switch'}).waitFor();
+            assert.equal(scheduled.get('at'),'20:00');
+            assert.equal(scheduled.get('percent2'),'25');
+            assert.equal(scheduled.get('percent4'),'75');
+            assert.equal(posted,undefined);
+            await page.getByRole('button',{name:'Remove 20:00 switch'}).click();
+            await page.waitForFunction(()=>document.querySelector('#schedule-list').textContent.includes('No daily switches'));
             await page.getByRole('button',{name:'Save pools'}).click();
             await page.waitForFunction(()=>document.querySelector('.pool-result').textContent==='Saved');
             assert.equal(posted.get('mode'),'split');

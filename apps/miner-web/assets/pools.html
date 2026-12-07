@@ -459,13 +459,13 @@
             params.append(key, value);
         }
 
+        if (at) params.set('at', at);
         const urlEncodedData = params.toString();
 
         const button = $('.submit'), result = at ? $('#schedule-result') : $('.pool-result');
         if (button.disabled) return;
         button.disabled = true;
         cgpoolform.mode.disabled = true;
-        if (at) params.set('at', at);
         result.textContent = at ? 'Saving daily switch…' : 'Saving pools…';
         return fetch(at ? scheduleApi : cgpoolform.action, {
             method: cgpoolform.method,
