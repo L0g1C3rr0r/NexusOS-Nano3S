@@ -6,7 +6,9 @@ NexusOS is community firmware for the Canaan Avalon Nano 3S. Its local dashboard
 
 [Releases](https://github.com/L0g1C3rr0r/NexusOS-Nano3S/releases) · [Installation and recovery](FLASHING-AND-RECOVERY.md) · [Wi-Fi setup](CONNECTIVITY-AND-UPDATES.md)
 
-![NexusOS dashboard with example mining data](docs/images/dashboard-preview.png)
+![RC17 dashboard showing 6.40 TH/s in High mode, a five-minute hashrate chart and cooling readings](docs/images/dashboard-preview.png)
+
+The RC17 screenshots use example pools and simulated mining data.
 
 ## What you can do with NexusOS
 
@@ -23,7 +25,17 @@ Starting with RC15, each configured pool receives the firmware revision (for exa
 - **Track efficiency and cooling.** See energy use in joules per terahash, board temperature and the hottest ASIC. Cooling history plots the ASIC temperature against your target and fan duty. Under **Settings**, choose the miner's time zone and change the dashboard password.
 - **Keep settings through upgrades.** Upload a signed OTA from the local dashboard. The updater writes the inactive firmware slots and preserves the data partition.
 
-![Two active split pools with per-pool hashrate, share difficulty and assigned chips, using example data](docs/images/split-preview.png)
+### Pool records and daily switches
+
+In this 50/50 split, six chips mine BTC and six mine BCH. The best shares this session are **2.45 G** and **935 M**. The miner’s lifetime best across pools is **1.2 T**.
+
+![Two active pools with their five-minute hashrates, assigned share difficulties, session records and accepted shares](docs/images/split-preview.png)
+
+This daily schedule sends all chips to BTC at **08:00** and restores the **50/50 BTC/BCH split at 20:00**, using the miner’s local time.
+
+![Daily pool schedule with a BTC primary at 08:00 and an equal BTC and BCH split at 20:00](docs/images/schedule-preview.png)
+
+### Dashboard firmware updates
 
 On RC11 and later, open **Firmware → Check for updates** to see the installed version, latest GitHub release and changelog. Choose **Download and install** to start the update. [GitHub update instructions](FLASHING-AND-RECOVERY.md)
 
