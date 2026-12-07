@@ -103,13 +103,22 @@ const results = {winner:2, status:'Saved High. 6.40 TH/s during its comparison.'
                 pool_stats2:{...d.pool_stats2,active:1}}),sample);
             assert.match(await page.locator('.pool-line').nth(1).innerText(),/Failover[\s\S]*Active/);
             await page.evaluate(() => {
-                const record = {lifetime_best:9876543, pool1:'stratum+tcp://a:3333',
-                    pool_stats1:{active:1,session_best:12345,share_difficulty:2048}};
+                const record = {lifetime_best:1234567890123, pool1:'stratum+tcp://a:3333',
+                    pool_stats1:{active:1,session_best:9876543210,share_difficulty:2048}};
                 renderPoolList(record);
             });
-            assert.match(await page.locator('#lifetime-best').innerText(),/9,876,543/);
-            assert.match(await page.locator('#pool-list').innerText(),/Session best · 12,345/);
+            assert.equal(await page.locator('#lifetime-best').innerText(),'1.23 T');
+            assert.equal(await page.locator('#lifetime-best').getAttribute('title'),'1234567890123');
+            assert.match(await page.locator('#pool-list').innerText(),/Session best · 9\.88 G/);
             assert.match(await page.locator('#pool-list').innerText(),/Share difficulty · 2,048/);
+            const boundaryLabels = await page.evaluate(() => {
+                const cell = document.createElement('span');
+                return [500, 1000, 1e6, 999999999, 1e9, 1e12, 1e15, 0, null].map(value => {
+                    showBestDifficulty(cell, value);
+                    return cell.textContent;
+                });
+            });
+            assert.deepEqual(boundaryLabels,['500','1 k','1 M','1 G','1 G','1 T','1 P','—','—']);
             await page.evaluate(d=>{
                 const state={...d,pool_mode:'split'};
                 [40,30,20,10].forEach((percent,i)=>{

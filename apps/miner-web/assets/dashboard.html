@@ -127,11 +127,32 @@ canvas {width:100%;display:block}.chartwrap {height:auto}.chartwrap canvas {heig
         return ths.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' TH/s';
     }
 
+    const difficultyUnits = ['', 'k', 'M', 'G', 'T', 'P', 'E', 'Z', 'Y'];
+    function showBestDifficulty(element, value, label = '') {
+        if (!Number.isFinite(value) || value <= 0) {
+            element.textContent = label + '—';
+            element.removeAttribute('title');
+            return;
+        }
+        let scaled = value, unit = 0;
+        while (scaled >= 1000 && unit < difficultyUnits.length - 1) {
+            scaled /= 1000;
+            unit++;
+        }
+        if (unit && scaled.toFixed(2) === '1000.00' && unit < difficultyUnits.length - 1) {
+            scaled = 1;
+            unit++;
+        }
+        const number = unit ? scaled.toLocaleString(undefined, {maximumFractionDigits: 2}) :
+            value.toLocaleString(undefined, {maximumSignificantDigits: 12});
+        element.textContent = label + number + (unit ? ' ' + difficultyUnits[unit] : '');
+        element.title = String(value);
+    }
+
     function renderPoolList(d) {
         const list=document.getElementById('pool-list');
         list.textContent='';
-        const formatBest = value => Number.isFinite(value) && value > 0 ? value.toLocaleString(undefined, {maximumSignificantDigits: 12}) : '—';
-        document.getElementById('lifetime-best').textContent = formatBest(d?.lifetime_best);
+        showBestDifficulty(document.getElementById('lifetime-best'), d?.lifetime_best);
         const split=d?.pool_mode==='split';
         document.getElementById('pool-summary').style.display=split?'none':'';
         $('.card-head-sub-title').style.display=split?'none':'';
@@ -167,7 +188,7 @@ canvas {width:100%;display:block}.chartwrap {height:auto}.chartwrap canvas {heig
                 diff.toLocaleString(undefined, {maximumSignificantDigits: 12}) : '—');
             rateGroup.appendChild(difficulty);
             const best = document.createElement("small");
-            best.textContent = "Session best · " + formatBest(s?.active ? s.session_best : null);
+            showBestDifficulty(best, s?.active ? s.session_best : null, 'Session best · ');
             rateGroup.appendChild(best);
             const age=s?.share_age;
             cell(s?s.accepted+' accepted · '+s.rejected+' rejected':'—',
