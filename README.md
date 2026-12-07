@@ -1,6 +1,6 @@
 # NexusOS for Avalon Nano 3S
 
-NexusOS is community firmware for the Canaan Avalon Nano 3S. It provides a local dashboard for Wi-Fi setup, pool selection, cooling, power modes, LEDs, LCD faces and signed firmware updates. RC15 targets hardware `N_MM1v1_X1` in the `MM319` family.
+NexusOS is community firmware for the Canaan Avalon Nano 3S. Its local dashboard lets you split hashrate across pools, schedule daily pool switches, track share difficulty records and adjust cooling, power, LEDs and LCD faces. RC17 targets hardware `N_MM1v1_X1` in the `MM319` family.
 
 **Who earns the first shares?** Once connected to the internet, a fresh installation mines Bitcoin for the NexusOS maintainer on Nexus Pool until you save your own pool and worker. A factory reset restores that default. To receive payouts yourself, open **Pools**, enter your pool's host and port and your own payout address or worker, save, then verify accepted shares with your pool. You can change pools while the miner is hashing. The [pool routing guide](POOL-ROUTING-REVIEW.md) lists the exact default.
 
@@ -10,10 +10,12 @@ NexusOS is community firmware for the Canaan Avalon Nano 3S. It provides a local
 
 ## What you can do with NexusOS
 
-Starting with RC15, each configured pool receives the firmware revision (for example, `NexusOS/RC15`) in the standard Stratum client identifier. Miners running the same release send the same identifier. Split mining opens one connection per active pool.
+Starting with RC15, each configured pool receives the firmware revision (for example, `NexusOS/RC17`) in the standard Stratum client identifier. Miners running the same release send the same identifier. Split mining opens one connection per active pool.
 
 - **Set up over Wi-Fi.** The round LCD shows the setup network, password and browser address. Join from a phone or computer, enter your Wi-Fi details and open the dashboard on your LAN.
 - **Mine two chains at once.** Give a solo BTC pool 50% and a solo BCH pool 50%, for example. Split mode assigns chips across up to four simultaneous Stratum pools. Set a percentage for each pool totaling 100%. Alternatively, choose a primary and backup pool. Change the host, port or worker while hashing.
+- **Schedule daily pool switches.** Set up to eight times in the miner’s time zone. For example, mine BTC during the day, switch to a 50/50 BTC/BCH split at 20:00, and return to BTC at 08:00. The schedule runs with the browser closed and survives dashboard firmware updates.
+- **Track your best shares.** Each active pool shows the highest difficulty the miner has verified on that connection. The dashboard also keeps a lifetime best across pools, reboots and dashboard updates, starting with RC16. Large records use compact units such as **2.45 G** or **1.2 T**. Hover to see the full difficulty.
 - **See where the work goes.** Each pool row shows its role or split percentage, chip count, miner-side and pool-accepted hashrate, current share difficulty, accepted and rejected shares, and time since the last share. The rates cover five minutes and can diverge while a pool waits for shares.
 - **See how fast the miner ramps up.** Follow live hashrate, power and temperature over one, five or fifteen minutes. Compare this boot with the previous one by hashrate, ASIC clock or power.
 - **Tune within the miner's limits.** Choose Low, Medium or High. The tuning comparison tests eligible calibrated power profiles for the fastest stable hashrate. Set a fan duty floor or a target temperature and watch the actual fan RPM and ASIC temperature.
@@ -32,7 +34,7 @@ On RC11 and later, open **Firmware → Check for updates** to see the installed 
 
 </details>
 
-**RC15 reports the firmware version to mining pools.** After a Nano 3S upgraded to RC15, both the miner and Nexus Pool confirmed fresh accepted shares on Bitcoin and Bitcoin Cash in split mode. The release includes the signed dashboard update, USB recovery image, component sources and checksums. [RC15 downloads and changelog](https://github.com/L0g1C3rr0r/NexusOS-Nano3S/releases/tag/rc15)
+**RC17 hardware check.** A Nano 3S owner installed RC17, confirmed accepted shares after the upgrade, and verified the compact best-share display. The release includes the signed dashboard update, USB recovery image, component sources and checksums. [RC17 downloads and changelog](https://github.com/L0g1C3rr0r/NexusOS-Nano3S/releases/tag/rc17)
 
 ## Customize the round LCD
 
