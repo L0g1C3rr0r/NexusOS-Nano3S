@@ -25,11 +25,12 @@ typedef struct {
     int known, active, dead, chips, has_share;
     unsigned accepted, rejected, share_age;
     int has_accepted_rate, has_local_rate;
-    double accepted_ths_5m, local_ths_5m, share_difficulty;
+    double accepted_ths_5m, local_ths_5m, share_difficulty, session_best;
 } mc_pool_view;
 
 /* Dashboard fields as preformatted text, one per JSON key of the same name */
 typedef struct {
+    double lifetime_best;
     const char  *hwtype; /* hardware model name */
     const char  *sys_status;
     const char  *elapsed;     /* run time since core_miner start, s */

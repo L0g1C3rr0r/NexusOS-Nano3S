@@ -67,6 +67,7 @@ canvas {width:100%;display:block}.chartwrap {height:auto}.chartwrap canvas {heig
 <span class="caption"><b class="card-current-fan-text">—</b> <span class="card-sub-fan-text">RPM</span></span></div>
 <p class="warning" id="cool-warning" role="status"></p></section></div>
 <section class="pool" id="pool-session"><div class="sectionhead"><h2>Mining pools</h2><span class="card-head-sub-title">Pool <span>—</span></span></div>
+<p class="caption">Lifetime best difficulty · <strong id="lifetime-best">—</strong></p>
 <div class="pool-list" id="pool-list"></div><div class="poolgrid" id="pool-summary"><div><div class="pool-name" id="pool-phase">Waiting for pool data</div><div class="endpoint card-pool-address-text">—</div><div class="endpoint card-pool-worker-text">—</div></div>
 <div><span class="plabel">Accepted shares</span><b class="pval card-accepted-worker-text">—</b></div><div><span class="plabel">Rejected shares</span><b class="pval" id="reject-count">—</b></div><div><span class="plabel">Last share</span><b class="pval" id="pool-share-age">—</b></div></div></section>
 <details class="details" id="cooling-history"><summary>Cooling history</summary><p class="caption">Hottest ASIC and target (°C) · Fan duty (%) · Selected chart range</p><canvas id="cool-history" aria-label="Cooling history" role="img"></canvas><p class="caption" id="cool-key"></p></details>
@@ -129,6 +130,8 @@ canvas {width:100%;display:block}.chartwrap {height:auto}.chartwrap canvas {heig
     function renderPoolList(d) {
         const list=document.getElementById('pool-list');
         list.textContent='';
+        const formatBest = value => Number.isFinite(value) && value > 0 ? value.toLocaleString(undefined, {maximumSignificantDigits: 12}) : '—';
+        document.getElementById('lifetime-best').textContent = formatBest(d?.lifetime_best);
         const split=d?.pool_mode==='split';
         document.getElementById('pool-summary').style.display=split?'none':'';
         $('.card-head-sub-title').style.display=split?'none':'';
@@ -163,6 +166,9 @@ canvas {width:100%;display:block}.chartwrap {height:auto}.chartwrap canvas {heig
             difficulty.textContent = 'Share difficulty · ' + (s?.active && Number.isFinite(diff) && diff > 0 ?
                 diff.toLocaleString(undefined, {maximumSignificantDigits: 12}) : '—');
             rateGroup.appendChild(difficulty);
+            const best = document.createElement("small");
+            best.textContent = "Session best · " + formatBest(s?.active ? s.session_best : null);
+            rateGroup.appendChild(best);
             const age=s?.share_age;
             cell(s?s.accepted+' accepted · '+s.rejected+' rejected':'—',
                 age==null?'': 'Last share '+(age<60?age+'s':Math.floor(age/60)+'m')+' ago','shares');

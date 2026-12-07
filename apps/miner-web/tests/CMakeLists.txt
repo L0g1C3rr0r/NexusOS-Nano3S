@@ -26,7 +26,7 @@ set(CFGWR_DIR ${COMMON_DIR}/cfgwr)
 
 set(WEB_STACK_SRCS stub_civetweb.c ${WEB_DIR}/warmup.c
     ${CFGWR_DIR}/cfgwr_client.c ${CFGWR_DIR}/cfgwr_io.c
-    ${WEB_DIR}/upload.c ${WEB_DIR}/github_ota.c ${WEB_DIR}/router.c ${WEB_DIR}/web_plugin_stub.c
+    ${WEB_DIR}/upload.c ${WEB_DIR}/github_ota.c ${WEB_DIR}/router.c ${WEB_DIR}/pool_schedule.c ${WEB_DIR}/web_plugin_stub.c
     ${WEB_DIR}/webform.c ${WEB_DIR}/logexport.c ${WEB_DIR}/webcred.c webtoken_paths.c
     ${WEB_DIR}/webstatus.c ${WEB_DIR}/core_api.c
     ${POOL_DIR}/pool.c ${POOL_DIR}/pool_config.c
@@ -77,7 +77,7 @@ target_link_libraries(test_setup_bridge PRIVATE OpenSSL::Crypto pthread)
 add_test(NAME setup_bridge COMMAND test_setup_bridge)
 set_tests_properties(setup_bridge PROPERTIES TIMEOUT 15)
 
-add_executable(test_router test_router.c
+add_executable(test_router test_router.c ${WEB_DIR}/pool_schedule.c
     ${WEB_DIR}/router.c ${WEB_DIR}/webform.c ${WEB_DIR}/webcred.c ${WEB_DIR}/web_plugin_stub.c
     ${WEB_DIR}/webstatus.c
     ${POOL_DIR}/pool.c
@@ -90,6 +90,12 @@ target_include_directories(test_router PRIVATE
     ${COMMON_DIR}/sha ${CFGWR_DIR} ${COMMON_DIR}/proto)
 target_link_libraries(test_router PRIVATE pthread OpenSSL::Crypto)
 add_test(NAME router COMMAND test_router)
+
+add_executable(test_pool_schedule test_pool_schedule.c ${WEB_DIR}/pool_schedule.c
+    ${POOL_DIR}/pool.c ${POOL_DIR}/pool_config.c ${COMMON_DIR}/json/jread.c ${COMMON_DIR}/json/jwrite.c)
+target_include_directories(test_pool_schedule PRIVATE ${WEB_STACK_INCS} ${COMMON_DIR}/util)
+target_link_libraries(test_pool_schedule PRIVATE pthread)
+add_test(NAME pool_schedule COMMAND test_pool_schedule)
 
 add_executable(test_logexport test_logexport.c ${COMMON_DIR}/sha/sha256.c)
 target_include_directories(test_logexport PRIVATE ${WEB_DIR} ${COMMON_DIR}/sha ${COMMON_DIR}/proto)

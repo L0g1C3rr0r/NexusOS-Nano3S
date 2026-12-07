@@ -19,6 +19,7 @@
 #include "core_api.h"
 #include "webform.h"
 #include "pool_config.h"
+#include "pool_schedule.h"
 #include "cfgwr_client.h"
 #include "sha256.h"
 #include "hex.h"
@@ -29,6 +30,7 @@
 #include "web_plugin.h"
 #include "webstatus.h"
 #include "warmup.h"
+#include "../../miner/common/util/share_record.h"
 #include <arpa/inet.h>
 #include <limits.h>
 #include <pthread.h>
@@ -258,6 +260,7 @@ static const mc_dashboard *dashboard_view(const web_ctx *ctx, int authed, mc_das
         pool_set *ps)
 {
     *view = *ctx->telemetry;
+    share_record_read(SHARE_RECORD_PATH, &view->lifetime_best);
     for (int i = 0; i < 4; i++)
         view->pool[i].passwd = !authed && view->pool[i].url && view->pool[i].url[0] ? "*" : NULL;
     pool_init(ps, 0, 0);
@@ -341,7 +344,7 @@ static int pools_keep_pass(pool_set *ps, void *ctx)
 }
 
 static int pools_write(const web_request *req, const web_ctx *ctx, char *out, size_t cap,
-        web_response *resp)
+        web_response *resp, const char *at)
 {
     pools_form f                         = { .no_pass = 0 };
     int        n                         = web_pools_from_form(req->body ? req->body : "", &f.want);
@@ -361,6 +364,17 @@ static int pools_write(const web_request *req, const web_ctx *ctx, char *out, si
     } else if (!ctx || !ctx->pool_conf) {
         snprintf(reason, sizeof reason, "cannot save the pool settings");
         status = 500;
+    } else if (at) {
+        pool_set plan;
+        int rc = cfgwr_read_pools(ctx->pool_conf, &plan);
+        if (!rc) rc = pools_keep_pass(&plan, &f);
+        if (!rc) rc = pool_schedule_save(ctx->pool_conf, at, &plan);
+        explicit_bzero(&plan, sizeof plan);
+        if (rc) {
+            status = f.no_pass || rc == -2 ? 400 : 503;
+            snprintf(reason, sizeof reason, "%s", f.no_pass ? "enter a password for each new pool" :
+                    rc == -2 ? "eight daily times are already configured" : "cannot save the scheduled pools");
+        }
     } else if (cfgwr_update_pools(ctx->pool_conf, pools_keep_pass, &f) != 0) {
         if (f.no_pass) {
             snprintf(reason, sizeof reason, "pool %d needs a password", f.no_pass);
@@ -391,7 +405,7 @@ static int pools_write(const web_request *req, const web_ctx *ctx, char *out, si
         snprintf(cnt, sizeof cnt, "%d", n);
         jw_kv_str(&w, "result", "ok");
         jw_kv_str(&w, "pools", cnt);
-        jw_kv_str(&w, "note", "Pools saved. The miner will apply the settings automatically.");
+        jw_kv_str(&w, "note", at ? "Daily pool schedule saved." : "Pools saved. The miner will apply the settings automatically.");
     } else {
         jw_kv_str(&w, "result", "error");
         jw_kv_str(&w, "reason", reason);
@@ -853,6 +867,25 @@ static int rest_route(const web_request *req, const web_ctx *ctx, int token_ok, 
         return rest_method(resp, out, cap);
     }
 
+    if (!strcmp(r, "pools/schedule")) {
+        if (!authed) return reply(resp, 401, CT_JSON, out, cap, "{\"error\":\"unauthorized\"}");
+        if (!ctx->pool_conf) return reply(resp, 503, CT_JSON, out, cap, "{}");
+        snprintf(resp->extra_headers, sizeof resp->extra_headers, "Cache-Control: no-store\r\n");
+        if (req->method == WEB_GET) {
+            int n = pool_schedule_list(ctx->pool_conf, out, cap);
+            if (n < 0) return reply(resp, 503, CT_JSON, out, cap, "{\"error\":\"schedule unavailable\"}");
+            resp->body_len = n;
+            resp->content_type = CT_JSON;
+            return resp->status = 200;
+        }
+        if (req->method != WEB_POST && req->method != WEB_DELETE) return rest_method(resp, out, cap);
+        char at[6];
+        if (web_form_get(req->body ? req->body : "", "at", at, sizeof at) != 1 || pool_schedule_time(at) < 0)
+            return reply(resp, 400, CT_JSON, out, cap, "{\"reason\":\"Choose a daily time\"}");
+        if (req->method == WEB_POST) return pools_write(req, ctx, out, cap, resp, at);
+        if (pool_schedule_remove(ctx->pool_conf, at)) return reply(resp, 503, CT_JSON, out, cap, "{}");
+        return reply(resp, 200, CT_JSON, out, cap, "{\"result\":\"ok\"}");
+    }
     if (!strcmp(r, "pools/inactive")) {
         if (req->method != WEB_GET) return rest_method(resp, out, cap);
         if (!authed) return reply(resp, 401, CT_JSON, out, cap, "{\"error\":\"unauthorized\"}");
@@ -955,7 +988,7 @@ static int rest_route(const web_request *req, const web_ctx *ctx, int token_ok, 
             op_refused(resp, 401, "saving pool settings", "not logged in");
             return reply(resp, 401, CT_JSON, out, cap, "{\"error\":\"unauthorized\"}");
         }
-        return pools_write(req, ctx, out, cap, resp);
+        return pools_write(req, ctx, out, cap, resp, NULL);
     }
 
     if (!strcmp(r, "system/reboot")) {

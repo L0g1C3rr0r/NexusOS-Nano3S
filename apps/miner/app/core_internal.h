@@ -93,7 +93,8 @@ struct core_pool_stat {
     double   wdiff;  /* work difficulty */
     double   lsdiff; /* last share difficulty */
     uint32_t ltime;  /* last share time, s */
-    double   best, lcd_best;
+    double   best, lcd_best, session_best;
+    uint64_t session_start_ms;
     char live_coin[9], best_goal[9];
     time_t   lcd_best_at; /* monotonic seconds */
     double   diff1; /* valid nonce difficulty */
@@ -116,6 +117,7 @@ struct core_pool_stat {
 typedef struct {
     uint32_t seq;
     int      pool;
+    uint64_t session_start_ms;
     int      xnonce2_size; /* extranonce2 size, bytes */
     char goal_coin[9];
     uint8_t  hdr[80];      /* block header template */

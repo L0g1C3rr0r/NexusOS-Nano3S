@@ -93,6 +93,16 @@
                     <p class="pool-result" role="status"></p>
                     <a class="pool-session-link" href="dashboard.html#pool-session" hidden>View active worker and shares →</a>
                 </form>
+                <section aria-labelledby="schedule-heading">
+                    <h2 id="schedule-heading">Daily pool schedule</h2>
+                    <p>Choose pools and percentages above, then save them for a time in the miner’s time zone. Add another time to switch back.</p>
+                    <div class="nx-actions">
+                        <label>Miner local time <input id="schedule-time" type="time"></label>
+                        <button type="button" id="schedule-save">Schedule these pools</button>
+                    </div>
+                    <p id="schedule-result" role="status"></p>
+                    <ul id="schedule-list"></ul>
+                </section>
             </div>
         </main>
     </div>
@@ -291,7 +301,46 @@
     function dashboard() {
         location.href = "dashboard.html";
     }
-    function submit() {
+    const scheduleApi = '/api/v1/pools/schedule';
+    async function loadSchedule() {
+        const list = $('#schedule-list');
+        try {
+            const response = await fetch(scheduleApi, {cache:'no-store'});
+            if (!response.ok) throw new Error('Could not load the schedule.');
+            const rules = Object.entries(await response.json()).sort(([a],[b]) => a.localeCompare(b));
+            list.replaceChildren();
+            for (const [at, rule] of rules) {
+                const row = document.createElement('li');
+                const names = rule.pools.map((p,i) => p.url.replace(/^stratum\+tcp:\/\//,'') +
+                    (rule.mode === 'split' ? ' · '+p.percent+'%' : i ? ' (backup)' : ' (primary)'));
+                row.textContent = at + ' — ' + names.join(', ') + ' ';
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.textContent = 'Remove';
+                remove.setAttribute('aria-label', 'Remove '+at+' switch');
+                remove.onclick = async () => {
+                    remove.disabled = true;
+                    try {
+                        const res = await fetch(scheduleApi, {method:'DELETE', body:new URLSearchParams({at})});
+                        if (!res.ok) throw new Error('Could not remove this time.');
+                        $('#schedule-result').textContent = at+' switch removed.';
+                        await loadSchedule();
+                    } catch (e) { $('#schedule-result').textContent=e.message; remove.disabled=false; }
+                };
+                row.appendChild(remove);
+                list.appendChild(row);
+            }
+            if (!rules.length) list.textContent = 'No daily switches scheduled.';
+        } catch (e) { list.textContent = e.message; }
+    }
+    $('#schedule-save').onclick = () => {
+        if ($('.submit').disabled) return;
+        const at = $('#schedule-time').value;
+        if (!at) { $('#schedule-result').textContent='Choose a time first.'; return; }
+        submit(at);
+    };
+    loadSchedule();
+    function submit(at) {
 
         const split = cgpoolform.mode.value === 'split';
         if (!split && !cgpoolform.pool1.value) {
@@ -412,12 +461,13 @@
 
         const urlEncodedData = params.toString();
 
-        const button = $('.submit'), result = $('.pool-result');
+        const button = $('.submit'), result = at ? $('#schedule-result') : $('.pool-result');
         if (button.disabled) return;
         button.disabled = true;
         cgpoolform.mode.disabled = true;
-        result.textContent = 'Saving pools…';
-        return fetch(cgpoolform.action, {
+        if (at) params.set('at', at);
+        result.textContent = at ? 'Saving daily switch…' : 'Saving pools…';
+        return fetch(at ? scheduleApi : cgpoolform.action, {
             method: cgpoolform.method,
             body: urlEncodedData,
             headers: {
@@ -427,6 +477,11 @@
             const data = await response.json();
             if (!response.ok || data.result !== 'ok')
                 throw new Error(data.reason || 'Saving the pool configuration failed');
+            if (at) {
+                result.textContent = 'Daily switch saved for '+at+' (miner local time).';
+                await loadSchedule();
+                return;
+            }
             for (let i = 0; i < savedPools.length; i++)
                 savedPools[i] = !!params.get('pool' + (i + 1));
             legacyThird = !split && !!params.get('pool3');

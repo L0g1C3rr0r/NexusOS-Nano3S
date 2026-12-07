@@ -470,6 +470,7 @@ void api_snapshot(mc_api_stats *s, void *ctx)
             .last_share_diff = pst[i].lsdiff,
             .last_share_time = pst[i].ltime,
             .best_share      = pst[i].best,
+            .session_best    = connected ? pst[i].session_best : 0,
             .diff1_shares    = pst[i].diff1,
             .getworks        = pst[i].getworks,
             .bad_work        = pst[i].bad,

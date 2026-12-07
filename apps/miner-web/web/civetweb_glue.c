@@ -21,6 +21,7 @@
 #include "hex.h"
 #include "logexport.h"
 #include "pool_config.h"
+#include "pool_schedule.h"
 #include "web_logfmt.h"
 #include "osif_logpath.h"
 #include "webcred.h"
@@ -418,7 +419,7 @@ static int on_request(struct mg_connection *c, void *cbdata)
 
     const char *uri = ri->local_uri ? ri->local_uri : ri->request_uri;
     char body[8192]; /* four full URL-encoded split pool credentials */
-    size_t body_cap = uri && !strcmp(uri, "/api/v1/pools") ? sizeof body : 4096;
+    size_t body_cap = uri && (!strcmp(uri, "/api/v1/pools") || !strcmp(uri, "/api/v1/pools/schedule")) ? sizeof body : 4096;
     long long body_length = ri->content_length;
     if (body_length < 0) {
         if (mg_get_header(c, "Transfer-Encoding"))
@@ -851,7 +852,13 @@ int web_server_run(const char *port, const char *systemcfg_ini)
         fclose(id);
     }
     unsigned next_sample = 0;
+    time_t last_schedule_minute = -1;
     for (;;) {
+        time_t wall = time(NULL);
+        if (wall / 60 != last_schedule_minute) {
+            last_schedule_minute = wall / 60;
+            pool_schedule_tick(g_ctx.pool_conf, wall);
+        }
         struct timespec now;
         if (clock_gettime(CLOCK_MONOTONIC, &now) == 0 && (unsigned)now.tv_sec >= next_sample) {
             next_sample = (unsigned)now.tv_sec + 30;

@@ -17,6 +17,7 @@
 #include "driver_avalon.h"
 #include "fault_report.h"
 #include "work.h"
+#include "../common/util/share_record.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -41,6 +42,7 @@ typedef struct {
 
 static int      g_sub_w; /* next write index into g_sub */
 static uint32_t g_pump_circles;
+static double lifetime_peak; /* guarded by g_stats_lock */
 
 static mc_share_result try_nonce(const job_tmpl *t, const char *sdiff, uint32_t n2,
         uint32_t true_nonce, uint32_t true_version, uint8_t ntime_off, char *submit_out, size_t cap,
@@ -211,11 +213,16 @@ static void nonce_credit_ok(const avalon_nonce_out *no, const nonce_attempt *a, 
     if (no->miner_id < HBOARD_COUNT && no->asic_id < MINER_MAX_CHIPS)
         g_mw[no->miner_id][no->asic_id]++;
     g_diff1 += dd;
+    if (isfinite(a->share_diff) && a->share_diff > lifetime_peak)
+        lifetime_peak = a->share_diff;
     if (no->miner_id < HBOARD_COUNT)
         g_board_diff1[no->miner_id] += dd;
     if (pj >= 0 && pj < POOL_VALID_NUM) {
         pool_rate_add(&g_pool_st[pj].rate, POOL_LOCAL, now_s(), dd);
         g_pool_st[pj].diff1 += dd;
+        if (g_pool_st[pj].session_start_ms == a->t->session_start_ms &&
+                a->share_diff > g_pool_st[pj].session_best && isfinite(a->share_diff))
+            g_pool_st[pj].session_best = a->share_diff;
         if (a->share_diff > g_pool_st[pj].lcd_best) {
             g_pool_st[pj].lcd_best = a->share_diff;
             g_pool_st[pj].lcd_best_at = now_s();
@@ -485,6 +492,12 @@ static void pump_circle(void)
     if (g_pump_circles++ % CORE_STATS_CIRCLES == 0) {
         tzset();
         core_stats_push();
+        pthread_mutex_lock(&g_stats_lock);
+        double peak = lifetime_peak;
+        pthread_mutex_unlock(&g_stats_lock);
+        static double persisted_peak;
+        if (peak > persisted_peak)
+            share_record_update(SHARE_RECORD_PATH, peak, &persisted_peak);
     }
     core_wallpaper_tick();
 

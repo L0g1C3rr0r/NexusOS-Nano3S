@@ -429,6 +429,7 @@ static void on_notify(core_session_ctx *ctx, const sv1_client *c, int pa)
         snprintf(g_diff, sizeof g_diff, "%.8g", c->difficulty);
     snap.seq          = seq;
     snap.pool         = pa;
+    snap.session_start_ms = ctx->start_ms;
     snap.xnonce2_size = c->xnonce2_size;
     snprintf(snap.xnonce1, sizeof snap.xnonce1, "%s", c->xnonce1);
     snprintf(snap.job_id, sizeof snap.job_id, "%s", c->job.job_id);
@@ -635,6 +636,8 @@ static void *split_worker(void *arg)
             pthread_mutex_lock(&g_stratum.lock);
             pthread_mutex_lock(&g_stats_lock);
             g_pool_st[split_index].wdiff = 0;
+            g_pool_st[split_index].session_best = 0;
+            g_pool_st[split_index].session_start_ms = ctx.start_ms;
             pthread_mutex_unlock(&g_stats_lock);
             lane->transport=&transport;
             atomic_store(&lane->connected,1);
@@ -766,7 +769,10 @@ void pool_session_once(pool_set *ps, mc_pipeline *pipe)
     }
     osif_log(OSIF_LOG_INFO, "connected to pool %d (%s:%d)", idx, host, port);
     pthread_mutex_lock(&g_stats_lock);
+    uint64_t session_start_ms = now_ms();
     g_pool_st[idx].wdiff = 0;
+    g_pool_st[idx].session_best = 0;
+    g_pool_st[idx].session_start_ms = session_start_ms;
     pthread_mutex_unlock(&g_stats_lock);
     publish_active_pool(idx);
 
@@ -788,7 +794,7 @@ void pool_session_once(pool_set *ps, mc_pipeline *pipe)
     sv1_client sv1;
     sv1_init(&sv1);
     sv1.extranonce_subscribe = xnsub;
-    core_session_ctx ctx     = { .pipe = pipe, .user = p->user, .start_ms = now_ms() };
+    core_session_ctx ctx     = { .pipe = pipe, .user = p->user, .start_ms = session_start_ms };
     int              end     = STRATUM_END_STOPPED;
     if (!outranked) {
         end = stratum_run(&sv1, &t, p->user, p->pass, POOL_USER_AGENT, on_sv1_event, &ctx);

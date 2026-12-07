@@ -26,6 +26,7 @@ static void pool_flat(jwriter *w, int n, const mc_pool_view *p)
         jw_kv_fmt(w,"chips","%d",p->chips);
         jw_kv_fmt(w,"accepted","%u",p->accepted);
         jw_kv_fmt(w,"rejected","%u",p->rejected);
+        if (p->session_best > 0) jw_kv_fmt(w, "session_best", "%.17g", p->session_best);
         if (p->has_local_rate)
             jw_kv_fmt(w, "local_ths_5m", "%.10g", p->local_ths_5m);
         if (p->has_accepted_rate)
@@ -49,6 +50,7 @@ static void pool_flat(jwriter *w, int n, const mc_pool_view *p)
 
 static void dashboard_fields(jwriter *w, const mc_dashboard *d)
 {
+    if (d->lifetime_best > 0) jw_kv_fmt(w, "lifetime_best", "%.17g", d->lifetime_best);
     jw_kv_str(w, "hwtype", d->hwtype);
     jw_kv_str(w, "sys_status", d->sys_status);
     jw_kv_str(w, "elapsed", d->elapsed);

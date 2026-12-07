@@ -50,7 +50,7 @@ typedef struct {
     double      work_diff;
     double      last_share_diff;
     uint32_t    last_share_time; /* last share time, s */
-    double      best_share;
+    double      best_share, session_best;
     double      diff1_shares;
     uint32_t    getworks; /* jobs received, count */
     uint32_t    bad_work;

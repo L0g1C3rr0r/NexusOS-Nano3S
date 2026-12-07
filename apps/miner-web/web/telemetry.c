@@ -108,6 +108,7 @@ static int parse_pools_node(mw_telemetry *t, const json_value *root)
         mc_pool_view *row=&t->dash.pool[slot];
         set(t->coin[slot],sizeof t->coin[slot],json_string(json_object_get(p,"Coin")));
         row->known=1;
+        row->session_best = json_number(json_object_get(p, "Session Best"));
         row->active=json_bool(json_object_get(p,"Stratum Active"));
         row->dead=!strcmp(json_string(json_object_get(p,"Status")),"Dead");
         const json_value *local = json_object_get(p, "Local TH/s 5m");
