@@ -12,7 +12,7 @@ The dashboard screenshots use example pools and simulated mining data.
 
 ## What you can do with NexusOS
 
-**Watch individual chips find shares.** Share Pulse lights the chip that found a pool-confirmed share and traces its path to the pool. A single pool uses one lane. Split mining shows a lane for each active pool with its current chip assignments. [RC18 release notes](docs/release/rc18/notes.md)
+**Watch individual chips find shares.** Share Pulse lights the chip that found a pool-confirmed share and traces its path to the pool. A single pool uses one lane. Split mining shows a lane for each active pool with its current chip assignments. [RC18 downloads and release notes](https://github.com/L0g1C3rr0r/NexusOS-Nano3S/releases/tag/rc18)
 
 Starting with RC15, each configured pool receives the firmware revision (for example, `NexusOS/RC17`) in the standard Stratum client identifier. Miners running the same release send the same identifier. Split mining opens one connection per active pool.
 
