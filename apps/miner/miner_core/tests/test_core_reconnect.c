@@ -213,7 +213,7 @@ int stratum_run(sv1_client *c, stratum_transport *t, const char *user, const cha
         if (ok) {
             t->io=&session->index;
             t->send_line=capture_split_submit;
-            avalon_nonce_out report={0};
+            avalon_nonce_out report={.asic_id=(uint16_t)(lane*3+2)};
             nonce_attempt attempt={.t=job};
             snprintf(attempt.submit,sizeof attempt.submit,"%s",line);
             nonce_submit(&report,&attempt,lane,job->diff);
@@ -234,7 +234,8 @@ int stratum_run(sv1_client *c, stratum_transport *t, const char *user, const cha
             on_event(ctx,c,&ev);
             pthread_mutex_lock(&g_stats_lock);
             ok = g_pool_st[lane].wdiff == lane+1 && ev.submit_difficulty == lane+1 &&
-                    g_pool_st[lane].rate.seen[POOL_ACCEPTED];
+                    g_pool_st[lane].rate.seen[POOL_ACCEPTED] &&
+                    (g_pool_st[lane].share_trail & 15) == (unsigned)(lane*3+3);
             pthread_mutex_unlock(&g_stats_lock);
             if (ok) atomic_fetch_or(&passed_mask,1u<<lane);
         }
@@ -335,10 +336,10 @@ int main(void)
         double   pd0 = g_pool_st[0].dstale;
         line         = sv1_build_submit(&g_pipe.sv1, "u0", "j", "00", "00", "00", NULL);
         free(line);
-        sv1_inflight_set_diff(g_pipe.sv1.next_id - 1, 4096.0);
+        sv1_inflight_set_share(g_pipe.sv1.next_id - 1, 4096.0, 0);
         line = sv1_build_submit(&g_pipe.sv1, "u0", "j", "01", "00", "00", NULL);
         free(line);
-        sv1_inflight_set_diff(g_pipe.sv1.next_id - 1, 2048.0);
+        sv1_inflight_set_share(g_pipe.sv1.next_id - 1, 2048.0, 0);
         pool_session_once(&g_ps, &g_pipe);
         api_snapshot(&st, &g_pipe);
         CHECK(st.stale == 2, "shares in flight when the session ends are summary Stale (%u)",
@@ -349,7 +350,7 @@ int main(void)
         script_session(1, 0, STRATUM_END_EOF, 1);
         line = sv1_build_submit(&g_pipe.sv1, "u0", "j", "02", "00", "00", NULL);
         free(line);
-        sv1_inflight_set_diff(g_pipe.sv1.next_id - 1, 512.0);
+        sv1_inflight_set_share(g_pipe.sv1.next_id - 1, 512.0, 0);
         pool_session_once(&g_ps, &g_pipe);
         api_snapshot(&st, &g_pipe);
         CHECK(st.stale == 3, "...and accumulate across sessions (%u)", st.stale);

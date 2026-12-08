@@ -528,9 +528,9 @@ static void test_submit_classification(void)
     int d1 = submit(&c);
     (void)submit(&c);
     int d2 = submit(&c);
-    sv1_inflight_set_diff(d1, 8192.0);
-    sv1_inflight_set_diff(d2, 1024.0);
-    sv1_inflight_set_diff(d2 + 1000, 65536.0);
+    sv1_inflight_set_share(d1, 8192.0, 3);
+    sv1_inflight_set_share(d2, 1024.0, 8);
+    sv1_inflight_set_share(d2 + 1000, 65536.0, 1);
     double dstale = -1.0;
     cleared       = sv1_clear_inflight(&c, &dstale);
     CHECK(cleared == 3 && dstale == 9216.0,
@@ -1046,14 +1046,14 @@ static void test_inflight_clock(void)
     sv1_clear_inflight(&c, NULL);
 
     id          = submit(&c);
-    sv1_inflight_set_diff(id, 4096.5);
+    sv1_inflight_set_share(id, 4096.5, 12);
     g_wall_jump = 3600;
     CHECK(sv1_inflight_count() == 1, "a wall clock jump forward keeps the submit in flight");
     snprintf(line, sizeof line, "{\"id\":%d,\"result\":true,\"error\":null}", id);
     sv1_feed_line(&c, line, &ev);
     CHECK(ev.type == SV1_EV_SUBMIT_RESULT && ev.submit_accepted && !ev.submit_lost,
             "...and its reply is matched, not lost");
-    CHECK(ev.submit_difficulty == 4096.5, "the reply retains the difficulty at submission");
+    CHECK(ev.submit_difficulty == 4096.5 && ev.submit_chip == 12, "reply retains submit difficulty and chip");
 
     sv1_clear_inflight(&c, NULL);
 
@@ -1064,7 +1064,7 @@ static void test_inflight_clock(void)
         (void)submit(&c);
     snprintf(line, sizeof line, "{\"id\":%d,\"result\":true,\"error\":null}", first);
     sv1_feed_line(&c, line, &ev);
-    CHECK(ev.type == SV1_EV_SUBMIT_RESULT && ev.submit_lost,
+    CHECK(ev.type == SV1_EV_SUBMIT_RESULT && ev.submit_lost && !ev.submit_chip,
             "a full table evicts the submit sent first, whatever the wall clock said");
     sv1_clear_inflight(&c, NULL);
 

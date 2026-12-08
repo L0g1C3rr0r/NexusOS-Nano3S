@@ -409,7 +409,13 @@ void api_snapshot(mc_api_stats *s, void *ctx)
             s->mm_errcode |= ERR_MM_SLAVE;
     }
     uint8_t assigned[POOL_VALID_NUM]={0};
-    if (t->valid) memcpy(assigned,g_chip.assigned_chips,sizeof assigned);
+    uint16_t masks[POOL_VALID_NUM] = {0};
+    unsigned chips = t->valid ? g_chip.chips[0] : 0;
+    unsigned all_chips = (1u << (chips > 12 ? 12 : chips)) - 1u;
+    if (t->valid) {
+        memcpy(assigned, g_chip.assigned_chips, sizeof assigned);
+        memcpy(masks, g_chip.chip_mask, sizeof masks);
+    }
 
     static _Thread_local char bhash[sizeof g_block.hash]; /* current block hash copy, hex */
     memcpy(bhash, g_block.hash, sizeof bhash);
@@ -455,6 +461,9 @@ void api_snapshot(mc_api_stats *s, void *ctx)
             .config_slot = g_pool_pub[i].slot+1,
             .split_percent = split ? g_pool_pub[i].percent : 0,
             .assigned_chips = split && connected ? assigned[i] : 0,
+            .chip_mask = connected ? (split ? masks[i] : all_chips) : 0,
+            .share_trail = pst[i].share_trail,
+            .pulse_session = (uint32_t)pst[i].session_start_ms,
             .id              = i,
             .prio            = g_pool_prio[i],
             .url             = purl[i],

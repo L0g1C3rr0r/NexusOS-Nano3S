@@ -194,9 +194,12 @@ int main(void)
     mw_telemetry session;
     mw_telemetry_init(&session);
     assert(mw_parse_pools(&session,"{\"POOLS\":[{\"Config Slot\":2,\"Stratum Active\":true,"
+            "\"Chip Mask\":4032,\"Share Trail\":3405695742,\"Pulse Session\":3267,"
             "\"Local TH/s 5m\":3.12,\"Accepted TH/s 5m\":2.95,\"Stratum Difficulty\":4096.5}]}")==0);
     char rates_json[4096];
     mc_status_dashboard_json(&session.dash,rates_json,sizeof rates_json);
+    assert(strstr(rates_json,"\"chip_mask\":4032") && strstr(rates_json,"\"share_trail\":3405695742") &&
+           strstr(rates_json,"\"pulse_session\":3267"));
     assert(strstr(rates_json,"\"pool_stats2\"") && strstr(rates_json,"\"local_ths_5m\":3.12") &&
            strstr(rates_json,"\"accepted_ths_5m\":2.95") && strstr(rates_json,"\"share_difficulty\":4096.5"));
     assert(mw_parse_pools(&session, "{\"POOLS\":[{\"Stratum Active\":true,\"Session Phase\":\"accepted\",\"Share Age\":3}]}") == 0);

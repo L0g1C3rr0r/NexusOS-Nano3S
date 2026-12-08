@@ -263,7 +263,8 @@ static void nonce_submit(const avalon_nonce_out *no, const nonce_attempt *a, int
     char               job_id[sizeof a->t->job_id], jdiff[32];
     snprintf(job_id, sizeof job_id, "%s", a->t->job_id);
     snprintf(jdiff, sizeof jdiff, "%s", sdiff);
-    sv1_inflight_set_diff(id, atof(sdiff));
+    unsigned chip = no->miner_id == 0 && no->asic_id < 12 ? no->asic_id + 1u : 0;
+    sv1_inflight_set_share(id, atof(sdiff), chip);
 
     pthread_mutex_lock(&g_stats_lock);
     submit_rec_add_locked(no, a, sdiff);

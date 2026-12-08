@@ -36,6 +36,7 @@ function page(name) {
         setAttribute(k, v) {
             this[k] = v;
         },
+        removeAttribute(k) { delete this[k]; },
         appendChild(c) {
             this.children.push(c);
         },
@@ -125,6 +126,8 @@ function page(name) {
     const html = fs.readFileSync(path.join(__dirname, '../assets', name + '.html'), 'utf8');
     if (html.includes('src="performance.js"'))
         vm.runInContext(fs.readFileSync(path.join(__dirname, '../assets/performance.js'), 'utf8'), ctx);
+    if (html.includes('src="share-pulse.js"'))
+        vm.runInContext(fs.readFileSync(path.join(__dirname, '../assets/share-pulse.js'), 'utf8'), ctx);
     for (const m of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi))
         if (m[1].trim()) vm.runInContext(m[1], ctx);
     return {ctx, calls, alerts, timers, qrs, form};

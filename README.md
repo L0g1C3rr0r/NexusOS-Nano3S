@@ -1,16 +1,18 @@
 # NexusOS for Avalon Nano 3S
 
-NexusOS is community firmware for the Canaan Avalon Nano 3S. Its local dashboard lets you split hashrate across pools, schedule daily pool switches, track share difficulty records and adjust cooling, power, LEDs and LCD faces. RC17 targets hardware `N_MM1v1_X1` in the `MM319` family.
+NexusOS is community firmware for the Canaan Avalon Nano 3S. Its local dashboard lets you watch individual chips find shares, split hashrate across pools, schedule daily pool switches, track difficulty records and adjust cooling, power, LEDs and LCD faces. RC18 targets hardware `N_MM1v1_X1` in the `MM319` family.
 
 **Who earns the first shares?** Once connected to the internet, a fresh installation mines Bitcoin for the NexusOS maintainer on Nexus Pool until you save your own pool and worker. A factory reset restores that default. To receive payouts yourself, open **Pools**, enter your pool's host and port and your own payout address or worker, save, then verify accepted shares with your pool. You can change pools while the miner is hashing. The [pool routing guide](POOL-ROUTING-REVIEW.md) lists the exact default.
 
 [Releases](https://github.com/L0g1C3rr0r/NexusOS-Nano3S/releases) · [Installation and recovery](FLASHING-AND-RECOVERY.md) · [Wi-Fi setup](CONNECTIVITY-AND-UPDATES.md)
 
-![RC17 dashboard showing 6.40 TH/s in High mode, a five-minute hashrate chart and cooling readings](docs/images/dashboard-preview.png)
+![RC18 dashboard showing a five-minute hashrate chart, cooling readings and Share Pulse with two active pools](docs/images/dashboard-preview.png)
 
-The RC17 screenshots use example pools and simulated mining data.
+The dashboard screenshots use example pools and simulated mining data.
 
 ## What you can do with NexusOS
+
+**Watch individual chips find shares.** Share Pulse lights the chip that found a pool-confirmed share and traces its path to the pool. A single pool uses one lane. Split mining shows a lane for each active pool with its current chip assignments. [RC18 release notes](docs/release/rc18/notes.md)
 
 Starting with RC15, each configured pool receives the firmware revision (for example, `NexusOS/RC17`) in the standard Stratum client identifier. Miners running the same release send the same identifier. Split mining opens one connection per active pool.
 

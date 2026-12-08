@@ -321,6 +321,7 @@ typedef struct {
     uint32_t nonce_discarded;          /* nonces dropped on a full ring */
     uint32_t local_work[HBOARD_COUNT]; /* works sent since bring-up */
     uint8_t assigned_chips[MC_SPLIT_POOLS];
+    uint16_t chip_mask[MC_SPLIT_POOLS]; /* Nano 3S chip IDs assigned on board zero */
     uint32_t speed_window_s; /* monotonic second of last completed hardware speed window */
 } asic_chip_telem;
 

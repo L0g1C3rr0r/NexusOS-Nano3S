@@ -70,6 +70,30 @@ const results = {winner:2, status:'Saved High. 6.40 TH/s during its comparison.'
             await page.goto('https://nexus.test/dashboard.html');
             await page.waitForFunction(() => document.querySelector('#pool-phase').textContent === 'First share accepted');
             await page.evaluate(d => {
+                window.pulseFixture = {...d, pool_stats1:{active:1,chip_mask:4095,
+                    pulse_session:123,accepted:100,share_trail:4,local_ths_5m:6.4}};
+                NexusSharePulse.update(pulseFixture);
+            },sample);
+            assert.equal(await page.locator('.pulse-chip').count(),12);
+            assert.equal(await page.locator('.pulse-spark').count(),0);
+            await page.evaluate(()=>{
+                Object.assign(pulseFixture.pool_stats1,{accepted:102,share_trail:0x4a3});
+                NexusSharePulse.update(pulseFixture);
+                NexusSharePulse.update(pulseFixture);
+            });
+            assert.equal(await page.locator('.pulse-chip.latest').textContent(),'3');
+            assert.equal(await page.locator('.pulse-spark').count(),2);
+            await page.evaluate(()=>{
+                Object.assign(pulseFixture.pool_stats1,{chip_mask:63});
+                Object.assign(pulseFixture,{pool_mode:'split',percent1:50,percent2:50,
+                    pool_stats2:{active:1,chip_mask:4032,pulse_session:456,accepted:10,share_trail:12}});
+                NexusSharePulse.update(pulseFixture);
+            });
+            assert.equal(await page.locator('.pulse-lane').count(),2);
+            assert.equal(await page.locator('[data-slot="2"] .latest').textContent(),'12');
+            await page.evaluate(()=>NexusSharePulse.update(null));
+            assert.equal(await page.locator('.pulse-chip').count(),0);
+            await page.evaluate(d => {
                 // Move the browser clock only for recorded fixture samples.
                 const now = Date.now, end = now();
                 try {

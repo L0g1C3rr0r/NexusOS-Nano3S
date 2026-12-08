@@ -285,7 +285,10 @@ void asic_send_info(uint8_t ch)
     for (unsigned b=0; b<HBOARD_COUNT; b++)
         for (int chip=0; chip<g_bd[b].chips_n && chip<MINER_MAX_CHIPS; chip++) {
             unsigned owner=g_bd[b].owner[chip];
-            if (owner && owner<=MC_SPLIT_POOLS) ct.assigned_chips[owner-1]++;
+            if (owner && owner <= MC_SPLIT_POOLS) {
+                ct.assigned_chips[owner-1]++;
+                if (b == 0 && chip < 12) ct.chip_mask[owner-1] |= 1u << chip;
+            }
         }
     ct.speed_window_s       = g_speed_window_s;
     ct.tm.ghs_spd_mhs       = g_mhsspd;

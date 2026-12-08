@@ -87,6 +87,7 @@ void pool_rate_add(struct pool_rate_window *window, enum pool_rate_source source
 struct core_pool_stat {
     struct pool_rate_window rate;
     uint32_t acc;    /* accepted shares, count */
+    uint32_t share_trail; /* last eight accepted chip numbers, newest in low nibble */
     uint32_t rej;    /* rejected shares, count */
     double   dacc;   /* accepted difficulty */
     double   drej;   /* rejected difficulty */

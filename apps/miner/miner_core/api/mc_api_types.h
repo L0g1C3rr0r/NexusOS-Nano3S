@@ -60,6 +60,7 @@ typedef struct {
     uint32_t    remote_failures;
     uint32_t    block_height;
     int         config_slot, split_percent, assigned_chips; /* one-based slot */
+    unsigned    chip_mask, share_trail, pulse_session;
     int         stratum_active;
     const char *session_phase;
     uint32_t    share_age_s;

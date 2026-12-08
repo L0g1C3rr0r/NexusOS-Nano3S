@@ -278,6 +278,7 @@ static void on_submit_result(core_session_ctx *ctx, const sv1_event *ev, int pa)
         if (ev->submit_accepted) {
             pool_rate_add(&g_pool_st[pa].rate, POOL_ACCEPTED, now_s(), assigned);
             g_pool_st[pa].acc++;
+            g_pool_st[pa].share_trail = (g_pool_st[pa].share_trail << 4) | ev->submit_chip;
             g_pool_st[pa].dacc += d;
             g_pool_st[pa].lsdiff = d;
             g_pool_st[pa].ltime  = (uint32_t)now;
@@ -637,6 +638,7 @@ static void *split_worker(void *arg)
             pthread_mutex_lock(&g_stats_lock);
             g_pool_st[split_index].wdiff = 0;
             g_pool_st[split_index].session_best = 0;
+            g_pool_st[split_index].share_trail = 0;
             g_pool_st[split_index].session_start_ms = ctx.start_ms;
             pthread_mutex_unlock(&g_stats_lock);
             lane->transport=&transport;
@@ -772,6 +774,7 @@ void pool_session_once(pool_set *ps, mc_pipeline *pipe)
     uint64_t session_start_ms = now_ms();
     g_pool_st[idx].wdiff = 0;
     g_pool_st[idx].session_best = 0;
+    g_pool_st[idx].share_trail = 0;
     g_pool_st[idx].session_start_ms = session_start_ms;
     pthread_mutex_unlock(&g_stats_lock);
     publish_active_pool(idx);

@@ -292,7 +292,7 @@ size_t mc_api_pools(const mc_api_stats *s, char *buf, size_t cap)
         char               shost[MC_API_POOL_URL_CAP] = "";
         if (p->stratum_active)
             pool_host(p->url, shost, sizeof shost);
-        char session[384] = "";
+        char session[512] = "";
         if (p->stratum_active && p->session_phase)
             snprintf(session, sizeof session, ",\"Session Phase\":\"%s\",\"Share Age\":%u",
                     p->session_phase, p->share_age_s);
@@ -300,6 +300,12 @@ size_t mc_api_pools(const mc_api_stats *s, char *buf, size_t cap)
             size_t used=strlen(session);
             snprintf(session+used,sizeof session-used,",\"Config Slot\":%d,\"Split Percent\":%d,\"Assigned Chips\":%d",
                     p->config_slot,p->split_percent,p->assigned_chips);
+        }
+        if (p->stratum_active) {
+            size_t used = strlen(session);
+            snprintf(session + used, sizeof session - used,
+                    ",\"Chip Mask\":%u,\"Share Trail\":%u,\"Pulse Session\":%u",
+                    p->chip_mask, p->share_trail, p->pulse_session);
         }
         if (p->session_best > 0) {
             size_t used = strlen(session);

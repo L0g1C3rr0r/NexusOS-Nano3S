@@ -26,6 +26,11 @@ static void pool_flat(jwriter *w, int n, const mc_pool_view *p)
         jw_kv_fmt(w,"chips","%d",p->chips);
         jw_kv_fmt(w,"accepted","%u",p->accepted);
         jw_kv_fmt(w,"rejected","%u",p->rejected);
+        if (p->active) {
+            jw_kv_fmt(w, "chip_mask", "%u", p->chip_mask);
+            jw_kv_fmt(w, "share_trail", "%u", p->share_trail);
+            jw_kv_fmt(w, "pulse_session", "%u", p->pulse_session);
+        }
         if (p->session_best > 0) jw_kv_fmt(w, "session_best", "%.17g", p->session_best);
         if (p->has_local_rate)
             jw_kv_fmt(w, "local_ths_5m", "%.10g", p->local_ths_5m);

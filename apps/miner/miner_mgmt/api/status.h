@@ -24,6 +24,7 @@ typedef struct {
     const char *ticker, *coin;
     int known, active, dead, chips, has_share;
     unsigned accepted, rejected, share_age;
+    unsigned chip_mask, share_trail, pulse_session;
     int has_accepted_rate, has_local_rate;
     double accepted_ths_5m, local_ths_5m, share_difficulty, session_best;
 } mc_pool_view;

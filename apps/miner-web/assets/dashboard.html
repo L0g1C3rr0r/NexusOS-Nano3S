@@ -39,6 +39,15 @@ canvas {width:100%;display:block}.chartwrap {height:auto}.chartwrap canvas {heig
 .warning {color:#ffd390}.brand {text-decoration:none}.bar{height:auto;min-height:58px}.tools a {text-decoration:none}
 @media(max-width:640px){.bar{padding:10px 0;gap:8px;flex-wrap:wrap}.topmeta{flex-wrap:wrap;gap:6px}.tools{gap:10px}.legend,.caption{overflow-wrap:anywhere}}
 .pool-list{display:grid;margin:12px 0}.pool-line{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.8fr) minmax(0,1.2fr) minmax(0,1fr);align-items:center;border-top:1px solid #2c3540;padding:10px 0;gap:12px}.pool-line strong,.pool-line small{display:block;overflow-wrap:anywhere}.pool-line small{color:#a8b9cd}.pool-line .live{color:#7ce5da}@media(max-width:640px){.pool-line{grid-template-columns:minmax(0,1.6fr) 1fr;gap:6px}.pool-line .shares{grid-column:auto}}
+.pulse-section{border-top:1px solid var(--line);padding:18px 0}.pulse-lane{--signal:var(--aqua);padding:10px 0}.pulse-lane[data-slot="2"]{--signal:#f6bd78}.pulse-lane[data-slot="3"]{--signal:#afa2f4}.pulse-lane[data-slot="4"]{--signal:#92c9ff}
+.pulse-head,.pulse-foot{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}.pulse-head b{color:var(--signal)}.pulse-head small{color:var(--muted);margin-left:8px}
+.pulse-track{position:relative;display:flex;align-items:flex-end;gap:clamp(2px,1vw,10px);padding:8px 18px 10px 0;color:var(--signal)}
+.pulse-chip{position:relative;flex:0 1 38px;min-width:0;text-align:center;line-height:clamp(20px,3.5vw,32px);font-family:var(--mono);font-size:clamp(10px,1.8vw,14px);border:1px solid currentColor;background:#132329;border-radius:3px}
+.pulse-chip:after{content:"";position:absolute;top:100%;left:50%;height:10px;border-left:1px solid currentColor;opacity:.45}
+.pulse-wire{position:absolute;bottom:0;right:5px;left:min(18px,2%);border-top:1px solid var(--signal);opacity:.55}
+.pulse-wire:after{content:"";position:absolute;right:-5px;top:-5px;width:8px;height:8px;border:1px solid var(--signal);border-radius:50%;background:var(--bg)}
+.pulse-spark{position:absolute;bottom:-3px;left:0;width:7px;height:7px;border-radius:50%;background:var(--signal);box-shadow:0 0 9px var(--signal);pointer-events:none;opacity:0}
+.pulse-foot{margin-top:9px;font:12px var(--mono);color:var(--muted)}.pulse-chip.latest{font-weight:bold;color:var(--text);border-color:var(--signal);box-shadow:inset 0 -2px var(--signal)}
 </style></head>
 <body>
 <header><div class="wrap bar">
@@ -66,6 +75,7 @@ canvas {width:100%;display:block}.chartwrap {height:auto}.chartwrap canvas {heig
 <div class="fan card-fan"><div class="row"><span>Fan duty</span><b id="fan-duty">—</b></div><div class="gauge"><i id="fan-bar"></i></div>
 <span class="caption"><b class="card-current-fan-text">—</b> <span class="card-sub-fan-text">RPM</span></span></div>
 <p class="warning" id="cool-warning" role="status"></p></section></div>
+<section class="pulse-section" aria-labelledby="pulse-heading"><h2 id="pulse-heading">Share Pulse</h2><p class="caption" id="pulse-empty">Waiting for chip assignments</p><div id="pulse-lanes"></div></section>
 <section class="pool" id="pool-session"><div class="sectionhead"><h2>Mining pools</h2><span class="card-head-sub-title">Pool <span>—</span></span></div>
 <p class="caption">Lifetime best difficulty · <strong id="lifetime-best">—</strong></p>
 <div class="pool-list" id="pool-list"></div><div class="poolgrid" id="pool-summary"><div><div class="pool-name" id="pool-phase">Waiting for pool data</div><div class="endpoint card-pool-address-text">—</div><div class="endpoint card-pool-worker-text">—</div></div>
@@ -86,6 +96,7 @@ canvas {width:100%;display:block}.chartwrap {height:auto}.chartwrap canvas {heig
 </main><div class="mask"></div><div class="loading" role="status">Restarting miner…</div>
 </body>
 <script src="performance.js"></script>
+<script src="share-pulse.js"></script>
 <script src="github-updates.js"></script>
 <script>
     function $(element) {
@@ -198,6 +209,7 @@ canvas {width:100%;display:block}.chartwrap {height:auto}.chartwrap canvas {heig
     }
     function dashboardCallback(req) {
         renderPoolList(req);
+        NexusSharePulse.update(req);
         $(".chip-temp").textContent = req?.chip_temp_c || "—";
         $(".board-temp").textContent = req?.board_temp_c || "—";
         $(".asic-target").textContent = req?.target_c || "—";

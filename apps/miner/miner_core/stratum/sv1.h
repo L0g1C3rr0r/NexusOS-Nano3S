@@ -80,6 +80,7 @@ typedef enum {
 typedef struct {
     sv1_event_type type;
     double         submit_difficulty; /* assigned difficulty captured before sending */
+    unsigned       submit_chip; /* one-based Nano chip, zero when unattributed */
     int            submit_accepted; /* SUBMIT_RESULT */
     int            submit_id;       /* 0 if absent; also UNTRACKED */
     int            submit_lost;     /* matched by id only */
@@ -121,7 +122,7 @@ typedef struct {
 } sv1_client;
 
 uint32_t sv1_clear_inflight(sv1_client *c, double *diff);
-void     sv1_inflight_set_diff(int id, double diff);
+void     sv1_inflight_set_share(int id, double diff, unsigned chip);
 void     sv1_init(sv1_client *c);
 void     sv1_free(sv1_client *c);
 char    *sv1_build_configure(sv1_client *c);

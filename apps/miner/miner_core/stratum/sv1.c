@@ -35,6 +35,7 @@ static struct {
     unsigned owner;
     uint64_t at;
     double   diff;
+    unsigned chip;
 } g_inflight[SV1_INFLIGHT_MAX];
 static uint32_t g_inflight_n;                 /* used g_inflight slots, count */
 static uint32_t g_inflight_stale;             /* submits expired or evicted unanswered, count */
@@ -90,6 +91,7 @@ static void inflight_add(int id, unsigned owner)
     g_inflight[slot].id   = id;
     g_inflight[slot].at   = now;
     g_inflight[slot].diff = 0;
+    g_inflight[slot].chip = 0;
     g_inflight_n++;
     pthread_mutex_unlock(&g_inflight_lock);
 }
@@ -115,14 +117,15 @@ static int id_issued(int id)
     return id > 0 && id <= hi;
 }
 
-static int inflight_claim(int id, unsigned owner, double *difficulty)
+static int inflight_claim(int id, unsigned owner, sv1_event *event)
 {
     int found = 0;
     pthread_mutex_lock(&g_inflight_lock);
     prune_locked(mono_ms());
     for (int i = 0; id && i < SV1_INFLIGHT_MAX; i++)
         if (g_inflight[i].id == id && g_inflight[i].owner == owner) {
-            *difficulty = g_inflight[i].diff;
+            event->submit_difficulty = g_inflight[i].diff;
+            event->submit_chip = g_inflight[i].chip;
             g_inflight[i].id = 0;
             g_inflight_n--;
             found = 1;
@@ -161,12 +164,13 @@ uint32_t sv1_clear_inflight(sv1_client *c, double *diff)
     return cleared;
 }
 
-void sv1_inflight_set_diff(int id, double diff)
+void sv1_inflight_set_share(int id, double diff, unsigned chip)
 {
     pthread_mutex_lock(&g_inflight_lock);
     for (int i = 0; id && i < SV1_INFLIGHT_MAX; i++)
         if (g_inflight[i].id == id) {
             g_inflight[i].diff = diff;
+            g_inflight[i].chip = chip;
             break;
         }
     pthread_mutex_unlock(&g_inflight_lock);
@@ -458,6 +462,7 @@ int sv1_feed_line(sv1_client *c, const char *line, sv1_event *ev)
 {
     ev->type            = SV1_EV_NONE;
     ev->submit_difficulty = 0;
+    ev->submit_chip = 0;
     ev->submit_accepted = 0;
     ev->submit_lost     = 0;
     ev->submit_id       = 0;
@@ -579,7 +584,7 @@ int sv1_feed_line(sv1_client *c, const char *line, sv1_event *ev)
         int own_req   = ev->submit_id &&
                 (ev->submit_id == c->id_configure || ev->submit_id == c->id_subscribe ||
                         ev->submit_id == c->id_authorize || ev->submit_id == c->id_xnsub);
-        int claimed = !own_req && inflight_claim(ev->submit_id, c->owner, &ev->submit_difficulty);
+        int claimed = !own_req && inflight_claim(ev->submit_id, c->owner, ev);
         if (own_req) {
             ev->type = SV1_EV_NONE;
         } else if (claimed ||

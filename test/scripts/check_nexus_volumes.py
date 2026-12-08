@@ -59,7 +59,7 @@ def main(path, revision=None, runtime_reference=None):
         slots = usb_contents(usb.read())
     assets = {f"/usr/share/miner-web/www/{name}": (SDK/"apps/miner-web/assets"/name).read_bytes()
               for name in ("setup.html", "controls.html", "nexus-logo.png", "nexus.css", "dashboard.html", "upgrade.html",
-                           "pools.html", "qr_login.html", "login.html", "performance.js")}
+                           "pools.html", "qr_login.html", "login.html", "performance.js", "share-pulse.js")}
     defaults = {name: (SEED/name).read_bytes() for name in ("pools.conf","systemcfg.ini","wpa_supplicant.conf")}
     runtime_files = {}
     checked_runtime = set()
