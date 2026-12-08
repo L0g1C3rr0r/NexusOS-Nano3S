@@ -925,7 +925,8 @@ int main(void)
                   "\"Stratum URL\":\"btc.f2pool.com\",\"Stratum Difficulty\":0.00000000,"
                   "\"Has Vmask\":true,\"Has GBT\":false,\"Best Share\":0,"
                   "\"Pool Rejected%\":0.0000,\"Pool Stale%\":0.0000,\"Bad Work\":0,"
-                  "\"Current Block Height\":0,\"Current Block Version\":0}],\"id\":1}"),
+                  "\"Current Block Height\":0,\"Current Block Version\":0,"
+                  "\"Chip Mask\":0,\"Share Trail\":0,\"Pulse Session\":0}],\"id\":1}"),
             "pools wire form byte-identical for a metacharacter-free pool");
     {
         mc_api_stats e = fixed_stats();

@@ -29,7 +29,7 @@
 
 #if defined(BOARD_X3_H)
 #define WANT_ASIC_TELEM_SZ  40u
-#define WANT_CHIP_TELEM_SZ  2204u
+#define WANT_CHIP_TELEM_SZ  2212u
 #define WANT_LOCAL_WORK_OFF 2188u
 #define WANT_HASH_SN_OFF    204u
 #define WANT_PERIPH_SZ      556u
@@ -38,7 +38,7 @@
 #define WANT_FILTERMESH_OFF 184u
 #elif defined(BOARD_NANO3S_H)
 #define WANT_ASIC_TELEM_SZ  36u
-#define WANT_CHIP_TELEM_SZ  360u
+#define WANT_CHIP_TELEM_SZ  368u
 #define WANT_LOCAL_WORK_OFF 348u
 #define WANT_HASH_SN_OFF    192u
 #define WANT_PERIPH_SZ      504u
@@ -330,8 +330,7 @@ int main(void)
     CHECK(sizeof(asic_telem) == WANT_ASIC_TELEM_SZ,
             "base ASIC telemetry is 36 bytes with 1 fan and 40 bytes with 3 fans");
     CHECK(sizeof(asic_chip_telem) == WANT_CHIP_TELEM_SZ,
-            "full ASIC heartbeat is 360 bytes on nano3s and 2204 bytes on x3; "
-            "it carries no ASIC error mask");
+            "full ASIC heartbeat includes four 16-bit pool chip masks");
     CHECK(offsetof(asic_chip_telem, local_work) == WANT_LOCAL_WORK_OFF,
             "local_work is the tail field, at offset 348 on nano3s and 2188 on x3");
     CHECK(offsetof(mm_periph, hash_sn) == WANT_HASH_SN_OFF,
