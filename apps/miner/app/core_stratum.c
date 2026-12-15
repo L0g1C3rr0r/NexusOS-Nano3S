@@ -648,7 +648,7 @@ static void *split_worker(void *arg)
             lane->sender.sv1.owner=reader.owner;
             pthread_mutex_unlock(&g_stratum.lock);
             if (!stopping)
-                stratum_run(&reader,&transport,lane->config.user,lane->config.pass,
+                stratum_run_pool(url,lane->config.percent,&reader,&transport,lane->config.user,lane->config.pass,
                         POOL_USER_AGENT,on_sv1_event,&ctx);
             pthread_mutex_lock(&g_stratum.lock);
             lane->transport=NULL;
@@ -800,7 +800,7 @@ void pool_session_once(pool_set *ps, mc_pipeline *pipe)
     core_session_ctx ctx     = { .pipe = pipe, .user = p->user, .start_ms = session_start_ms };
     int              end     = STRATUM_END_STOPPED;
     if (!outranked) {
-        end = stratum_run(&sv1, &t, p->user, p->pass, POOL_USER_AGENT, on_sv1_event, &ctx);
+        end = stratum_run_pool(purl, 100, &sv1, &t, p->user, p->pass, POOL_USER_AGENT, on_sv1_event, &ctx);
     } else {
         pthread_mutex_lock(&g_stratum.lock);
         g_stratum.user_drop = 1;

@@ -200,7 +200,7 @@ void sv1_init(sv1_client *c)
     c->next_id = 1;
 }
 
-static void free_job(sv1_job *j)
+void stratum_free_job(sv1_job *j)
 {
     free(j->prevhash);
     free(j->coinb1);
@@ -212,7 +212,7 @@ static void free_job(sv1_job *j)
 
 void sv1_free(sv1_client *c)
 {
-    free_job(&c->job);
+    stratum_free_job(&c->job);
     c->has_job = 0;
 }
 
@@ -399,20 +399,29 @@ static int parse_notify(sv1_client *c, const json_value *params)
     nj.clean_jobs = json_bool(json_array_get(params, 8));
 
     if (!nj.prevhash || !nj.coinb1 || !nj.coinb2) {
-        free_job(&nj);
+        stratum_free_job(&nj);
         return -1;
     }
     for (size_t i = 0; i < m; i++)
         if (!nj.merkle[i]) {
-            free_job(&nj);
+            stratum_free_job(&nj);
             return -1;
         }
 
+    stratum_activate_job(c,&nj);
+    return 0;
+}
+
+/* Take ownership of a fully validated job from either wire protocol. */
+void stratum_activate_job(sv1_client *c, sv1_job *job)
+{
+    sv1_job nj = *job;
+    memset(job,0,sizeof *job);
     if (c->prev_hash[0] && strcmp(c->prev_hash, nj.prevhash) != 0)
         nj.clean_jobs = 1;
     copy_fixed(c->prev_hash, sizeof c->prev_hash, nj.prevhash);
 
-    free_job(&c->job);
+    stratum_free_job(&c->job);
     c->job = nj;
 
     if (c->next_diff > 0) {
@@ -423,7 +432,6 @@ static int parse_notify(sv1_client *c, const json_value *params)
     c->has_job = 1;
     if (c->state >= SV1_AUTHORIZED)
         c->state = SV1_MINING;
-    return 0;
 }
 
 static void capture_error(sv1_client *c, sv1_event *ev, const json_value *error)

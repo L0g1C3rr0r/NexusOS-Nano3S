@@ -1,0 +1,43 @@
+# Stratum V2 in RC19
+
+RC19 adds experimental support for authenticated Stratum V2 extended mining channels. Existing RC18 pool entries stay on V1. V1 is also the default for empty slots.
+
+## Set up a mixed split
+
+1. Open **Mining pools** and select **Split mining**.
+2. Select **Stratum V2 · Noise** in the BTC row. Paste the full pool URL into **Pool address**, or enter the host, port and Base58Check authority public key separately. Obtain the key directly from the pool operator over a trusted channel. The full URL format is `stratum2+tcp://host:port/authority-public-key`.
+3. Enter the worker, set the coin ticker to BTC for an unrecognized endpoint, and allocate 50%. The miner authenticates the pool before sending the worker. V2 sends no V1 password.
+4. Select **Stratum V1** in the BCH row. Enter the V1 host, port, worker and password. Set the ticker to BCH and allocate the other 50%.
+5. Save the profile or schedule a daily switch. Check both rows on the dashboard for new accepted shares. Protocol labels show the configured connection type. A label alone does not prove a connection or an accepted share.
+
+Use up to four rows totaling 100%. The percentage controls chip allocation. Actual accepted hashrate varies with share timing. In **Primary and backup** mode, set the protocol for each endpoint independently. A V2 connection never retries in plaintext on the same entry. A separately configured V1 backup can still take over.
+
+## Compatibility and troubleshooting
+
+- Use a V2 mining port that accepts extended channels with version rolling. RC19 does not implement standard-only channels, job declaration or template distribution.
+- An accurate clock is required to verify the pool certificate. After a cold start allow time for network time synchronization. For persistent handshake errors, check port, key, clock and access to the endpoint.
+- If a pool rotates its authority, verify the new public key independently and update saved profiles and schedules. Never enter a private key or wallet seed.
+- V2 allocates a separate encrypted connection per active slot. Each channel advertises its fraction of a nominal 6 TH/s for initial difficulty selection. The pool assigns the actual target.
+- The miner accepts 4–16 bytes of rolling extranonce, up to 16 bytes of prefix, up to 32 merkle branches, and 16 KiB per incoming frame. The existing ASIC job size limits also apply. Unsupported messages or ambiguous acknowledgments close the session.
+- Before downgrading to RC18, save V1 endpoints for each profile and replace any scheduled V2 entries.
+
+## Verification
+
+From the repository root, with a Linux compiler, CMake, OpenSSL development headers and Python with `cryptography` installed, run the following commands.
+
+```sh
+cmake -S apps/miner/miner_core/tests -B build-sv2
+cmake --build build-sv2 --target test_sv2
+ctest --test-dir build-sv2 -R '^sv2$' --output-on-failure
+python3 apps/miner/miner_core/tests/test_sv2_interop.py build-sv2/test_sv2
+```
+
+The loopback fixture uses a synthetic authority. It exercises simultaneous V1 and V2 connections, checks block header construction and share encoding, verifies pool and chip attribution, and rejects expired or invalid certificates, altered ciphertext, unexpected channels and malformed jobs. It does not submit to a live pool.
+
+For a hardware trial, keep a known working V1 profile available. Verify a new V2 job, fresh pool-side acceptances on both lanes, a reconnect, a target change, and a reboot with the saved split. Test backup takeover and a scheduled switch before public release.
+
+## Implementation references
+
+- [Stratum V2 protocol security](https://github.com/stratum-mining/sv2-spec/blob/main/04-Protocol-Security.md) and [mining protocol](https://github.com/stratum-mining/sv2-spec/blob/main/05-Mining-Protocol.md)
+- [Bitcoin Core libsecp256k1 v0.7.1](https://github.com/bitcoin-core/secp256k1/tree/1a53f4961f337b4d166c25fce72ef0dc88806618) supplies ElligatorSwift and BIP340. The offline archive in `apps/miner` contains the upstream `src`, `include` and `COPYING` trees. CMake checks its SHA-256 before extraction. The MIT notice is also included in [the source tree](licenses/secp256k1.txt).
+- OpenSSL provides ChaCha20-Poly1305, HMAC and the random byte generator.

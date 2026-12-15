@@ -80,7 +80,7 @@ body.nexus {
 .nx-panel *, .nx-auth *, .nx-settings * { box-sizing: border-box; }
 .nx-panel h2, .nx-settings h2 { margin: 0 0 8px; font-size: 18px; }
 .nx-panel p, .nx-auth p, .nx-settings p, .qrcode-tip { color: var(--secondary); }
-.nx-panel input, .nx-settings :is(input,select), .nx-auth input {
+.nx-panel input, .nx-panel form[name=cgpoolform] select, .nx-settings :is(input,select), .nx-auth input {
     display: block; width: 100%; padding: 11px 13px; border: 1px solid #395068;
     border-radius: 8px; background: var(--field); color: var(--text); font: inherit;
 }
@@ -103,7 +103,11 @@ body.nexus {
 .pool-panel + .pool-panel { border-top: 1px solid var(--line); padding-top: 20px; margin-top: 20px; }
 .pool-panel-input { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 12px; }
 .pool-panel-input label { margin: 0; font-size: 14px; color: var(--secondary); }
-.pool-panel-input input { margin-top: 6px; }
+.pool-panel-input input, .pool-panel-input select { margin-top: 6px; }
+.pool-panel-input .authority { grid-column: 1/-1; }
+.pool-panel-input .authority small { display: block; margin-top: 5px; }
+.pool-panel-input .authority input { font-family: monospace; }
+.pool-panel-input > label { min-width: 0; }
 .nx-settings .panel { margin-top: 18px; }
 .nx-settings input[type=color] { height: 44px; padding: 4px; }
 .nx-settings button, .nx-auth button[type=submit] { margin: 14px 4px 0 0; }

@@ -13,6 +13,9 @@
 
 #include "stratum_net.h"
 #include "osif.h"
+#ifdef NEXUS_SV2
+#include "sv2.h"
+#endif
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -31,6 +34,9 @@
 #include <netinet/in.h>
 
 typedef struct {
+#ifdef NEXUS_SV2
+    sv2_session *v2;
+#endif
     int             fd;
     char            rx[STRATUM_LINE_MAX];
     size_t          rx_len;
@@ -171,6 +177,17 @@ int stratum_parse_url(const char *url, char *host, size_t host_cap, int *port)
     if (hlen>2 && *p=='[' && p[hlen-1]==']') { p++; hlen-=2; }
     memcpy(host, p, hlen);
     host[hlen] = '\0';
+    size_t digits = strspn(colon+1, "0123456789");
+    if (!digits || digits > 5) return -1;
+    const char *tail = colon + 1 + digits;
+#ifdef NEXUS_SV2
+    if (!strncmp(url, SV2_SCHEME, sizeof SV2_SCHEME-1)) {
+        uint8_t pin[32];
+        if (*tail != '/' || !sv2_authority(tail+1,pin)) return -1;
+    } else
+#endif
+    if (*tail || !strncasecmp(url,"stratum2+",9) || !strncasecmp(url,"stratum2://",11) ||
+        !strncasecmp(url,"sv2:",4)) return -1;
     int pt     = atoi(colon + 1);
     if (pt <= 0 || pt > 65535)
         return -1;
@@ -378,6 +395,27 @@ int stratum_tcp_connect(stratum_transport *t, const char *host, int port)
     return 0;
 }
 
+#ifdef NEXUS_SV2
+static int send_v2(void *handle, const char *line)
+{
+    tcp_io *io = handle;
+    return sv2_submit(io->v2, line);
+}
+
+int stratum_run_pool(const char *url, int percent, sv1_client *c, stratum_transport *t, const char *user,
+        const char *pass, const char *agent, stratum_on_event callback, void *ctx)
+{
+    if (strncmp(url, SV2_SCHEME, sizeof SV2_SCHEME-1))
+        return stratum_run(c,t,user,pass,agent,callback,ctx);
+
+    tcp_io *io = t->io;
+    io->v2 = sv2_new(io->fd);
+    if (!io->v2) return STRATUM_END_ERROR;
+    t->send_line = send_v2;
+    return sv2_run(io->v2,url,percent,c,user,agent,callback,ctx);
+}
+#endif
+
 void stratum_tcp_close(stratum_transport *t)
 {
     if (!t || !t->io)
@@ -385,6 +423,9 @@ void stratum_tcp_close(stratum_transport *t)
     tcp_io *io = t->io;
     if (io->fd >= 0)
         close(io->fd);
+#ifdef NEXUS_SV2
+    sv2_destroy(io->v2);
+#endif
     pthread_mutex_destroy(&io->tx_lock);
     free(io);
     t->io = NULL;

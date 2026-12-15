@@ -158,12 +158,15 @@ const results = {winner:2, status:'Saved High. 6.40 TH/s during its comparison.'
             assert.match(await pools.innerText(),/10%[\s\S]*1 chip\b/);
             if (shotDir) await pools.screenshot({path:path.join(shotDir,'Split-pools-'+width+'.png')});
             await page.evaluate(d=>renderPoolList({...d,pool_mode:'split',
-                pool1:'stratum+tcp://solo-btc.example:3333',pool2:'stratum+tcp://solo-bch.example:4444',
+                pool1:'stratum2+tcp://solo-btc.example:5555/testkey',pool2:'stratum+tcp://solo-bch.example:4444',
                 percent1:50,percent2:50,
                 pool_stats1:{active:1,chips:6,local_ths_5m:3.11,accepted_ths_5m:2.98,share_difficulty:8192,accepted:41,rejected:0,share_age:11},
                 pool_stats2:{active:1,chips:6,local_ths_5m:3.03,accepted_ths_5m:3.16,share_difficulty:4096,accepted:83,rejected:1,share_age:3}
             }),sample);
             const btc=pools.locator('.pool-line').nth(0), bch=pools.locator('.pool-line').nth(1);
+            assert.match(await btc.innerText(),/V2 · Noise · solo-btc.example:5555/);
+            assert.doesNotMatch(await btc.innerText(),/testkey/);
+            assert.match(await bch.innerText(),/V1 · solo-bch/);
             assert.match(await btc.innerText(),/3.11 TH\/s/);
             assert.match(await btc.innerText(),/Pool accepted · 2.98 TH\/s/);
             assert.match(await bch.innerText(),/Share difficulty · 4,096/);
@@ -203,9 +206,15 @@ const results = {winner:2, status:'Saved High. 6.40 TH/s during its comparison.'
             await page.locator('[name=worker2]').fill('second.worker');
             await page.locator('[name=passwd2]').fill('x');
             await page.locator('[name=percent2]').fill('25');
+            await page.locator('[name=protocol2]').selectOption('v2');
+            assert.ok(await page.locator('[name=passwd2]').isHidden());
+            await page.locator('[name=authority2]').fill('9bZBweHhn6px2Quf1hADVUTrWxX65vtRBweWHP66kfkKGFTQRHs');
+            assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth + 1));
+            if (shotDir) await page.locator('form[name=cgpoolform]').screenshot({path:path.join(shotDir,'Mixed-'+width+'.png')});
             await page.locator('#schedule-time').fill('20:00');
             await page.locator('#schedule-save').click();
             await page.getByRole('button',{name:'Remove 20:00 switch'}).waitFor();
+            const savedRule=scheduled;
             assert.equal(scheduled.get('at'),'20:00');
             assert.equal(scheduled.get('percent2'),'25');
             assert.equal(scheduled.get('percent4'),'75');
@@ -215,6 +224,12 @@ const results = {winner:2, status:'Saved High. 6.40 TH/s during its comparison.'
             await page.getByRole('button',{name:'Save pools'}).click();
             await page.waitForFunction(()=>document.querySelector('.pool-result').textContent==='Saved');
             assert.equal(posted.get('mode'),'split');
+            for (const data of [posted,savedRule]) {
+                assert.equal(data.get('protocol2'),'v2');
+                assert.equal(data.get('protocol4'),'v1');
+                assert.equal(data.get('authority2'),'9bZBweHhn6px2Quf1hADVUTrWxX65vtRBweWHP66kfkKGFTQRHs');
+                assert.equal(data.has('passwd2'),false);
+            }
             assert.equal(posted.get('pool2'),'split2.example');
             assert.equal(posted.get('port2'),'3333');
             assert.equal(posted.get('percent4'),'75'); assert.equal(posted.get('percent2'),'25');

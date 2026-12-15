@@ -85,4 +85,11 @@ int         stratum_tcp_connect(stratum_transport *t, const char *host, int port
 void        stratum_tcp_close(stratum_transport *t);
 void        stratum_tcp_shutdown(stratum_transport *t);
 
+#ifdef NEXUS_SV2
+int stratum_run_pool(const char *url, int percent, sv1_client *c, stratum_transport *t, const char *user,
+        const char *pass, const char *agent, stratum_on_event callback, void *ctx);
+#else
+/* Legacy test transports without the crypto backend. */
+#define stratum_run_pool(url, percent, ...) stratum_run(__VA_ARGS__)
+#endif
 #endif /* STRATUM_NET_H */

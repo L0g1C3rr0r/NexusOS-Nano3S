@@ -33,6 +33,18 @@ int main(void)
     int      n = web_pools_from_form(body, &ps);
     assert(n == 3);
     pool_set parsed;
+    const char mixed[] = "mode=split&pool1=a&port1=3333&worker1=btc&passwd1=abc&percent1=50"
+        "&pool2=b&port2=5555&worker2=other&protocol2=v2&percent2=50&authority2=9bZBweHhn6px2Quf1hADVUTrWxX65vtRBweWHP66kfkKGFTQRHs";
+    assert(web_pools_from_form(mixed,&parsed)==2);
+    assert(parsed.split && !strcmp(parsed.pools[0].url,"stratum+tcp://a:3333"));
+    assert(!strcmp(parsed.pools[1].url,"stratum2+tcp://b:5555/9bZBweHhn6px2Quf1hADVUTrWxX65vtRBweWHP66kfkKGFTQRHs"));
+    assert(!strcmp(parsed.pools[1].pass,"x"));
+    char invalid[sizeof mixed];
+    strcpy(invalid,mixed);
+    invalid[sizeof invalid-2]='P';
+    assert(web_pools_from_form(invalid,&parsed)<0);
+    assert(web_pools_from_form("pool1=a&port1=3333&worker1=a&protocol1=v2",&parsed)<0);
+    assert(web_pools_from_form("pool1=a&port1=3333&worker1=a&protocol1=v3",&parsed)<0);
     assert(web_pools_from_form("pool1=pool.example&port1=3333&worker1=w&passwd1=x",&parsed)==1);
     assert(!strcmp(parsed.pools[0].url,"stratum+tcp://pool.example:3333"));
     assert(web_pools_from_form("pool1=%5B%3A%3A1%5D%3A4444%23xnsub&port1=&worker1=w&passwd1=x",&parsed)==1);

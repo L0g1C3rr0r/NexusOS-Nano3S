@@ -145,6 +145,15 @@ target_compile_definitions(test_stratum_net PRIVATE STRATUM_FIXTURES_DIR="${FIXT
 target_link_libraries(test_stratum_net PRIVATE pthread)
 add_test(NAME stratum_net COMMAND test_stratum_net)
 
+find_package(OpenSSL REQUIRED)
+set(M "${CORE_DIR}/..")
+include("${M}/sv2.cmake")
+add_executable(test_sv2 test_sv2.c ${CORE_DIR}/work.c ${STRATUM_DIR}/stratum_net.c ${STRATUM_DIR}/sv1.c
+    ${JSON_DIR}/jread.c ${M}/common/sha/sha256.c)
+target_include_directories(test_sv2 PRIVATE ${CORE_DIR} ${M}/common/sha ${STRATUM_DIR} ${JSON_DIR} ${M}/osif)
+nexus_sv2(test_sv2)
+add_test(NAME sv2 COMMAND test_sv2)
+
 add_executable(test_driver_avalon test_driver_avalon.c ${CORE_DIR}/driver_avalon.c
     ${CORE_DIR}/avalon_gen.c ${CORE_DIR}/work.c ${CORE_DIR}/../common/sha/sha256.c)
 target_include_directories(test_driver_avalon PRIVATE

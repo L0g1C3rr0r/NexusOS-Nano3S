@@ -101,11 +101,11 @@ add_executable(test_logexport test_logexport.c ${COMMON_DIR}/sha/sha256.c)
 target_include_directories(test_logexport PRIVATE ${WEB_DIR} ${COMMON_DIR}/sha ${COMMON_DIR}/proto)
 add_test(NAME logexport COMMAND test_logexport)
 
-add_executable(test_webform test_webform.c ${WEB_DIR}/webform.c ${POOL_DIR}/pool.c)
+add_executable(test_webform test_webform.c ${COMMON_DIR}/sha/sha256.c ${WEB_DIR}/webform.c ${POOL_DIR}/pool.c)
 target_include_directories(test_webform PRIVATE ${WEB_DIR} ${POOL_DIR})
 add_test(NAME webform COMMAND test_webform)
 
-add_executable(test_poolsave test_poolsave.c
+add_executable(test_poolsave test_poolsave.c ${COMMON_DIR}/sha/sha256.c
     ${WEB_DIR}/webform.c ${POOL_DIR}/pool.c ${POOL_DIR}/pool_config.c
     ${COMMON_DIR}/json/jread.c ${COMMON_DIR}/json/jwrite.c)
 target_include_directories(test_poolsave PRIVATE

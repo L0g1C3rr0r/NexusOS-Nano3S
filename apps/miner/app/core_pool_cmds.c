@@ -275,7 +275,7 @@ static int pool_probe(const struct core_pool_pub *p)
         return 0;
     sv1_init(&sv1);
     g_trace_quiet = 1;
-    stratum_run(&sv1, &t, p->user, p->pass, POOL_USER_AGENT, probe_event, &up);
+    stratum_run_pool(url, 100, &sv1, &t, p->user, p->pass, POOL_USER_AGENT, probe_event, &up);
     g_trace_quiet = 0;
     sv1_free(&sv1);
     stratum_tcp_close(&t);

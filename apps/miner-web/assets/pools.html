@@ -45,44 +45,52 @@
                     <section class="pool-panel pool-panel1">
                         <h2>Primary pool</h2>
                         <div class="pool-panel-input">
+                            <label>Protocol<select name="protocol1" onchange="changeMode()"><option value="v1">Stratum V1</option><option value="v2">Stratum V2 · Noise</option></select></label>
                             <label>Pool address<input class="input-item input-url" name="pool1" type="text" placeholder="pool.example.com" onblur="extractPort(1)"></label>
                             <label>Port<input name="port1" type="number" min="1" max="65535" step="1" inputmode="numeric"></label>
+                            <label class="authority" hidden>Pool authority public key<input name="authority1" maxlength="52" autocomplete="off" spellcheck="false" placeholder="Base58Check key from your pool"><small>Use the public key from your pool. V2 requires an accurate miner clock and a separate V2 port.</small></label>
                             <label>Coin ticker<input name="ticker1" placeholder="Auto" maxlength="8" pattern="[A-Za-z0-9]{1,8}" oninput="this.value=this.value.toUpperCase()"></label>
                             <label>Worker<input class="input-item input-worker" name="worker1" type="text" autocomplete="off"></label>
-                            <label>Password<input class="input-item input-password" name="passwd1" type="password" autocomplete="new-password"></label>
+                            <label class="password-label">Password<input class="input-item input-password" name="passwd1" type="password" autocomplete="new-password"></label>
                         <label class="allocation" hidden>Allocation (%)<input name="percent1" type="number" min="1" max="100" step="1" inputmode="numeric" oninput="showTotal()"></label>
                         </div>
                     </section>
                     <section class="pool-panel pool-panel2">
                         <h2>Backup pool</h2>
                         <div class="pool-panel-input">
+                            <label>Protocol<select name="protocol2" onchange="changeMode()"><option value="v1">Stratum V1</option><option value="v2">Stratum V2 · Noise</option></select></label>
                             <label>Pool address<input class="input-item input-url" name="pool2" type="text" placeholder="pool.example.com" onblur="extractPort(2)"></label>
                             <label>Port<input name="port2" type="number" min="1" max="65535" step="1" inputmode="numeric"></label>
+                            <label class="authority" hidden>Pool authority public key<input name="authority2" maxlength="52" autocomplete="off" spellcheck="false" placeholder="Base58Check key from your pool"><small>Use the public key from your pool. V2 requires an accurate miner clock and a separate V2 port.</small></label>
                             <label>Coin ticker<input name="ticker2" placeholder="Auto" maxlength="8" pattern="[A-Za-z0-9]{1,8}" oninput="this.value=this.value.toUpperCase()"></label>
                             <label>Worker<input class="input-item input-worker" name="worker2" type="text" autocomplete="off"></label>
-                            <label>Password<input class="input-item input-password" name="passwd2" type="password" autocomplete="new-password"></label>
+                            <label class="password-label">Password<input class="input-item input-password" name="passwd2" type="password" autocomplete="new-password"></label>
                         <label class="allocation" hidden>Allocation (%)<input name="percent2" type="number" min="1" max="100" step="1" inputmode="numeric" oninput="showTotal()"></label>
                         </div>
                     </section>
                     <section class="pool-panel pool-panel3">
                         <h2>Pool 3</h2>
                         <div class="pool-panel-input">
+                            <label>Protocol<select name="protocol3" onchange="changeMode()"><option value="v1">Stratum V1</option><option value="v2">Stratum V2 · Noise</option></select></label>
                             <label>Pool address<input class="input-item input-url" name="pool3" type="text" placeholder="pool.example.com" onblur="extractPort(3)"></label>
                             <label>Port<input name="port3" type="number" min="1" max="65535" step="1" inputmode="numeric"></label>
+                            <label class="authority" hidden>Pool authority public key<input name="authority3" maxlength="52" autocomplete="off" spellcheck="false" placeholder="Base58Check key from your pool"><small>Use the public key from your pool. V2 requires an accurate miner clock and a separate V2 port.</small></label>
                             <label>Coin ticker<input name="ticker3" placeholder="Auto" maxlength="8" pattern="[A-Za-z0-9]{1,8}" oninput="this.value=this.value.toUpperCase()"></label>
                             <label>Worker<input class="input-item input-worker" name="worker3" type="text" autocomplete="off"></label>
-                            <label>Password<input class="input-item input-password" name="passwd3" type="password" autocomplete="new-password"></label>
+                            <label class="password-label">Password<input class="input-item input-password" name="passwd3" type="password" autocomplete="new-password"></label>
                         <label class="allocation" hidden>Allocation (%)<input name="percent3" type="number" min="1" max="100" step="1" inputmode="numeric" oninput="showTotal()"></label>
                         </div>
                     </section>
                     <section class="pool-panel pool-panel4">
                         <h2>Pool 4</h2>
                         <div class="pool-panel-input">
+                            <label>Protocol<select name="protocol4" onchange="changeMode()"><option value="v1">Stratum V1</option><option value="v2">Stratum V2 · Noise</option></select></label>
                             <label>Pool address<input class="input-item input-url" name="pool4" type="text" placeholder="pool.example.com" onblur="extractPort(4)"></label>
                             <label>Port<input name="port4" type="number" min="1" max="65535" step="1" inputmode="numeric"></label>
+                            <label class="authority" hidden>Pool authority public key<input name="authority4" maxlength="52" autocomplete="off" spellcheck="false" placeholder="Base58Check key from your pool"><small>Use the public key from your pool. V2 requires an accurate miner clock and a separate V2 port.</small></label>
                             <label>Coin ticker<input name="ticker4" placeholder="Auto" maxlength="8" pattern="[A-Za-z0-9]{1,8}" oninput="this.value=this.value.toUpperCase()"></label>
                             <label>Worker<input class="input-item input-worker" name="worker4" type="text" autocomplete="off"></label>
-                            <label>Password<input class="input-item input-password" name="passwd4" type="password" autocomplete="new-password"></label>
+                            <label class="password-label">Password<input class="input-item input-password" name="passwd4" type="password" autocomplete="new-password"></label>
                         <label class="allocation" hidden>Allocation (%)<input name="percent4" type="number" min="1" max="100" step="1" inputmode="numeric" oninput="showTotal()"></label>
                         </div>
                     </section>
@@ -120,25 +128,38 @@
         const address = cgpoolform['pool'+i], port = cgpoolform['port'+i];
         const raw = address.value.trim();
         if (!raw) return;
+        const v2 = /^stratum2\+tcp:\/\/(\[[\da-f:.]+\]|[^:\s/#?@]+):(\d+)\/([1-9A-HJ-NP-Za-km-z]+)$/i.exec(raw);
+        if (v2) {
+            address.value=v2[1];
+            port.value=v2[2];
+            cgpoolform['protocol'+i].value='v2';
+            cgpoolform['authority'+i].value=v2[3];
+            changeMode();
+            return;
+        }
         const m = /^(?:stratum\+tcp:\/\/)?(\[[\da-f:.]+\]|[^:\s/#?@]+)(?::(\d+))?(#xnsub)?$/i.exec(raw);
         if (!m) return;
         if (m[2] && port.value && m[2] !== port.value) return;
+        if (/^stratum\+tcp:\/\//i.test(raw)) {
+            cgpoolform['protocol'+i].value='v1';
+            changeMode();
+        }
         address.value = m[1]+(m[3]||'');
         if (m[2]) port.value=m[2];
     }
     function currentDraft() {
         const values = {saved:[...savedPools],legacyThird};
         for (let i=1; i<=4; i++)
-            for (const key of ['pool','port','worker','ticker','passwd','percent'])
+            for (const key of ['protocol','authority','pool','port','worker','ticker','passwd','percent'])
                 values[key+i]=cgpoolform[key+i].value;
         return values;
     }
     function restoreDraft(values) {
         for (let i=1; i<=4; i++) {
             savedPools[i-1] = values.saved ? values.saved[i-1] : Boolean(values['pool'+i]);
-            for (const key of ['pool','port','worker','ticker','passwd','percent']) {
+            for (const key of ['protocol','authority','pool','port','worker','ticker','passwd','percent']) {
                 const value=values[key+i];
-                cgpoolform[key+i].value = key==='passwd' && value==='*' ? '' : value || '';
+                cgpoolform[key+i].value = key==='passwd' && value==='*' ? '' : value || (key==='protocol' ? 'v1' : '');
             }
             cgpoolform['passwd'+i].placeholder=savedPools[i-1] ? 'leave blank to keep the current password' : 'password';
         }
@@ -185,7 +206,12 @@
                 ['Primary pool', 'Backup pool', 'Existing third fallback'][i - 1] || '';
             $('.pool-panel' + i + ' .allocation').hidden = !split;
             cgpoolform['percent' + i].disabled = !split;
-            for (const key of ['pool','port','worker','ticker','passwd']) cgpoolform[key + i].disabled = !visible;
+            const v2 = cgpoolform['protocol'+i].value==='v2';
+            $('.pool-panel'+i+' .authority').hidden = !v2;
+            $('.pool-panel'+i+' .password-label').hidden = v2;
+            cgpoolform['authority'+i].disabled = !visible || !v2;
+            cgpoolform['passwd'+i].disabled = !visible || v2;
+            for (const key of ['protocol','pool','port','worker','ticker']) cgpoolform[key + i].disabled = !visible;
         }
         $('.plan-help').textContent = split
             ? 'Set each pool’s share of the chips. Fractional allocations adjust over time. Leave unused rows empty.'
@@ -277,6 +303,8 @@
                 $('.pool-panel' + i + ' .input-worker').value = req['worker' + i] || '';
                 const password = $('.pool-panel' + i + ' .input-password');
                 password.value = req['passwd' + i] === '*' ? '' : req['passwd' + i] || '';
+                cgpoolform['protocol'+i].value='v1';
+                cgpoolform['authority'+i].value='';
                 cgpoolform['port'+i].value='';
                 extractPort(i);
                 savedPools[i - 1] = !!req['pool' + i];
@@ -301,6 +329,10 @@
     function dashboard() {
         location.href = "dashboard.html";
     }
+    function poolLabel(url) {
+        return (url.startsWith('stratum2+tcp://') ? 'V2 · ' : 'V1 · ') +
+            url.replace(/^stratum2?\+tcp:\/\//,'').split('/')[0];
+    }
     const scheduleApi = '/api/v1/pools/schedule';
     async function loadSchedule() {
         const list = $('#schedule-list');
@@ -311,7 +343,7 @@
             list.replaceChildren();
             for (const [at, rule] of rules) {
                 const row = document.createElement('li');
-                const names = rule.pools.map((p,i) => p.url.replace(/^stratum\+tcp:\/\//,'') +
+                const names = rule.pools.map((p,i) => poolLabel(p.url) +
                     (rule.mode === 'split' ? ' · '+p.percent+'%' : i ? ' (backup)' : ' (primary)'));
                 row.textContent = at + ' — ' + names.join(', ') + ' ';
                 const remove = document.createElement('button');
@@ -358,9 +390,17 @@
                 alert('Enter a valid pool address and port from 1 to 65535 for pool ' + i);
                 return;
             }
-            const pool = host ? 'stratum+tcp://' + host.replace(/(#xnsub)?$/, ':' + port + '$1') : '';
+            const v2 = cgpoolform['protocol'+i].value==='v2';
+            const key = cgpoolform['authority'+i];
+            key.value=key.value.trim();
+            if (v2 && host && (host.includes('#') || !/^[1-9A-HJ-NP-Za-km-z]{51,52}$/.test(key.value))) {
+                alert('Pool '+i+' needs its V2 authority public key. Paste the full V2 URL or the Base58Check key provided by the pool.');
+                return;
+            }
+            const pool = v2 && host ? 'stratum2+tcp://'+host+':'+port+'/'+key.value :
+                host ? 'stratum+tcp://' + host.replace(/(#xnsub)?$/, ':' + port + '$1') : '';
             const worker = cgpoolform['worker' + i].value;
-            const passwd = cgpoolform['passwd' + i].value;
+            const passwd = v2 ? (host ? 'x' : '') : cgpoolform['passwd' + i].value;
             const value = cgpoolform['percent' + i].value;
             if (split && (pool || worker || passwd || value)) {
                 const weight = Number(value);
@@ -408,8 +448,8 @@
             alert("stratum+tls:// and stratum+ssl:// are not supported; use stratum+tcp://");
             return;
         }
-        if (!pools.every(({ pool }) => pool.startsWith("stratum+tcp://"))) {
-            alert("Pool address must start with stratum+tcp://");
+        if (!pools.every(({ pool }) => pool.startsWith("stratum+tcp://") || pool.startsWith("stratum2+tcp://"))) {
+            alert("Choose a valid V1 or V2 address.");
             return;
         }
 

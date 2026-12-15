@@ -86,6 +86,15 @@ int main(void)
 
     assert(access(TMP, F_OK) != 0);
 
+    pool_set mixed;
+    const char endpoint[] = "stratum2+tcp://second:5555/9bZBweHhn6px2Quf1hADVUTrWxX65vtRBweWHP66kfkKGFTQRHs";
+    assert(web_pools_from_form("mode=split&pool1=first&port1=3333&worker1=w&passwd1=x&percent1=50"
+        "&pool2=second&port2=5555&worker2=v&protocol2=v2&percent2=50&authority2=9bZBweHhn6px2Quf1hADVUTrWxX65vtRBweWHP66kfkKGFTQRHs",&mixed)==2);
+    assert(pool_config_save(&mixed,CONF)==0);
+    pool_init(&back,1000,60000);
+    assert(pool_config_load(&back,CONF)==2 && back.split);
+    assert(!strcmp(back.pools[0].url,"stratum+tcp://first:3333"));
+    assert(!strcmp(back.pools[1].url,endpoint) && back.pools[1].percent==50);
     pool_set two;
     n = web_pools_from_form("pool1=stratum%2Btcp%3A%2F%2Fa%3A1&worker1=w1&passwd1=p1&"
                             "pool2=&worker2=&passwd2=&"

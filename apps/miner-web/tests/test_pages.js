@@ -56,7 +56,7 @@ function page(name) {
     const form = {method: 'post', submit() {}};
     form.mode = {value:'failover'};
     for (let i = 1; i <= 4; i++)
-        for (const prefix of ['pool', 'port', 'worker', 'ticker', 'passwd', 'percent'])
+        for (const prefix of ['protocol', 'authority', 'pool', 'port', 'worker', 'ticker', 'passwd', 'percent'])
             form[prefix + i] = {value: ''};
     const ctx = {
         console, TextEncoder, URLSearchParams, Date, Math, JSON,
@@ -205,6 +205,26 @@ const flush = async () => {
     p.ctx.submit();
     assert.equal(p.calls.length, 0);
     assert(p.alerts.some(x => x.includes('256 bytes')));
+    const mixed = page('pools');
+    mixed.form.mode.value='split';
+    mixed.form.pool1.value='stratum2+tcp://a.example:5555/9bZBweHhn6px2Quf1hADVUTrWxX65vtRBweWHP66kfkKGFTQRHs';
+    mixed.form.pool2.value='stratum+tcp://b.example:3333';
+    mixed.ctx.extractPort(1);
+    mixed.ctx.extractPort(2);
+    assert.equal(mixed.form.protocol1.value,'v2');
+    assert.equal(mixed.form.pool1.value,'a.example');
+    assert.equal(mixed.form.port1.value,'5555');
+    assert.equal(mixed.form.passwd1.disabled,true);
+    assert.equal(mixed.form.protocol2.value,'v1');
+    assert.equal(mixed.form.authority2.disabled,true);
+    const profile=mixed.ctx.currentDraft();
+    mixed.ctx.restoreDraft({});
+    mixed.ctx.restoreDraft(profile);
+    assert.equal(mixed.form.authority1.value,'9bZBweHhn6px2Quf1hADVUTrWxX65vtRBweWHP66kfkKGFTQRHs');
+    assert.equal(mixed.ctx.poolLabel('stratum2+tcp://a.example:5555/key'),'V2 · a.example:5555');
+    mixed.form.authority1.value='';
+    mixed.ctx.submit();
+    assert.match(mixed.alerts.at(-1),/authority/);
     const kp = page('pools');
     kp.ctx.confirm = () => false;
     const pass1 = kp.ctx.document.querySelector('.pool-panel1 .input-password');

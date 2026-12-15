@@ -183,7 +183,8 @@ canvas {width:100%;display:block}.chartwrap {height:auto}.chartwrap canvas {heig
                 return group;
             }
             const role=split?'Split · '+d['percent'+i]+'%':i===1?'Primary':i===2?'Failover':'Fallback';
-            cell(d['coin'+i] ? d['coin'+i]+' · '+role : role,url.replace(/^stratum\+tcp:\/\//,''));
+            cell(d['coin'+i] ? d['coin'+i]+' · '+role : role,(url.startsWith('stratum2+tcp://')?'V2 · Noise · ':'V1 · ')+
+                url.replace(/^stratum2?\+tcp:\/\//,'').split('/')[0]);
             const state=!s?'Awaiting data':s.dead?'Offline':split ?
                 s.active && s.chips>0?'Mining':s.active?'Connected':'Waiting' :
                 s.active?'Active':i===1?'Waiting':'Standby';
@@ -279,6 +280,7 @@ canvas {width:100%;display:block}.chartwrap {height:auto}.chartwrap canvas {heig
         pool_title.appendChild(pool_status_span);
 
         let address = req.address;
+        if (address?.startsWith('stratum2+tcp://')) address='V2 · Noise · '+address.slice(15).split('/')[0];
         $(".card-pool-address-text").textContent = address;
 
         let worker = req.worker;

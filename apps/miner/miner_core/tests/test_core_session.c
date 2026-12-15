@@ -134,7 +134,9 @@ static int test_clock_gettime(clockid_t id, struct timespec *ts)
     int rc = clock_gettime(id, ts);
     if (rc == 0 && id == CLOCK_MONOTONIC) {
         int64_t ns = ts->tv_nsec + (g_mono_off_ms % 1000) * 1000000;
-        ts->tv_sec += g_mono_off_ms / 1000 + ns / 1000000000;
+        /* Fixtures rewind an hour and populate 15-minute windows. Give
+           freshly booted builders that history without touching host time. */
+        ts->tv_sec += 7200 + g_mono_off_ms / 1000 + ns / 1000000000;
         ts->tv_nsec = ns % 1000000000;
     }
     return rc;

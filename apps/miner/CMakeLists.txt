@@ -156,6 +156,8 @@ target_include_directories(mc_core PUBLIC
     ${M}/miner_core ${M}/miner_core/stratum ${M}/common/json ${M}/common/sha
     ${M}/common/proto ${M}/hal)
 target_link_libraries(mc_core PUBLIC mc_cfg mc_common mc_hal pthread)
+include(sv2.cmake)
+nexus_sv2(mc_core)
 
 add_library(mc_mgmt STATIC
     miner_mgmt/framework.c miner_mgmt/ctrl/thermal.c

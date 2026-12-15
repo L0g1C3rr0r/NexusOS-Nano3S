@@ -124,6 +124,8 @@ typedef struct {
 uint32_t sv1_clear_inflight(sv1_client *c, double *diff);
 void     sv1_inflight_set_share(int id, double diff, unsigned chip);
 void     sv1_init(sv1_client *c);
+void     stratum_free_job(sv1_job *job);
+void     stratum_activate_job(sv1_client *c, sv1_job *job);
 void     sv1_free(sv1_client *c);
 char    *sv1_build_configure(sv1_client *c);
 char    *sv1_build_subscribe(sv1_client *c, const char *user_agent);

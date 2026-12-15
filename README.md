@@ -54,6 +54,8 @@ On RC11 and later, open **Firmware → Check for updates** to see the installed 
 
 Choose Pool Split (measured five-minute rate and last accepted share per pool), Cooling (hottest ASIC, target and fan RPM), Nexus Clock (local time and total hashrate), or Solo Best (highest locally verified share difficulty per pool). A short press of the screen button advances to the next enabled face. With three or four pools, the pool faces alternate between pairs every six seconds. Under **Miner settings → LCD faces**, preview the layouts, choose a startup face and set the button order.
 
+**RC19 development preview.** Select V1 or authenticated Stratum V2 independently for each pool. A split can run both protocols at once. Existing configurations stay on V1. See [V2 setup, compatibility and testing](docs/STRATUM-V2.md).
+
 **Pools → Coin ticker** defaults to Auto. Dedicated endpoints for BTC, BCH and DGB have built-in labels. The miner also recognizes explicit currency names in compatible pools’ optional Stratum `mining.set_goal` messages. A manual ticker takes priority. An unidentified pool appears by slot number. The clock and pool screens work with the dashboard closed.
 
 Choose a JPEG, PNG or WebP under **Miner settings → LCD faces → Wallpaper photo**. Preview the center crop and select **Apply photo** to save it on the miner. The photo stays on the settings partition across reboots and dashboard updates. Enable **Wallpaper** in the button cycle to see it, or select it as the startup face. **Use Nexus logo** restores the default.

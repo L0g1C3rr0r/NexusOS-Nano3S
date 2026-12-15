@@ -14,6 +14,7 @@
 #define _DEFAULT_SOURCE
 
 #include "webform.h"
+#include "sv2_url.h"
 #include "hex.h"
 
 #include <stdio.h>
@@ -82,7 +83,7 @@ int web_form_get(const char *body, const char *key, char *out, size_t cap)
 
 /* Canonicalize the two-field editor and pasted Stratum endpoints. Older
  * clients that send only poolN retain their existing wire format. */
-static int build_endpoint(char *address, size_t cap, const char *port)
+static int build_endpoint(char *address, size_t cap, const char *port, const char *authority)
 {
     const char prefix[] = "stratum+tcp://";
     const char *host = address;
@@ -112,7 +113,10 @@ static int build_endpoint(char *address, size_t cap, const char *port)
     int number=atoi(port);
     if (number<1 || number>65535) return -1;
     char url[POOL_URL_MAX];
-    int size=snprintf(url,sizeof url,"%s%.*s:%d%s",prefix,(int)len,host,number,ext?ext:"");
+    uint8_t pin[32];
+    if (authority && (ext || host!=address || !sv2_authority(authority,pin))) return -1;
+    int size=snprintf(url,sizeof url,"%s%.*s:%d%s%s",authority?SV2_SCHEME:prefix,
+                      (int)len,host,number,authority?"/":"",authority?authority:(ext?ext:""));
     if (size<0 || (size_t)size>=cap) return -1;
     memcpy(address,url,(size_t)size+1);
     return 0;
@@ -143,8 +147,17 @@ int web_pools_from_form(const char *body, pool_set *ps)
         char port_key[16], port[6];
         snprintf(port_key,sizeof port_key,"port%d",i);
         int has_port=web_form_get(body,port_key,port,sizeof port);
-        if (has_port<0 || (has_port && (*url || *port) && build_endpoint(url,sizeof url,port)<0))
-            goto out;
+        char field[24], protocol[4], authority[53];
+        snprintf(field,sizeof field,"protocol%d",i);
+        if (web_form_get(body,field,protocol,sizeof protocol)<0) goto out;
+        int v2 = !strcmp(protocol,"v2");
+        snprintf(field,sizeof field,"authority%d",i);
+        if (web_form_get(body,field,authority,sizeof authority)<0 ||
+                (*protocol && !v2 && strcmp(protocol,"v1")) || (v2 && !has_port) ||
+                (!v2 && *authority) || has_port<0 ||
+                (has_port && (*url || *port) &&
+                 build_endpoint(url,sizeof url,port,v2?authority:NULL)<0)) goto out;
+        if (v2 && *url) strcpy(pass,"x"); /* no V1 password on an extended channel */
         if (strchr(user, '"') || strchr(user, '\\') || strchr(pass, '"') || strchr(pass, '\\'))
             goto out;
         /* row i is slot i-1; an empty URL or worker leaves the slot free */
