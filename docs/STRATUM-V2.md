@@ -6,7 +6,7 @@ RC19 adds experimental support for authenticated Stratum V2 extended mining chan
 
 1. Open **Mining pools** and select **Split mining**.
 2. Select **Stratum V2 · Noise** in the BTC row. Paste the full pool URL into **Pool address**, or enter the host, port and Base58Check authority public key separately. Obtain the key directly from the pool operator over a trusted channel. The full URL format is `stratum2+tcp://host:port/authority-public-key`.
-3. Enter the worker, set the coin ticker to BTC for an unrecognized endpoint, and allocate 50%. The miner authenticates the pool before sending the worker. V2 sends no V1 password.
+3. Enter the worker, set the coin ticker to BTC for an unrecognized endpoint, and allocate 50%. The miner authenticates the pool before sending the worker. V2 sends no V1 password. Saving a V2 row replaces its stored password with `x`. If you switch back to V1, re-enter any custom pool password.
 4. Select **Stratum V1** in the BCH row. Enter the V1 host, port, worker and password. Set the ticker to BCH and allocate the other 50%.
 5. Save the profile or schedule a daily switch. Check both rows on the dashboard for new accepted shares. Protocol labels show the configured connection type. A label alone does not prove a connection or an accepted share.
 
@@ -34,7 +34,9 @@ python3 apps/miner/miner_core/tests/test_sv2_interop.py build-sv2/test_sv2
 
 The loopback fixture uses a synthetic authority. It exercises simultaneous V1 and V2 connections, checks block header construction and share encoding, verifies pool and chip attribution, and rejects expired or invalid certificates, altered ciphertext, unexpected channels and malformed jobs. It does not submit to a live pool.
 
-For a hardware trial, keep a known working V1 profile available. Verify a new V2 job, fresh pool-side acceptances on both lanes, a reconnect, a target change, and a reboot with the saved split. Test backup takeover and a scheduled switch before public release.
+On a Nano 3S running the signed RC19 update, both saved V1 pools resumed accepting shares. We switched BTC to a private Nexus Pool V2 pilot without rebooting and kept BCH on V1. Both counters continued to climb with six chips per pool and no rejected shares during the observation. Reopening the saved profile confirmed the allocation and authority key.
+
+The pilot requires separate access. Check with your pool operator before selecting V2. This test covered one live V2 endpoint. We did not test a mixed-profile reboot, scheduled switch or backup takeover on hardware.
 
 ## Implementation references
 
