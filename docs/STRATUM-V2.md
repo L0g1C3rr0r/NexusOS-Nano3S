@@ -42,9 +42,11 @@ python3 apps/miner/miner_core/tests/test_sv2_interop.py build-sv2/test_sv2
 
 The loopback fixture uses a synthetic authority and tests both standard and extended V2 with a simultaneous V1 connection. It checks block header construction and share encoding, verifies pool and chip attribution, and rejects expired or invalid certificates, altered ciphertext, unexpected channels and malformed jobs. It does not submit to a live pool.
 
-RC20 standard channels still need a live pool test on the Nano 3S. On a Nano 3S running the signed RC19 update, both saved V1 pools resumed accepting shares. We switched BTC to a private Nexus Pool V2 pilot without rebooting and kept BCH on V1. Both counters continued to climb with six chips per pool and no rejected shares during the observation. Reopening the saved profile confirmed the allocation and authority key.
+On a physical Nano 3S, upgrading to RC20 preserved the saved 50/50 BTC V2 and BCH V1 split. Both pools accepted fresh shares. We then assigned 9% to a temporary local test server while continuing to mine BTC and BCH. The server declined the extended channel and observed a new authenticated handshake followed by a standard channel request. It reconstructed the 80-byte headers and independently verified 25 distinct double-SHA256 proofs, including 22 after doubling difficulty from 256 to 512. These were synthetic test jobs with no payout.
 
-The pilot requires separate access. Check with your pool operator before selecting V2. This test covered one live V2 endpoint. We did not test a mixed-profile reboot, scheduled switch or backup takeover on hardware.
+After removing the test row, the two live pools each had six chips and both share counters advanced without rejects during the check. To remove a V2 row, leave its protocol set to V2 while clearing its fields, then rebalance the remaining allocations to 100% and save. Switching the row to V1 before saving can trigger an incomplete-row warning.
+
+The live BTC connection used a private Nexus Pool pilot that requires separate access. Standard-only hardware testing used a local server. We have not verified a third-party standard-only service, a scheduled switch or backup takeover on this release.
 
 ## Implementation references
 
