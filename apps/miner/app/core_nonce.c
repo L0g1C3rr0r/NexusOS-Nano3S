@@ -49,9 +49,16 @@ static mc_share_result try_nonce(const job_tmpl *t, const char *sdiff, uint32_t 
         double *out_sdiff, uint32_t *out_h32)
 {
     char xn2s[132], nonce_hex[9], ntime_hex[9], vbits_hex[9];
-    mc_xnonce2_hex((uint64_t)n2, t->xnonce2_size, xn2s, sizeof xn2s);
+    int standard = t->xnonce2_size == 0;
+    if (standard) xn2s[0]=0;
+    else mc_xnonce2_hex((uint64_t)n2, t->xnonce2_size, xn2s, sizeof xn2s);
     snprintf(nonce_hex, sizeof nonce_hex, "%08x", true_nonce);
     uint32_t base_ntime = (uint32_t)strtoul(t->ntime, NULL, 16);
+    if (standard) {
+        uint32_t delta=mc_standard_time_delta(n2);
+        if (base_ntime > UINT32_MAX-delta-ntime_off) return MC_SHARE_BAD;
+        base_ntime+=delta;
+    }
     snprintf(ntime_hex, sizeof ntime_hex, "%08x", base_ntime + ntime_off);
     uint32_t job_mask = (uint32_t)strtoul(t->mask, NULL, 16);
     snprintf(vbits_hex, sizeof vbits_hex, "%08x", true_version & job_mask);
@@ -62,6 +69,7 @@ static mc_share_result try_nonce(const job_tmpl *t, const char *sdiff, uint32_t 
                 .coinb1       = t->coinb1,
                 .coinb2       = t->coinb2,
                 .merkle       = t->merkle,
+                .fixed_root   = standard ? t->merkle : NULL,
                 .nbits        = t->nbits,
                 .ntime        = ntime_hex,
                 .xnonce1      = t->xnonce1,
@@ -462,7 +470,7 @@ void send_asic_template(const job_tmpl *t)
     memset(&tp, 0, sizeof tp);
     tp.seq          = t->seq;
     tp.n2_base      = 0;
-    tp.xnonce2_size = t->xnonce2_size;
+    tp.xnonce2_size = t->xnonce2_size ? t->xnonce2_size : MC_STANDARD_ROOT_JOB;
     mc_asic_target(t->diff, &tp.target_h, &tp.target_l);
     memcpy(tp.version, t->version, sizeof tp.version);
     memcpy(tp.prevhash, t->prevhash, sizeof tp.prevhash);

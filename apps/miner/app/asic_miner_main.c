@@ -66,6 +66,8 @@ static mc_asic_job split_inbox[MC_SPLIT_POOLS], split_cached[MC_SPLIT_POOLS];
 static _Atomic int split_enabled;
 static uint64_t split_refresh_ms;
 static uint32_t split_n2[MC_SPLIT_POOLS][HBOARD_COUNT][MINER_MAX_CHIPS];
+/* Each standard lane has one counter across all its assigned chips. */
+static uint32_t standard_index[MC_SPLIT_POOLS];
 static uint32_t chip_versions[HBOARD_COUNT][MINER_MAX_CHIPS][8];
 static int restore_broadcast[HBOARD_COUNT];
 static uint32_t chip_sequence[HBOARD_COUNT][MINER_MAX_CHIPS];
@@ -378,6 +380,7 @@ static void asic_send_split_work(uint8_t ch)
     mc_asic_job *job=&split_cached[lane];
     if (job->seq!=split_inbox[lane].seq) {
         if (!asic_job_same(job,&split_inbox[lane])) {
+            standard_index[lane]=0;
             for (unsigned b=0;b<HBOARD_COUNT;b++)
                 for (unsigned c=0;c<MINER_MAX_CHIPS;c++)
                     split_n2[lane][b][c]=split_inbox[lane].n2_base+b*MINER_MAX_CHIPS+c;
@@ -386,18 +389,20 @@ static void asic_send_split_work(uint8_t ch)
     }
     ipc_unlock();
     struct toast_work w;
-    uint32_t *n2=&split_n2[lane][ch][chip];
+    int standard=job->xnonce2_size==MC_STANDARD_ROOT_JOB;
+    uint32_t *n2=standard ? &standard_index[lane] : &split_n2[lane][ch][chip];
     if (asic_build_work(job,*n2,ch,chip,&w)!=0) return;
     restore_broadcast[ch] = 1;
     uart_chip_select(ch,chip);
     if (g_bd[ch].owner[chip]!=(unsigned)lane+1 || chip_sequence[ch][chip]!=job->seq) {
         if (avalon_set_target(ch,job->target_h,job->target_l)!=HAL_OK) return;
-        if (!g_bd[ch].owner[chip] || memcmp(chip_versions[ch][chip],w.version,sizeof w.version))
-            a3197s_write_version(ch,w.version);
+    }
+    if (!g_bd[ch].owner[chip] || memcmp(chip_versions[ch][chip],w.version,sizeof w.version)) {
+        a3197s_write_version(ch,w.version);
         memcpy(chip_versions[ch][chip],w.version,sizeof w.version);
     }
     if (avalon_send_work(ch,&w)!=HAL_OK) return;
-    *n2+=HBOARD_COUNT*MINER_MAX_CHIPS;
+    *n2+=standard ? 1u : HBOARD_COUNT*MINER_MAX_CHIPS;
     g_bd[ch].owner[chip]=(uint8_t)lane+1;
     chip_sequence[ch][chip]=job->seq;
     g_bd[ch].local_work++;
@@ -426,7 +431,13 @@ static void asic_send_work(uint8_t ch)
     struct toast_work w;
     if (asic_build_work(&g_cur_job, g_work_nonce2, ch, g_bd[ch].chip, &w) != 0)
         return;
-    if (leaving_split || memcmp(g_bd[ch].cur_ver, w.version, sizeof g_bd[ch].cur_ver) != 0) {
+    if (g_cur_job.xnonce2_size==MC_STANDARD_ROOT_JOB) {
+        /* A broadcast would replace the active versions on other chips. */
+        uart_chip_select(ch,g_bd[ch].chip);
+        a3197s_write_version(ch,w.version);
+        g_bd[ch].owner[g_bd[ch].chip]=0;
+        restore_broadcast[ch]=1;
+    } else if (leaving_split || memcmp(g_bd[ch].cur_ver, w.version, sizeof g_bd[ch].cur_ver) != 0) {
         memcpy(g_bd[ch].cur_ver, w.version, sizeof g_bd[ch].cur_ver);
         uart_chip_select(ch, A3197S_CHIP_BROADCAST);
         a3197s_write_version(ch, g_bd[ch].cur_ver);

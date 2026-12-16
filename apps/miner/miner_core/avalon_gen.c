@@ -78,13 +78,16 @@ int mc_build_asic_job(const mc_job *j, avalon_job_in *out)
 int mc_gen_chip_work(const mc_asic_job *tpl, uint32_t n2, avalon_job_in *out)
 {
     char x2[132];
-    mc_xnonce2_hex((uint64_t)n2, tpl->xnonce2_size, x2, sizeof x2);
+    int standard = tpl->xnonce2_size == MC_STANDARD_ROOT_JOB;
+    if (standard) x2[0]=0;
+    else mc_xnonce2_hex((uint64_t)n2, tpl->xnonce2_size, x2, sizeof x2);
     mc_job j = {
         .version      = tpl->version,
         .prevhash     = tpl->prevhash,
         .coinb1       = tpl->coinb1,
         .coinb2       = tpl->coinb2,
         .merkle       = tpl->merkle,
+        .fixed_root   = standard ? tpl->merkle : NULL,
         .nbits        = tpl->nbits,
         .ntime        = tpl->ntime,
         .xnonce1      = tpl->xnonce1,
@@ -93,7 +96,21 @@ int mc_gen_chip_work(const mc_asic_job *tpl, uint32_t n2, avalon_job_in *out)
         .version_bits = "",
         .mask         = tpl->mask,
     };
-    return mc_build_asic_job(&j, out);
+    if (mc_build_asic_job(&j, out)) return -1;
+    if (standard) {
+        /* Every chip shares one root. Assign eight distinct BIP320 versions
+         * for each dispatch, preserving all non-rolling consensus bits. */
+        const uint32_t mask=0x1fffe000u;
+        _Static_assert(TOAST_WORK_VERSION_WORDS==8, "standard version group size");
+        if (strtoul(tpl->mask,NULL,16)!=mask) return -1;
+        uint32_t base=out->version[0] & ~mask;
+        for (unsigned i=0; i<8; ++i)
+            out->version[i]=base | (((n2 & 8191u)*8+i)<<13);
+        uint32_t delta=mc_standard_time_delta(n2);
+        if (out->ntime > UINT32_MAX-delta-255u) return -1;
+        out->ntime+=delta;
+    }
+    return 0;
 }
 
 void mc_default_job(mc_asic_job *out)

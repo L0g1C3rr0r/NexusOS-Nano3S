@@ -36,6 +36,8 @@
 typedef struct {
 #ifdef NEXUS_SV2
     sv2_session *v2;
+    pthread_mutex_t fd_lock; /* pool edits can interrupt V2 negotiation */
+    int stopped;
 #endif
     int             fd;
     char            rx[STRATUM_LINE_MAX];
@@ -388,6 +390,9 @@ int stratum_tcp_connect(stratum_transport *t, const char *host, int port)
         return -1;
     }
     io->fd = fd;
+#ifdef NEXUS_SV2
+    pthread_mutex_init(&io->fd_lock, NULL);
+#endif
     pthread_mutex_init(&io->tx_lock, NULL);
     t->send_line = tcp_send;
     t->recv_line = tcp_recv;
@@ -412,7 +417,37 @@ int stratum_run_pool(const char *url, int percent, sv1_client *c, stratum_transp
     io->v2 = sv2_new(io->fd);
     if (!io->v2) return STRATUM_END_ERROR;
     t->send_line = send_v2;
-    return sv2_run(io->v2,url,percent,c,user,agent,callback,ctx);
+    int rc=sv2_run(io->v2,0,url,percent,c,user,agent,callback,ctx);
+    if (rc!=SV2_TRY_STANDARD) return rc;
+
+    /* Standard jobs require a different SetupConnection. Preserve the
+       transport object held by the pool manager and authenticate from scratch. */
+    pthread_mutex_lock(&io->fd_lock);
+    int stopped=io->stopped;
+    shutdown(io->fd,SHUT_RDWR);
+    pthread_mutex_unlock(&io->fd_lock);
+    if (stopped) return STRATUM_END_STOPPED;
+    char host[257];
+    int port;
+    stratum_transport retry={0};
+    if (stratum_parse_url(url,host,sizeof host,&port) ||
+        stratum_tcp_connect(&retry,host,port)!=STRATUM_CONNECT_OK)
+        return STRATUM_END_ERROR;
+    tcp_io *fresh=retry.io;
+    pthread_mutex_lock(&io->fd_lock);
+    stopped=io->stopped;
+    if (!stopped) {
+        int old=io->fd;
+        io->fd=fresh->fd;
+        fresh->fd=old;
+    }
+    pthread_mutex_unlock(&io->fd_lock);
+    stratum_tcp_close(&retry);
+    if (stopped) return STRATUM_END_STOPPED;
+    sv2_destroy(io->v2);
+    io->v2=sv2_new(io->fd);
+    if (!io->v2) return STRATUM_END_ERROR;
+    return sv2_run(io->v2,1,url,percent,c,user,agent,callback,ctx);
 }
 #endif
 
@@ -425,6 +460,7 @@ void stratum_tcp_close(stratum_transport *t)
         close(io->fd);
 #ifdef NEXUS_SV2
     sv2_destroy(io->v2);
+    pthread_mutex_destroy(&io->fd_lock);
 #endif
     pthread_mutex_destroy(&io->tx_lock);
     free(io);
@@ -436,6 +472,13 @@ void stratum_tcp_shutdown(stratum_transport *t)
     if (!t || !t->io)
         return;
     tcp_io *io = t->io;
+#ifdef NEXUS_SV2
+    pthread_mutex_lock(&io->fd_lock);
+    io->stopped=1;
+#endif
     if (io->fd >= 0)
         shutdown(io->fd, SHUT_RDWR);
+#ifdef NEXUS_SV2
+    pthread_mutex_unlock(&io->fd_lock);
+#endif
 }

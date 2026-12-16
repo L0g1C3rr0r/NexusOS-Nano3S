@@ -20,6 +20,7 @@ static uint64_t now_ms(void)
 
 static int transfer(int fd, uint8_t *p, size_t n, int tx, uint64_t until)
 {
+    size_t initial = n;
     struct pollfd f = {.fd = fd, .events = tx ? POLLOUT : POLLIN};
     while (n) {
         uint64_t now = now_ms();
@@ -29,6 +30,7 @@ static int transfer(int fd, uint8_t *p, size_t n, int tx, uint64_t until)
         if (ready <= 0) return ready ? -1 : -2;
         ssize_t k = tx ? send(fd,p,n,MSG_DONTWAIT|MSG_NOSIGNAL) : recv(fd,p,n,MSG_DONTWAIT);
         if (k < 0 && (errno == EINTR || errno == EAGAIN || errno == EWOULDBLOCK)) continue;
+        if (!tx && !k && n == initial) return SV2_PEER_CLOSED;
         if (k <= 0) return -1;
         p += k;
         n -= k;
@@ -150,7 +152,8 @@ int sv2_read(sv2_wire *w, uint8_t *type, int channel, uint8_t *body, size_t cap,
     size_t n = rd16(header+3);
     if (!n || n > cap || n > 65519) return -1;
     *type = header[2];
-    if ((rc=transfer(w->fd,body,n,0,until)) || (rc=transfer(w->fd,tag,16,0,until))) return rc;
+    if ((rc=transfer(w->fd,body,n,0,until)) || (rc=transfer(w->fd,tag,16,0,until)))
+        return rc == SV2_PEER_CLOSED ? -1 : rc;
     return crypt_record(w->rx,w->rx_nonce++,NULL,body,(int)n,tag,0) ? (int)n : -1;
 }
 

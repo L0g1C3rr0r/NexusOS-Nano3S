@@ -87,12 +87,16 @@ typedef struct {
 #define MC_COINB_HEX_LEN  (2 * MC_COINBASE_MAX + 1) /* coinbase hex string buffer, bytes */
 #define MC_MERKLE_HEX_LEN (MC_MERKLES_MAX * 65)     /* merkle branch hex buffer, bytes */
 
+/* In a standard V2 job, merkle holds the final header root and n2_base
+ * indexes version groups. Keep zero-initialized work distinct from this case. */
+#define MC_STANDARD_ROOT_JOB (-1)
+
 /* MSG_ASIC_JOB payload: one stratum job */
 typedef struct {
     uint32_t seq;
     uint32_t n2_base;                                         /* extranonce2 start value */
     uint32_t target_h, target_l;                              /* share target, high and low words */
-    int32_t  xnonce2_size;                                    /* extranonce2 size, bytes */
+    int32_t  xnonce2_size;                                    /* bytes or MC_STANDARD_ROOT_JOB */
     char     version[16], prevhash[72], ntime[16], nbits[16]; /* stratum header fields, hex */
     char     xnonce1[68], mask[16];                           /* extranonce1 and mask, hex */
     char     coinb1[MC_COINB_HEX_LEN], coinb2[MC_COINB_HEX_LEN]; /* coinbase halves, hex */

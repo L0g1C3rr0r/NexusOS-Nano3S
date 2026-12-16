@@ -39,6 +39,7 @@ typedef struct {
     const char *nonce;        /* nonce (hex)                            */
     const char *version_bits; /* version-rolling bits (hex, may be "")  */
     const char *mask;         /* version-rolling mask (hex, may be "")  */
+    const char *fixed_root;   /* V2 standard header root (hex), otherwise NULL */
 } mc_job;
 
 int      mc_build_header(const mc_job *j, uint8_t header[80], uint8_t merkle_root[32]);

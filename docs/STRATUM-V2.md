@@ -1,6 +1,14 @@
-# Stratum V2 in RC19
+# Stratum V2 in RC20
 
-RC19 adds experimental support for authenticated Stratum V2 extended mining channels. Existing RC18 pool entries stay on V1. V1 is also the default for empty slots.
+RC20 supports authenticated standard and extended mining channels. Both are experimental. Existing V1 and V2 settings carry over. Empty slots default to V1.
+
+## How automatic selection works
+
+Choose **Stratum V2 · Noise** once per pool. NexusOS starts with the extended channel used by RC19. If a compatible server declines that request, closes the connection during negotiation or leaves the open request unanswered for 12 seconds, the miner can retry once on a new Noise connection to the same endpoint. It verifies the same authority again and requests standard jobs. An extended-only server gets no standard retry. A failed certificate check or an invalid authentication tag stops the attempt.
+
+A standard job includes a completed Merkle root. NexusOS keeps that root unchanged and gives the chips distinct sets of eight versions. The ASIC and the software verifier use the same time offset when the version range wraps. Standard jobs omit coinbase data, so the miner cannot derive a block height from them.
+
+The miner log records the active channel type. The dashboard shows V2 for either type. Look for fresh accepted shares on the pool as well as the miner.
 
 ## Set up a mixed split
 
@@ -14,11 +22,11 @@ Use up to four rows totaling 100%. The percentage controls chip allocation. Actu
 
 ## Compatibility and troubleshooting
 
-- Use a V2 mining port that accepts extended channels with version rolling. RC19 does not implement standard-only channels, job declaration or template distribution.
+- Use a Noise V2 mining port that accepts standard jobs or extended channels with version rolling. Fixed-version pools, job declaration and template distribution remain unsupported.
 - An accurate clock is required to verify the pool certificate. After a cold start allow time for network time synchronization. For persistent handshake errors, check port, key, clock and access to the endpoint.
 - If a pool rotates its authority, verify the new public key independently and update saved profiles and schedules. Never enter a private key or wallet seed.
 - V2 allocates a separate encrypted connection per active slot. Each channel advertises its fraction of a nominal 6 TH/s for initial difficulty selection. The pool assigns the actual target.
-- The miner accepts 4–16 bytes of rolling extranonce, up to 16 bytes of prefix, up to 32 merkle branches, and 16 KiB per incoming frame. The existing ASIC job size limits also apply. Unsupported messages or ambiguous acknowledgments close the session.
+- For extended jobs the miner accepts 4–16 bytes of rolling extranonce, up to 16 bytes of prefix, up to 32 merkle branches, and 16 KiB per incoming frame. The existing ASIC job size limits also apply. Unsupported messages or ambiguous acknowledgments close the session.
 - Before downgrading to RC18, save V1 endpoints for each profile and replace any scheduled V2 entries.
 
 ## Verification
@@ -32,13 +40,15 @@ ctest --test-dir build-sv2 -R '^sv2$' --output-on-failure
 python3 apps/miner/miner_core/tests/test_sv2_interop.py build-sv2/test_sv2
 ```
 
-The loopback fixture uses a synthetic authority. It exercises simultaneous V1 and V2 connections, checks block header construction and share encoding, verifies pool and chip attribution, and rejects expired or invalid certificates, altered ciphertext, unexpected channels and malformed jobs. It does not submit to a live pool.
+The loopback fixture uses a synthetic authority and tests both standard and extended V2 with a simultaneous V1 connection. It checks block header construction and share encoding, verifies pool and chip attribution, and rejects expired or invalid certificates, altered ciphertext, unexpected channels and malformed jobs. It does not submit to a live pool.
 
-On a Nano 3S running the signed RC19 update, both saved V1 pools resumed accepting shares. We switched BTC to a private Nexus Pool V2 pilot without rebooting and kept BCH on V1. Both counters continued to climb with six chips per pool and no rejected shares during the observation. Reopening the saved profile confirmed the allocation and authority key.
+RC20 standard channels still need a live pool test on the Nano 3S. On a Nano 3S running the signed RC19 update, both saved V1 pools resumed accepting shares. We switched BTC to a private Nexus Pool V2 pilot without rebooting and kept BCH on V1. Both counters continued to climb with six chips per pool and no rejected shares during the observation. Reopening the saved profile confirmed the allocation and authority key.
 
 The pilot requires separate access. Check with your pool operator before selecting V2. This test covered one live V2 endpoint. We did not test a mixed-profile reboot, scheduled switch or backup takeover on hardware.
 
 ## Implementation references
+
+- [Wire message types](https://github.com/stratum-mining/sv2-spec/blob/main/08-Message-Types.md) identify the request, job and share formats used on each channel.
 
 - [Stratum V2 protocol security](https://github.com/stratum-mining/sv2-spec/blob/main/04-Protocol-Security.md) and [mining protocol](https://github.com/stratum-mining/sv2-spec/blob/main/05-Mining-Protocol.md)
 - [Bitcoin Core libsecp256k1 v0.7.1](https://github.com/bitcoin-core/secp256k1/tree/1a53f4961f337b4d166c25fce72ef0dc88806618) supplies ElligatorSwift and BIP340. The offline archive in `apps/miner` contains the upstream `src`, `include` and `COPYING` trees. CMake checks its SHA-256 before extraction. The MIT notice is also included in [the source tree](licenses/secp256k1.txt).

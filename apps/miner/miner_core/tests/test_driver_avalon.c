@@ -205,10 +205,35 @@ static void test_static_versions(void)
             "the static work carries 8 distinct VERSION words, the static vmask set");
 }
 
+static void test_standard_work(void)
+{
+    mc_asic_job tpl;
+    avalon_job_in work;
+    mc_default_job(&tpl);
+    tpl.xnonce2_size=MC_STANDARD_ROOT_JOB;
+    strcpy(tpl.version,"20000003");
+    strcpy(tpl.merkle,"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f");
+    int valid=1;
+    for (unsigned n=0; n<=8192 && valid; ++n) {
+        if (mc_gen_chip_work(&tpl,n,&work) || work.merkle_root[0]!=0x03020100 ||
+            work.merkle_root[7]!=0x1f1e1d1c || work.ntime!=0x5f000000+(n==8192 ? 256 : 0))
+            valid=0;
+        for (unsigned v=0; v<8 && valid; ++v)
+            if (work.version[v] != (0x20000003u | (((n*8+v)%65536)<<13))) valid=0;
+    }
+    CHECK(valid,"standard root preserved across 65536 versions with disjoint time on wrap");
+    strcpy(tpl.ntime,"ffffffff");
+    CHECK(mc_gen_chip_work(&tpl,8192,&work)!=0,"standard time overflow rejected");
+    strcpy(tpl.ntime,"65000000");
+    tpl.merkle[63]=0;
+    CHECK(mc_gen_chip_work(&tpl,1,&work)!=0,"truncated standard root rejected");
+}
+
 int main(void)
 {
     test_build_work();
     test_static_versions();
+    test_standard_work();
     test_decode_nonce();
     test_hal_seam();
     test_collect_full();

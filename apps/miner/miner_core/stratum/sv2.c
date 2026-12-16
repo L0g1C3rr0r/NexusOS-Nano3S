@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-/* Stratum V2 mining protocol, one extended channel per pool connection.
+/* Stratum V2 mining protocol, one standard or extended channel per pool connection.
    Keep the existing ASIC work, dedup and share attribution interfaces. */
 #include "sv2.h"
 #include "jread.h"
@@ -11,7 +11,9 @@
 #include <stdio.h>
 #include <sys/socket.h>
 
-enum { SETUP = 0, SETUP_OK = 1, OPEN = 0x13, OPEN_OK = 0x14, SUBMIT = 0x1b,
+enum { SETUP = 0, SETUP_OK = 1, SETUP_ERROR = 2,
+       STD_OPEN = 0x10, STD_OPEN_OK = 0x11, OPEN_ERROR = 0x12,
+       STD_JOB = 0x15, STD_SUBMIT = 0x1a, OPEN = 0x13, OPEN_OK = 0x14, SUBMIT = 0x1b,
        ACCEPT = 0x1c, REJECT = 0x1d, JOB = 0x1f, PREV = 0x20, TARGET = 0x21 };
 enum { FUTURE = 8, PENDING = 64 };
 typedef struct { uint32_t sequence; int id; } pending_share;
@@ -20,13 +22,13 @@ struct sv2_session {
     sv1_client *client;
     stratum_on_event callback;
     void *ctx;
-    uint32_t channel, bits, next;
+    uint32_t channel, group, bits, next;
     uint8_t suffix_size, prev[32], body[16384];
     sv1_job future[FUTURE];
     pthread_mutex_t lock; /* TX nonce, sequence and pending replies only */
     pending_share pending[PENDING];
     unsigned count;
-    int failed;
+    int failed, standard;
 };
 
 sv2_session *sv2_new(int fd)
@@ -115,31 +117,37 @@ static int previous(sv2_session *s, const uint8_t *p, size_t n)
 
 static int job_message(sv2_session *s, const uint8_t *p, size_t n)
 {
-    if (n < 15 || p[8]>1) return -1;
+    if (n < 9 || p[8]>1) return -1;
     int immediate = p[8];
     size_t off = immediate ? 13 : 9;
-    if (n < off+6 || p[off+4] != 1 || p[off+5]>SV1_MAX_MERKLE) return -1;
+    if (n < off+4) return -1;
     uint32_t version = rd32(p+off);
     sv1_job job = {0};
     /* Store the original version with the job, including for late nonces. */
     snprintf(job.job_id,sizeof job.job_id,"%08x%08x",rd32(p+4),version);
     snprintf(job.version,sizeof job.version,"%08x",version);
-    job.n_merkle = p[off+5];
-    off += 6;
-    if (off + job.n_merkle*32 + 4 > n) return -1;
     int result = -1;
-    for (size_t j=0; j<job.n_merkle; ++j,off+=32) {
-        job.merkle[j] = hexdup(p+off,32);
-        if (!job.merkle[j]) goto out;
+    if (s->standard) {
+        if (n != off+4+32) return -1;
+        hex(job.standard_root,p+off+4,32);
+    } else {
+        if (n < off+6 || p[off+4] != 1 || p[off+5]>SV1_MAX_MERKLE) return -1;
+        job.n_merkle = p[off+5];
+        off += 6;
+        if (off + job.n_merkle*32 + 4 > n) return -1;
+        for (size_t j=0; j<job.n_merkle; ++j,off+=32) {
+            job.merkle[j] = hexdup(p+off,32);
+            if (!job.merkle[j]) goto out;
+        }
+        unsigned a = rd16(p+off);
+        off += 2;
+        if (off+a+2 > n) goto out;
+        unsigned b = rd16(p+off+a);
+        if (off+a+2+b != n) goto out;
+        job.coinb1 = hexdup(p+off,a);
+        job.coinb2 = hexdup(p+off+a+2,b);
+        if (!job.coinb1 || !job.coinb2) goto out;
     }
-    unsigned a = rd16(p+off);
-    off += 2;
-    if (off+a+2 > n) goto out;
-    unsigned b = rd16(p+off+a);
-    if (off+a+2+b != n) goto out;
-    job.coinb1 = hexdup(p+off,a);
-    job.coinb2 = hexdup(p+off+a+2,b);
-    if (!job.coinb1 || !job.coinb2) goto out;
     if (immediate) {
         result = activate(s,&job,rd32(p+9),0);
     } else {
@@ -236,7 +244,8 @@ int sv2_submit(sv2_session *s, const char *line)
     pthread_mutex_lock(&s->lock);
     if (!s->failed && s->count<PENDING) {
         wr32(body+4,s->next);
-        rc = sv2_write(&s->wire,SUBMIT,1,body,25+s->suffix_size);
+        rc = s->standard ? sv2_write(&s->wire,STD_SUBMIT,1,body,24)
+                         : sv2_write(&s->wire,SUBMIT,1,body,25+s->suffix_size);
         if (!rc) s->pending[s->count++] = (pending_share){s->next++,id};
     }
     if (rc) {
@@ -257,7 +266,7 @@ static size_t field(uint8_t *p, const char *str)
     return n+1;
 }
 
-int sv2_run(sv2_session *s, const char *url, int percent, sv1_client *c, const char *user,
+int sv2_run(sv2_session *s, int standard, const char *url, int percent, sv1_client *c, const char *user,
             const char *agent, stratum_on_event callback, void *ctx)
 {
     char host[257];
@@ -277,7 +286,7 @@ int sv2_run(sv2_session *s, const char *url, int percent, sv1_client *c, const c
     /* Mining v2 only, require BIP320 rolling. Do not send a device ID. */
     p[0]=0;
     wr32(p+1,0x00020002);
-    wr32(p+5,4);
+    wr32(p+5,standard ? 5 : 4); /* require standard jobs on the retry */
     size_t off = 9+field(p+9,host);
     p[off++] = (uint8_t)port;
     p[off++] = (uint8_t)(port>>8);
@@ -285,12 +294,19 @@ int sv2_run(sv2_session *s, const char *url, int percent, sv1_client *c, const c
     off += field(p+off,"Nano 3S");
     off += field(p+off,agent);
     p[off++]=0;
-    if (sv2_write(&s->wire,SETUP,0,p,off) ||
-        sv2_read(&s->wire,&type,0,p,sizeof s->body,12)!=6 ||
-        type!=SETUP_OK || rd16(p)!=2 || (rd32(p+2)&1)) {
+    if (sv2_write(&s->wire,SETUP,0,p,off)) return STRATUM_END_SEND;
+    int n = sv2_read(&s->wire,&type,0,p,sizeof s->body,12);
+    /* A standard-only peer may close before answering SetupConnection.
+       Never retry corrupt records, failed authentication or fixed versions. */
+    if (!standard && (n==SV2_PEER_CLOSED ||
+            (n>=5 && type==SETUP_ERROR && n==5+p[4] && !rd32(p))))
+        return SV2_TRY_STANDARD;
+    if (n!=6 || type!=SETUP_OK || rd16(p)!=2 || (rd32(p+2)&1) ||
+            (standard && (rd32(p+2)&2))) {
         osif_log(OSIF_LOG_WARN,"V2 setup failed. This miner requires version rolling.");
         return STRATUM_END_REFUSED;
     }
+    int extended_only = rd32(p+2)&2;
     wr32(p,1);
     off=4+field(p+4,user);
     /* Nexus derives starting difficulty from this per-channel estimate. */
@@ -301,28 +317,48 @@ int sv2_run(sv2_session *s, const char *url, int percent, sv1_client *c, const c
     off+=4;
     memset(p+off,0,34);
     p[off+26]=p[off+27]=255; /* maximum target at difficulty one */
-    p[off+32]=4;
-    if (sv2_write(&s->wire,OPEN,0,p,off+34)) return STRATUM_END_SEND;
-    int n = sv2_read(&s->wire,&type,0,p,sizeof s->body,12);
-    if (n<47 || type!=OPEN_OK || rd32(p)!=1 || rd16(p+40)<4 || rd16(p+40)>16 ||
-        p[42]>16 || n!=47+p[42]) {
-        osif_log(OSIF_LOG_WARN,"V2 extended channel refused or unsupported. Check the worker and pool capabilities.");
-        return STRATUM_END_REFUSED;
+    p[off+32]=4; /* min_extranonce_size is extended-only */
+    if (sv2_write(&s->wire,standard ? STD_OPEN : OPEN,0,p,off+(standard ? 32 : 34)))
+        return STRATUM_END_SEND;
+    n = sv2_read(&s->wire,&type,0,p,sizeof s->body,12);
+    if (!standard && !extended_only && (n==SV2_PEER_CLOSED || n==STRATUM_END_TIMEOUT ||
+            (n>=5 && type==OPEN_ERROR && rd32(p)==1 && n==5+p[4])))
+        return SV2_TRY_STANDARD;
+    if (standard) {
+        /* The pool has incorporated the prefix into the supplied root. */
+        if (n<45 || type!=STD_OPEN_OK || rd32(p)!=1 || p[40]>32 || n!=45+p[40])
+            return STRATUM_END_REFUSED;
+        c->xnonce2_size=0;
+        c->xnonce1[0]=0;
+    } else {
+        if (n<47 || type!=OPEN_OK || rd32(p)!=1 || rd16(p+40)<4 || rd16(p+40)>16 ||
+            p[42]>16 || n!=47+p[42]) return STRATUM_END_REFUSED;
+        c->xnonce2_size=s->suffix_size=(uint8_t)rd16(p+40);
+        hex(c->xnonce1,p+43,p[42]);
     }
     s->channel=rd32(p+4);
-    c->xnonce2_size=s->suffix_size=(uint8_t)rd16(p+40);
-    hex(c->xnonce1,p+43,p[42]);
+    s->group=rd32(p+n-4);
+    s->standard=standard;
     c->version_rolling=1;
     c->version_mask=SV1_VERSION_MASK_MAX;
     int rc=target(s,p+8);
     if (rc) return rc;
+    osif_log(OSIF_LOG_INFO,"V2 %s channel active",standard ? "standard" : "extended");
     c->state=SV1_AUTHORIZED;
     if (event(s,SV1_EV_AUTHORIZED)) return STRATUM_END_STOPPED;
     for (;;) {
         n=sv2_read(&s->wire,&type,1,p,sizeof s->body,STRATUM_RECV_TIMEOUT_S);
-        if (n<4 || rd32(p)!=s->channel) return n==-2 ? STRATUM_END_TIMEOUT : STRATUM_END_ERROR;
+        if (n<4) return n==-2 ? STRATUM_END_TIMEOUT : STRATUM_END_ERROR;
+        /* Group broadcasts are valid for targets and chain tips only.
+           Jobs and share results must address this specific mining channel. */
+        if (rd32(p)!=s->channel && !((type==PREV || type==TARGET) && rd32(p)==s->group))
+            return STRATUM_END_ERROR;
         switch (type) {
-        case JOB: rc=job_message(s,p,n); break;
+        case STD_JOB:
+        case JOB:
+            if ((type==STD_JOB)!=s->standard) return STRATUM_END_ERROR;
+            rc=job_message(s,p,n);
+            break;
         case PREV: rc=previous(s,p,n); break;
         case TARGET: rc=n==36 ? target(s,p+4) : -1; break;
         case ACCEPT:

@@ -23,6 +23,13 @@
 
 #define STATIC_WORK_JOB_ID 0x39240000u /* job id of the built-in default job */
 
+/* A standard job has 16 rolling bits, eight ASIC versions per work
+ * item and an 8-bit chip time offset. Reserve disjoint time ranges on wrap. */
+static inline uint32_t mc_standard_time_delta(uint32_t index)
+{
+    return (index >> 13) << 8;
+}
+
 void mc_xnonce2_hex(uint64_t v, int size_bytes, char *out, size_t cap);
 int  mc_build_asic_job(const mc_job *j, avalon_job_in *out);
 int  mc_gen_chip_work(const mc_asic_job *tpl, uint32_t n2, avalon_job_in *out);

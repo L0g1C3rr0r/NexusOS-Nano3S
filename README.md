@@ -12,7 +12,7 @@ The dashboard screenshots use example pools and simulated mining data.
 
 ## What you can do with NexusOS
 
-**Mix Stratum V2 and V1 on one miner.** RC19 adds experimental, authenticated Stratum V2. Choose the protocol for each pool, including backups and scheduled profiles. Existing pools stay on V1. For V2, ask your pool for an extended mining channel with version rolling and its authority public key. [Set up a mixed split](docs/STRATUM-V2.md) · [RC19 downloads and release notes](https://github.com/L0g1C3rr0r/NexusOS-Nano3S/releases/tag/rc19)
+**Mix Stratum V2 and V1 on one miner.** RC19 adds experimental, authenticated Stratum V2. Choose the protocol for each pool, including backups and scheduled profiles. Existing pools stay on V1. RC19 requires an extended channel with version rolling and the pool’s authority public key. The RC20 development build also negotiates standard V2 jobs with version rolling. [Set up a mixed split](docs/STRATUM-V2.md) · [RC19 downloads and release notes](https://github.com/L0g1C3rr0r/NexusOS-Nano3S/releases/tag/rc19)
 
 **Watch individual chips find shares.** Share Pulse lights the chip that found a pool-confirmed share and traces its path to the pool. A single pool uses one lane. Split mining shows a lane for each active pool with its current chip assignments.
 

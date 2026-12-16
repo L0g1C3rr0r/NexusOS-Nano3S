@@ -410,6 +410,33 @@ int main(void)
     mc_pipeline      pipe;
     core_session_ctx ctx = { .pipe = &pipe, .user = "poolworker.001" };
 
+    /* Replay a known accepted header through the standard job path. The
+     * pool has already assembled its Merkle root, including the extranonce. */
+    reset_state(&pipe);
+    {
+        mc_job source={.coinb1=f_coinb1,.coinb2=f_coinb2,.xnonce1=f_xnonce1,
+                       .xnonce2="00000000",.merkle=f_merkle};
+        uint8_t root[32]={0};
+        CHECK(!mc_merkle_root(&source,root),"known share has a usable Merkle root");
+        sv1_client c;
+        fill_client(&c,"0000002a20000000","");
+        c.xnonce2_size=0;
+        c.version_rolling=1;
+        c.version_mask=SV1_VERSION_MASK_MAX;
+        c.job.coinb1=c.job.coinb2=NULL;
+        c.job.n_merkle=0;
+        for (int i=0;i<32;i++) snprintf(c.job.standard_root+2*i,3,"%02x",root[i]);
+        sv1_event ev={.type=SV1_EV_NOTIFY};
+        on_sv1_event(&ctx,&c,&ev);
+        CHECK(g_tmpl.xnonce2_size==MC_STANDARD_ROOT_JOB &&
+              !strcmp(g_tmpl.merkle,c.job.standard_root),"standard job reaches ASIC IPC intact");
+        deliver_nonce(g_job_seq);
+        CHECK(g_sent_n==1 && strstr(g_sent[0],"\"0000002a20000000\",\"\","),
+              "standard share verifies and submits with no extranonce");
+        deliver_nonce(g_job_seq);
+        CHECK(g_sent_n==1,"standard duplicate suppressed");
+        sv1_clear_inflight(&pipe.sv1,NULL);
+    }
     reset_state(&pipe);
     g_cs_n = 0;
     core_stats_push();

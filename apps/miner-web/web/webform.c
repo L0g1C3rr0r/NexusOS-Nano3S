@@ -157,7 +157,7 @@ int web_pools_from_form(const char *body, pool_set *ps)
                 (!v2 && *authority) || has_port<0 ||
                 (has_port && (*url || *port) &&
                  build_endpoint(url,sizeof url,port,v2?authority:NULL)<0)) goto out;
-        if (v2 && *url) strcpy(pass,"x"); /* no V1 password on an extended channel */
+        if (v2 && *url) strcpy(pass,"x"); /* no V1 password on a V2 channel */
         if (strchr(user, '"') || strchr(user, '\\') || strchr(pass, '"') || strchr(pass, '\\'))
             goto out;
         /* row i is slot i-1; an empty URL or worker leaves the slot free */

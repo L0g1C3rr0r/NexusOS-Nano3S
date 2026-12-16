@@ -50,6 +50,7 @@ typedef struct {
     char  *coinb2;                 /* coinbase part 2 (hex) */
     char  *merkle[SV1_MAX_MERKLE]; /* merkle branches (hex) */
     size_t n_merkle;
+    char standard_root[65]; /* V2 standard job, already in header byte order */
     char   version[16]; /* block version (hex) */
     char   nbits[16];   /* difficulty bits (hex) */
     char   ntime[16];   /* timestamp (hex) */

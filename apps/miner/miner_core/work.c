@@ -41,6 +41,8 @@ static uint32_t get_le32(const uint8_t *o)
 
 int mc_merkle_root(const mc_job *j, uint8_t root[32])
 {
+    if (j->fixed_root)
+        return strlen(j->fixed_root)==64 && hex_decode_str(root,32,j->fixed_root)==32 ? 0 : -1;
     uint8_t     cb[16384];
     int         n        = 0, k;
     const char *parts[4] = { j->coinb1, j->xnonce1, j->xnonce2, j->coinb2 };

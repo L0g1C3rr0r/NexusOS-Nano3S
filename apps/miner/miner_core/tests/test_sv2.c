@@ -62,15 +62,21 @@ static int handle(void *arg, sv1_client *c, const sv1_event *ev)
         l->jobs++;
         if (l->lane==2) {
             assert(!strcmp(c->job.prevhash,"03020100070605040b0a09080f0e0d0c13121110171615141b1a19181f1e1d1c"));
-            assert(!strcmp(c->xnonce1,"abcd1234") && c->xnonce2_size==8);
-            assert(!strcmp(c->job.coinb1,"cafe") && !strcmp(c->job.coinb2,"42"));
-            assert(c->job.n_merkle==1 && strlen(c->job.merkle[0])==64);
+            if (c->job.standard_root[0]) {
+                assert(!*c->xnonce1 && !c->xnonce2_size && !c->job.n_merkle);
+                assert(!c->job.coinb1 && !c->job.coinb2 && strlen(c->job.standard_root)==64);
+            } else {
+                assert(!strcmp(c->xnonce1,"abcd1234") && c->xnonce2_size==8);
+                assert(!strcmp(c->job.coinb1,"cafe") && !strcmp(c->job.coinb2,"42"));
+                assert(c->job.n_merkle==1 && strlen(c->job.merkle[0])==64);
+            }
             assert(c->job.clean_jobs==(l->jobs==1));
             assert(c->difficulty==(l->jobs==1 ? 4096 : 8192));
             mc_job work = {.version=c->job.version, .prevhash=c->job.prevhash,
                 .coinb1=c->job.coinb1, .coinb2=c->job.coinb2, .merkle=c->job.merkle[0],
                 .nbits=c->job.nbits, .ntime=c->job.ntime, .xnonce1=c->xnonce1,
                 .xnonce2="0102030405060708", .nonce="12345678", .version_bits="00002000",
+                .fixed_root=c->job.standard_root[0] ? c->job.standard_root : NULL,
                 .mask="1fffe000"};
             uint8_t header[80], root[32];
             assert(!mc_build_header(&work,header,root));
@@ -78,7 +84,7 @@ static int handle(void *arg, sv1_client *c, const sv1_event *ev)
         }
         int batch=l->lane==2 && l->jobs==1 ? 2 : 1;
         for (int i=0; i<batch; ++i) {
-            char *line=sv1_build_submit(c,"worker",c->job.job_id,"0102030405060708",
+            char *line=sv1_build_submit(c,"worker",c->job.job_id,c->job.standard_root[0]?"":"0102030405060708",
                     c->job.ntime,i?"12345679":"12345678","00002000");
             int id;
             assert(line && sscanf(line,"{\"id\":%d",&id)==1);
@@ -110,7 +116,7 @@ static void *client(void *arg)
     c.owner=l->lane;
     assert(!stratum_parse_url(l->url,host,sizeof host,&port) && !strcmp(host,"127.0.0.1"));
     assert(!stratum_tcp_connect(&l->t,host,port));
-    int rc=stratum_run_pool(l->url,50,&c,&l->t,"worker","v1-only","NexusOS/RC19",handle,l);
+    int rc=stratum_run_pool(l->url,50,&c,&l->t,"worker","v1-only","NexusOS/RC20",handle,l);
     if (l->invalid==2) assert(rc==STRATUM_END_ERROR && !c.has_job && !c.accepted);
     else if (l->invalid) assert(rc==STRATUM_END_REFUSED && !stratum_session_established(&c));
     else assert(rc==STRATUM_END_STOPPED && c.accepted==l->lane && c.rejected==l->lane-1);

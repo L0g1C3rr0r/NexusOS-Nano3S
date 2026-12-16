@@ -48,7 +48,7 @@
                             <label>Protocol<select name="protocol1" onchange="changeMode()"><option value="v1">Stratum V1</option><option value="v2">Stratum V2 · Noise</option></select></label>
                             <label>Pool address<input class="input-item input-url" name="pool1" type="text" placeholder="pool.example.com" onblur="extractPort(1)"></label>
                             <label>Port<input name="port1" type="number" min="1" max="65535" step="1" inputmode="numeric"></label>
-                            <label class="authority" hidden>Pool authority public key<input name="authority1" maxlength="52" autocomplete="off" spellcheck="false" placeholder="Base58Check key from your pool"><small>Use the public key from your pool. V2 requires an accurate miner clock and a separate V2 port.</small></label>
+                            <label class="authority" hidden>Pool authority public key<input name="authority1" maxlength="52" autocomplete="off" spellcheck="false" placeholder="Base58Check key from your pool"><small>Use the pool’s V2 port and public key. Set the clock accurately. NexusOS tries extended channels first, then standard if declined. Both require version rolling.</small></label>
                             <label>Coin ticker<input name="ticker1" placeholder="Auto" maxlength="8" pattern="[A-Za-z0-9]{1,8}" oninput="this.value=this.value.toUpperCase()"></label>
                             <label>Worker<input class="input-item input-worker" name="worker1" type="text" autocomplete="off"></label>
                             <label class="password-label">Password<input class="input-item input-password" name="passwd1" type="password" autocomplete="new-password"></label>
@@ -61,7 +61,7 @@
                             <label>Protocol<select name="protocol2" onchange="changeMode()"><option value="v1">Stratum V1</option><option value="v2">Stratum V2 · Noise</option></select></label>
                             <label>Pool address<input class="input-item input-url" name="pool2" type="text" placeholder="pool.example.com" onblur="extractPort(2)"></label>
                             <label>Port<input name="port2" type="number" min="1" max="65535" step="1" inputmode="numeric"></label>
-                            <label class="authority" hidden>Pool authority public key<input name="authority2" maxlength="52" autocomplete="off" spellcheck="false" placeholder="Base58Check key from your pool"><small>Use the public key from your pool. V2 requires an accurate miner clock and a separate V2 port.</small></label>
+                            <label class="authority" hidden>Pool authority public key<input name="authority2" maxlength="52" autocomplete="off" spellcheck="false" placeholder="Base58Check key from your pool"><small>Use the pool’s V2 port and public key. Set the clock accurately. NexusOS tries extended channels first, then standard if declined. Both require version rolling.</small></label>
                             <label>Coin ticker<input name="ticker2" placeholder="Auto" maxlength="8" pattern="[A-Za-z0-9]{1,8}" oninput="this.value=this.value.toUpperCase()"></label>
                             <label>Worker<input class="input-item input-worker" name="worker2" type="text" autocomplete="off"></label>
                             <label class="password-label">Password<input class="input-item input-password" name="passwd2" type="password" autocomplete="new-password"></label>
@@ -74,7 +74,7 @@
                             <label>Protocol<select name="protocol3" onchange="changeMode()"><option value="v1">Stratum V1</option><option value="v2">Stratum V2 · Noise</option></select></label>
                             <label>Pool address<input class="input-item input-url" name="pool3" type="text" placeholder="pool.example.com" onblur="extractPort(3)"></label>
                             <label>Port<input name="port3" type="number" min="1" max="65535" step="1" inputmode="numeric"></label>
-                            <label class="authority" hidden>Pool authority public key<input name="authority3" maxlength="52" autocomplete="off" spellcheck="false" placeholder="Base58Check key from your pool"><small>Use the public key from your pool. V2 requires an accurate miner clock and a separate V2 port.</small></label>
+                            <label class="authority" hidden>Pool authority public key<input name="authority3" maxlength="52" autocomplete="off" spellcheck="false" placeholder="Base58Check key from your pool"><small>Use the pool’s V2 port and public key. Set the clock accurately. NexusOS tries extended channels first, then standard if declined. Both require version rolling.</small></label>
                             <label>Coin ticker<input name="ticker3" placeholder="Auto" maxlength="8" pattern="[A-Za-z0-9]{1,8}" oninput="this.value=this.value.toUpperCase()"></label>
                             <label>Worker<input class="input-item input-worker" name="worker3" type="text" autocomplete="off"></label>
                             <label class="password-label">Password<input class="input-item input-password" name="passwd3" type="password" autocomplete="new-password"></label>
@@ -87,7 +87,7 @@
                             <label>Protocol<select name="protocol4" onchange="changeMode()"><option value="v1">Stratum V1</option><option value="v2">Stratum V2 · Noise</option></select></label>
                             <label>Pool address<input class="input-item input-url" name="pool4" type="text" placeholder="pool.example.com" onblur="extractPort(4)"></label>
                             <label>Port<input name="port4" type="number" min="1" max="65535" step="1" inputmode="numeric"></label>
-                            <label class="authority" hidden>Pool authority public key<input name="authority4" maxlength="52" autocomplete="off" spellcheck="false" placeholder="Base58Check key from your pool"><small>Use the public key from your pool. V2 requires an accurate miner clock and a separate V2 port.</small></label>
+                            <label class="authority" hidden>Pool authority public key<input name="authority4" maxlength="52" autocomplete="off" spellcheck="false" placeholder="Base58Check key from your pool"><small>Use the pool’s V2 port and public key. Set the clock accurately. NexusOS tries extended channels first, then standard if declined. Both require version rolling.</small></label>
                             <label>Coin ticker<input name="ticker4" placeholder="Auto" maxlength="8" pattern="[A-Za-z0-9]{1,8}" oninput="this.value=this.value.toUpperCase()"></label>
                             <label>Worker<input class="input-item input-worker" name="worker4" type="text" autocomplete="off"></label>
                             <label class="password-label">Password<input class="input-item input-password" name="passwd4" type="password" autocomplete="new-password"></label>

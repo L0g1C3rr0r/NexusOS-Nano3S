@@ -138,6 +138,9 @@ uint32_t job_gap_s(void)
 
 static int job_fits(const sv1_client *c, int pa)
 {
+    if (c->job.standard_root[0])
+        return c->xnonce2_size==0 && c->version_rolling &&
+               c->version_mask==SV1_VERSION_MASK_MAX && strlen(c->job.standard_root)==64;
     const char *cb1     = c->job.coinb1 ? c->job.coinb1 : "";
     const char *cb2     = c->job.coinb2 ? c->job.coinb2 : "";
     size_t      n2off   = (strlen(cb1) + strlen(c->xnonce1)) / 2;
@@ -390,7 +393,10 @@ static void on_notify(core_session_ctx *ctx, const sv1_client *c, int pa)
     int         clean = c->job.clean_jobs || g_pending_clean || strcmp(ph, g_sess_prevhash) != 0;
 
     char merkle[MC_MERKLE_HEX_LEN];
-    merkle_join(c, merkle, sizeof merkle);
+    if (c->job.standard_root[0])
+        snprintf(merkle,sizeof merkle,"%s",c->job.standard_root);
+    else
+        merkle_join(c, merkle, sizeof merkle);
 
     job_tmpl snap;
     pthread_mutex_lock(&g_stratum.lock);
