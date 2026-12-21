@@ -106,8 +106,19 @@ const results = {winner:2, status:'Saved High. 6.40 TH/s during its comparison.'
                 NexusSharePulse.update(pulseFixture);
             });
             assert.equal(await page.locator('.pulse-chip[data-alert]').count(),0);
+            // Real Nano 3S windows 2396 and 2527 were 131 seconds apart.
+            for (const age of [90,91,100,129,130]) {
+                await page.evaluate(age=>{
+                    pulseFixture.speed_age_s = String(age);
+                    NexusSharePulse.update(pulseFixture);
+                },age);
+                assert.equal(await page.locator('.chip-rate').filter({hasText:'—'}).count(),0);
+                assert.equal(await page.locator('.pulse-chip[data-alert]').count(),0);
+                assert.match(await page.locator('#pulse-hint').textContent(),new RegExp(age+'s ago'));
+            }
             await page.evaluate(()=>{
-                pulseFixture.speed_window_s += 30;
+                pulseFixture.speed_window_s += 131;
+                pulseFixture.speed_age_s = '3';
                 NexusSharePulse.update(pulseFixture);
             });
             assert.equal(await page.locator('[data-alert="watch"] .chip-id').textContent(),'1');
@@ -132,11 +143,18 @@ const results = {winner:2, status:'Saved High. 6.40 TH/s during its comparison.'
             assert.equal(await page.locator('.pulse-chip[data-alert]').count(),0);
             if (shotDir) await page.locator('.pulse-section').screenshot({path:path.join(shotDir,'Split-'+width+'.png')});
             await page.evaluate(()=>{
-                pulseFixture.speed_age_s = '92';
+                pulseFixture.speed_age_s = '180';
+                NexusSharePulse.update(pulseFixture);
+            });
+            assert.equal(await last.locator('.chip-rate').textContent(),'541');
+            await page.evaluate(()=>{
+                pulseFixture.speed_age_s = '181';
                 NexusSharePulse.update(pulseFixture);
             });
             assert.equal(await last.locator('.chip-rate').textContent(),'—');
             assert.match(await detail.innerText(),/expired/);
+            assert.match(await page.locator('#pulse-hint').innerText(),/expired/);
+            assert.equal(await detail.locator('dd').nth(4).innerText(),'—');
             await last.press('Escape');
             assert.equal(await detail.count(),0);
             await last.press('Enter');

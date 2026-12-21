@@ -3,7 +3,9 @@ const NexusSharePulse = (() => {
     const lanes = new Map();
     const labels = ['Hashrate', 'Temperature', 'Voltage', 'Avg. clock', 'Hardware errors', 'Valid nonces'];
     let selected = null, readings = [], age = null, previous = null, current = null;
-    const maxAge = 90;
+    // The Nano 3S completes a hardware speed window about every 131 seconds.
+    // Allow polling jitter, but expire old values before two windows elapse.
+    const maxAge = 180;
     function measure(data, mask) {
         age = data?.speed_age_s === '' || data?.speed_age_s == null ? null : Number(data.speed_age_s);
         const fresh = age >= 0 && age !== null && age <= maxAge && data?.speed_window_s > 0;
@@ -185,7 +187,12 @@ const NexusSharePulse = (() => {
             view.accepted = row.accepted;
         }
         empty.hidden = lanes.size > 0;
-        document.getElementById('pulse-hint').hidden = !lanes.size;
+        const hint = document.getElementById('pulse-hint');
+        hint.hidden = !lanes.size;
+        const sampled = readings.some((c,i) => (active & (1 << i)) && c.ghs != null);
+        const timing = sampled ? 'Chip speeds · '+age+'s ago' :
+            age > maxAge ? 'Speed sample expired' : 'Waiting for chip speeds';
+        hint.textContent = timing+' · Select a chip for details';
         const warnings = readings.flatMap((c,i) => c.alert ? [i+1] : []);
         const note = document.getElementById('pulse-alert');
         const message = warnings.length ? 'Low hashrate for two samples · '+warnings.map(i=>'Chip '+i).join(', ') : '';
