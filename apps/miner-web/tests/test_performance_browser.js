@@ -71,7 +71,7 @@ const results = {winner:2, status:'Saved High. 6.40 TH/s during its comparison.'
             await page.waitForFunction(() => document.querySelector('#pool-phase').textContent === 'First share accepted');
             await page.evaluate(d => {
                 clearTimeout(refreshTimer);
-                window.pulseFixture = {...d, coin1:'BTC', speed_window_s:120,
+                window.pulseFixture = {...d, elapsed:'1800', coin1:'BTC', speed_window_s:120,
                     chip_stats:Array.from({length:12}, (_,i) => ({ghs:530+i,temp_c:75+i%5,
                         mv:285+i,mhz:450.25,error_pct:1.25,nonces:100+i})),
                     pool_stats1:{active:1,chip_mask:4095,

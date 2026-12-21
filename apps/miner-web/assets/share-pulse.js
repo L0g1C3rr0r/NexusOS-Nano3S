@@ -6,6 +6,14 @@ const NexusSharePulse = (() => {
     // The Nano 3S completes a hardware speed window about every 131 seconds.
     // Allow polling jitter, but expire old values before two windows elapse.
     const maxAge = 180;
+    const warmupSeconds = 15 * 60;
+    const holdMs = 20000;
+    let lastGood = 0, lastUptime = 0, lastMode, expiry, speedExpiry, reconnecting = false;
+    function warming(data) {
+        // Use uptime at capture. Polling the same early sample after warmup
+        // must never turn it into the first strike.
+        return data?.sys_status === '1' && Number(data.elapsed) - (age || 0) < warmupSeconds;
+    }
     function measure(data, mask) {
         age = data?.speed_age_s === '' || data?.speed_age_s == null ? null : Number(data.speed_age_s);
         const fresh = age >= 0 && age !== null && age <= maxAge && data?.speed_window_s > 0;
@@ -17,7 +25,7 @@ const NexusSharePulse = (() => {
         });
         const rates = readings.filter((c,i) => (mask & (1 << i)) && c.ghs != null)
             .map(c => c.ghs).sort((a,b) => a-b);
-        if (rates.length < 3 || data.sys_status !== '1') {
+        if (rates.length < 3 || data.sys_status !== '1' || warming(data)) {
             previous = current = null;
             return;
         }
@@ -64,7 +72,7 @@ const NexusSharePulse = (() => {
         const values = [fmt(c.ghs,' GH/s',2),fmt(c.temp_c,' °C'),fmt(c.mv,' mV'),
             fmt(c.mhz,' MHz',2),fmt(c.error_pct,'%',2),fmt(c.nonces,'')];
         panel.querySelectorAll('dd').forEach((dd,i) => dd.textContent = values[i]);
-        panel.querySelector('.caption').textContent = c.ghs != null ?
+        panel.querySelector('.caption').textContent = reconnecting ? 'Last received readings' : c.ghs != null ?
             'Hardware sample · '+age+'s ago' : age > maxAge ? 'Speed sample expired' : 'Waiting for a valid speed sample';
         panel.querySelector('.pulse-note').textContent = c.note || '';
     }
@@ -139,6 +147,31 @@ const NexusSharePulse = (() => {
         ],{duration,delay,easing:'ease-out'});
         motion.onfinish = motion.oncancel = () => spark.remove();
     }
+    function interrupted() {
+        if (!lanes.size) return;
+        const delay = Date.now() - lastGood;
+        if (delay >= holdMs) return update(null);
+        if (reconnecting) return;
+        reconnecting = true;
+        document.getElementById('pulse-hint').textContent = 'Reconnecting · Showing last readings';
+        // Keep the existing DOM and selection, without retaining a dashboard
+        // response or animating a backlog of shares when the feed resumes.
+        for (const view of lanes.values()) {
+            view.accepted = null;
+            showDetails(view);
+        }
+        expiry = setTimeout(() => update(null), holdMs - delay);
+        const remaining = (maxAge + 1 - age) * 1000 - delay;
+        if (age != null && age <= maxAge && remaining < holdMs - delay) {
+            speedExpiry = setTimeout(() => {
+                previous = current = null;
+                readings = readings.map(c => ({...c, ghs:null, error_pct:null, alert:null, note:null}));
+                for (const view of lanes.values()) showDetails(view);
+                document.getElementById('pulse-hint').textContent = 'Reconnecting · Speed sample expired';
+                document.getElementById('pulse-alert').textContent = '';
+            }, Math.max(0, remaining));
+        }
+    }
     function update(data) {
         const container = document.getElementById('pulse-lanes');
         const empty = document.getElementById('pulse-empty');
@@ -147,6 +180,21 @@ const NexusSharePulse = (() => {
             const row = data?.['pool_stats'+slot];
             if (row?.active) active |= row.chip_mask & 0xfff;
         }
+        // A missing assignment during an otherwise unchanged mining session
+        // can be transient. Respect explicit stops, reroutes and restarts.
+        if (!active && lanes.size && data?.sys_status === '1' && data.pool_mode === lastMode &&
+                Number(data.elapsed) >= lastUptime && [...lanes].every(([slot, view]) => {
+                    const row = data['pool_stats'+slot];
+                    return data['pool'+slot] === view.endpoint &&
+                        (!row || (row.active && !row.dead && row.pulse_session === view.session));
+                })) return interrupted();
+        clearTimeout(expiry);
+        clearTimeout(speedExpiry);
+        reconnecting = false;
+        if (Number(data?.elapsed) < lastUptime) previous = current = null;
+        lastUptime = Number(data?.elapsed);
+        lastMode = data?.pool_mode;
+        lastGood = Date.now();
         measure(data, active);
         if (selected && !(active & (1 << (selected-1)))) selected = null;
         const columns = container.clientWidth < 304 ? 4 : container.clientWidth < 660 ? 6 : 12;
@@ -192,11 +240,12 @@ const NexusSharePulse = (() => {
         const sampled = readings.some((c,i) => (active & (1 << i)) && c.ghs != null);
         const timing = sampled ? 'Chip speeds · '+age+'s ago' :
             age > maxAge ? 'Speed sample expired' : 'Waiting for chip speeds';
-        hint.textContent = timing+' · Select a chip for details';
+        hint.textContent = timing + (warming(data) ? ' · Warming up · Low hashrate alerts paused' :
+            ' · Select a chip for details');
         const warnings = readings.flatMap((c,i) => c.alert ? [i+1] : []);
         const note = document.getElementById('pulse-alert');
         const message = warnings.length ? 'Low hashrate for two samples · '+warnings.map(i=>'Chip '+i).join(', ') : '';
         if (note.textContent !== message) note.textContent = message;
     }
-    return {update};
+    return {update, interrupted, holdMs};
 })();

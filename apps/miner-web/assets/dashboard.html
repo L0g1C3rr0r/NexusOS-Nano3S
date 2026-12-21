@@ -355,6 +355,17 @@ canvas {width:100%;display:block}.chartwrap {height:auto}.chartwrap canvas {heig
     let refreshTimer;
     let dashboardPending = false;
     let retryDelay = 1000;
+    let lastDashboard = null, staleTimer;
+
+    function expireDashboard() {
+        lastDashboard = null;
+        dashboardCallback(null);
+        for (const field of ["avghash", "reject", "fan", "asic", "powerstatus", "ping", "mode"]) {
+            $(".card-current-" + field + "-text").textContent = "—";
+        }
+        for (const field of ["days", "hours", "mins", "secs"]) $(".elapsed-" + field).textContent = "—";
+        $(".header-load-text").textContent = "Last update · retrying";
+    }
 
     function updateDashboard() {
         clearTimeout(refreshTimer);
@@ -367,17 +378,25 @@ canvas {width:100%;display:block}.chartwrap {height:auto}.chartwrap canvas {heig
             dashboardPending = false;
             try {
                 const snapshot = request.status === 200 && JSON.parse(request.responseText);
-                if (!snapshot || !snapshot.hwtype) throw new Error("No telemetry");
+                if (!snapshot || !snapshot.hwtype || !snapshot.version) throw new Error("No telemetry");
                 dashboardCallback(snapshot);
+                clearTimeout(staleTimer);
+                lastDashboard = Date.now();
                 $(".header-load-text").textContent = "Last updated";
                 $(".header-load-time").textContent = getCurrentFormattedTime();
                 retryDelay = 1000;
             } catch {
-                $(".header-load-text").textContent = "Last update · retrying";
-                $(".header-status-text").textContent = "Waiting for data";
+                $(".header-status-text").textContent = "Reconnecting";
                 $(".header-status").style.backgroundColor = "#a1aabd";
                 $(".card-current-status-text").textContent = "Unknown";
-                dashboardCallback(null);
+                clearTimeout(staleTimer);
+                const remaining = lastDashboard === null ? 0 :
+                    NexusSharePulse.holdMs - (Date.now() - lastDashboard);
+                if (remaining > 0) {
+                    $(".header-load-text").textContent = "Showing last readings from";
+                    NexusSharePulse.interrupted();
+                    staleTimer = setTimeout(expireDashboard, remaining);
+                } else expireDashboard();
                 retryDelay = Math.min(retryDelay * 2, 15000);
             }
             if (!document.hidden) refreshTimer = setTimeout(updateDashboard, retryDelay);
