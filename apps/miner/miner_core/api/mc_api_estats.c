@@ -507,6 +507,23 @@ static void json_hb_info(jwriter *w, const mc_api_telem *t, int b, int show_all)
     for (int c = 0; c < nc; c++)
         jw_val_fmt(w, "%llu", (unsigned long long)t->chip_mw[b][c]);
     jw_arr_close(w);
+    /* Share Pulse reads board zero in the existing dashboard batch. Keep the
+     * compact speed-log fields bounded to the Nano's 12 physical positions. */
+    if (b == 0 && nc > 0 && nc <= 12 && t->speed_window_s) {
+        json_u32_list(w, "ChipPass0", t->chip_pass[b], nc);
+        json_u32_list(w, "ChipFail0", t->chip_fail[b], nc);
+        jw_key_arr(w, "ChipMHz0");
+        for (int c = 0; c < nc; c++) {
+            unsigned cores = 0, mhz = 0;
+            for (int k = 0; k < ASIC_PLL_POINTS; k++) {
+                unsigned n = t->chip_pllcnt[b][c][k];
+                cores += n;
+                mhz += n * t->chip_cf[b][c][k];
+            }
+            jw_val_fmt(w, "%.2f", cores ? (double)mhz / cores : 0.0);
+        }
+        jw_arr_close(w);
+    }
     if (show_all) {
         for (int l = 0; l < ASIC_PLL_POINTS; l++) {
             snprintf(key, sizeof key, "CF%d_%d", b, l);

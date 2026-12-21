@@ -1543,6 +1543,14 @@ int main(void)
         CHECK(!sj_has_prefix(buf, "CF0_"), "base estats omits extended CF");
         CHECK(!sj_key(buf, "ERATIO0"), "base estats omits extended ERATIO");
         CHECK(!sj_key(buf, "SCANAGE"), "base estats omits SCANAGE");
+        CHECK(!strstr(buf, "ChipPass0"), "no speed counters before first hardware window");
+        c.telem.speed_window_s = 80;
+        mc_api_stats_(&c, buf, sizeof buf, 0, 1);
+        CHECK(sj_ok(buf) && strstr(buf, "\"ChipPass0\":[1000,800]") &&
+                        strstr(buf, "\"ChipFail0\":[5,0]") &&
+                        strstr(buf, "\"ChipMHz0\":[411.84,413.16]"),
+                "dashboard stats include pass, fail and core-weighted chip clocks");
+        c.telem.speed_window_s = 0;
 
         mc_api_stats_(&c, buf, sizeof buf, 1, 0);
         CHECK(sj_has(buf, "PVT_T0[ 90  88]"), "estats|all keeps base PVT_T");

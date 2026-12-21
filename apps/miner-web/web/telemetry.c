@@ -172,6 +172,44 @@ static void set_int(char *dst, size_t cap, const json_value *v)
     snprintf(dst, cap, "%lld", json_int(v));
 }
 
+static long long chip_counter(const json_value *hb, const char *key, unsigned i)
+{
+    const json_value *v = json_array_get(json_object_get(hb, key), i);
+    return json_is(v, JSON_NUMBER) && json_number(v) == json_int(v) ? json_int(v) : -1;
+}
+
+static void parse_chips(mc_dashboard *d, const json_value *st, const json_value *sum)
+{
+    const json_value *hb = json_object_get(json_object_get(st, "HBinfo"), "HB_0_Info");
+    const json_value *temps = json_object_get(hb, "PVT_T0");
+    const json_value *clocks = json_object_get(hb, "ChipMHz0");
+    size_t n = json_array_size(temps);
+    if (!n || n > MC_PULSE_CHIPS)
+        return;
+    d->chip_count = (unsigned)n;
+    d->speed_window_s = (unsigned)json_int(stat_field(sum, "SpeedWindow", JSON_NUMBER));
+    for (unsigned i = 0; i < n; i++) {
+        const json_value *temp = json_array_get(temps, i);
+        mc_chip_view *c = &d->chip[i];
+        *c = (mc_chip_view){
+            .temp_c = json_is(temp, JSON_NUMBER) ? (int)json_int(temp) : -273,
+            .mv = (int)chip_counter(hb, "PVT_V0", i),
+            .mhz = json_number(json_array_get(clocks, i)),
+            .nonces = chip_counter(hb, "MW0", i),
+            .error_pct = -1
+        };
+        long long pass = chip_counter(hb, "ChipPass0", i);
+        long long fail = chip_counter(hb, "ChipFail0", i);
+        /* Same completed speed counters and conversion as asic_telem.c.
+         * A zero pass count is an unusable speed log, not a measured zero. */
+        if (d->speed_window_s && pass > 0 && pass <= 4294967295LL) {
+            c->ghs = pass * 0.256 / 1000.0;
+            if (fail >= 0 && fail <= 4294967295LL)
+                c->error_pct = 100.0 * fail / (pass + fail);
+        }
+    }
+}
+
 static int parse_stats_node(mw_telemetry *t, const json_value *root)
 {
     const json_value *st  = json_array_get(json_object_get(root, "STATS"), 0);
@@ -179,8 +217,11 @@ static int parse_stats_node(mw_telemetry *t, const json_value *root)
     const json_value *f;
 
     t->chip_temp_c[0] = t->board_temp_c[0] = '\0';
+    t->dash.chip_count = t->dash.speed_window_s = 0;
+    t->speed_age_s[0] = 0;
     if (!json_is(sum, JSON_OBJECT))
         return 0;
+    parse_chips(&t->dash, st, sum);
     if ((f = stat_field(sum, "Ver", JSON_STRING)) != NULL) {
         char v[MW_STR];
         set(v, sizeof v, json_string(f));

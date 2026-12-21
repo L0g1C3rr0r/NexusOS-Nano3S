@@ -53,8 +53,36 @@ static void pool_flat(jwriter *w, int n, const mc_pool_view *p)
     jw_kv_str(w, key, p->passwd);
 }
 
+static void chip_fields(jwriter *w, const mc_dashboard *d)
+{
+    if (!d->chip_count || d->chip_count > MC_PULSE_CHIPS)
+        return;
+    jw_kv_fmt(w, "speed_window_s", "%u", d->speed_window_s);
+    jw_key_arr(w, "chip_stats");
+    for (unsigned i = 0; i < d->chip_count; i++) {
+        const mc_chip_view *c = &d->chip[i];
+        jw_obj_open(w);
+        if (c->ghs > 0) {
+            jw_kv_fmt(w, "ghs", "%.3f", c->ghs);
+            if (c->error_pct >= 0)
+                jw_kv_fmt(w, "error_pct", "%.3f", c->error_pct);
+        }
+        if (c->temp_c > -273)
+            jw_kv_fmt(w, "temp_c", "%d", c->temp_c);
+        if (c->mv > 0)
+            jw_kv_fmt(w, "mv", "%d", c->mv);
+        if (c->mhz > 0)
+            jw_kv_fmt(w, "mhz", "%.2f", c->mhz);
+        if (c->nonces >= 0)
+            jw_kv_fmt(w, "nonces", "%lld", c->nonces);
+        jw_obj_close(w);
+    }
+    jw_arr_close(w);
+}
+
 static void dashboard_fields(jwriter *w, const mc_dashboard *d)
 {
+    chip_fields(w, d);
     if (d->lifetime_best > 0) jw_kv_fmt(w, "lifetime_best", "%.17g", d->lifetime_best);
     jw_kv_str(w, "hwtype", d->hwtype);
     jw_kv_str(w, "sys_status", d->sys_status);

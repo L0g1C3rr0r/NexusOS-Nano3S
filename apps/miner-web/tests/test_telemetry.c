@@ -192,6 +192,24 @@ int main(void)
     assert(strstr(out, "\"realtime_hash\":\"5.89\""));
     assert(strstr(out, "\"chip_temp_c\":\"92\"") && strstr(out, "\"board_temp_c\":\"68\""));
     mw_telemetry session;
+    mw_telemetry chip_test;
+    mw_telemetry_init(&chip_test);
+    assert(mw_parse_stats(&chip_test, "{\"STATS\":[{\"MMID0Summary\":{\"SpeedWindow\":100},"
+        "\"HBinfo\":{\"HB_0_Info\":{\"PVT_T0\":[81,-273,77],\"PVT_V0\":[285,0,288],"
+        "\"MW0\":[4294967297,0,3],\"ChipPass0\":[1980000,0,2000000],\"ChipFail0\":[20000,0],"
+        "\"ChipMHz0\":[453.2,0,449]}}}]}") == 0);
+    assert(chip_test.dash.chip_count == 3 && chip_test.dash.speed_window_s == 100);
+    mw_telemetry_copy(&session, &chip_test);
+    char chip_json[4096];
+    assert(mc_status_dashboard_json(&session.dash, chip_json, sizeof chip_json) < sizeof chip_json);
+    assert(strstr(chip_json, "\"chip_stats\":[{\"ghs\":506.880,\"error_pct\":1.000,"
+        "\"temp_c\":81,\"mv\":285,\"mhz\":453.20,\"nonces\":4294967297},{\"nonces\":0},"
+        "{\"ghs\":512.000,\"temp_c\":77,\"mv\":288,\"mhz\":449.00,\"nonces\":3}]"));
+    assert(mw_parse_stats(&chip_test, "{\"STATS\":[]}") == 0);
+    assert(!chip_test.dash.chip_count && !chip_test.dash.speed_window_s);
+    assert(mw_parse_stats(&chip_test, "{\"STATS\":[{\"MMID0Summary\":{},"
+        "\"HBinfo\":{\"HB_0_Info\":{\"PVT_T0\":[1,2,3,4,5,6,7,8,9,10,11,12,13]}}}]}") == 0);
+    assert(!chip_test.dash.chip_count);
     mw_telemetry_init(&session);
     assert(mw_parse_pools(&session,"{\"POOLS\":[{\"Config Slot\":2,\"Stratum Active\":true,"
             "\"Chip Mask\":4032,\"Share Trail\":3405695742,\"Pulse Session\":3267,"

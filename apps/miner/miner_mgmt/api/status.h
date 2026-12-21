@@ -29,9 +29,18 @@ typedef struct {
     double accepted_ths_5m, local_ths_5m, share_difficulty, session_best;
 } mc_pool_view;
 
+#define MC_PULSE_CHIPS 12
+typedef struct {
+    int temp_c, mv;
+    double mhz, ghs, error_pct;
+    long long nonces;
+} mc_chip_view;
+
 /* Dashboard fields as preformatted text, one per JSON key of the same name */
 typedef struct {
     double lifetime_best;
+    unsigned speed_window_s, chip_count;
+    mc_chip_view chip[MC_PULSE_CHIPS];
     const char  *hwtype; /* hardware model name */
     const char  *sys_status;
     const char  *elapsed;     /* run time since core_miner start, s */

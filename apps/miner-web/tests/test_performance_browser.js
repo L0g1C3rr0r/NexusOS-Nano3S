@@ -70,7 +70,11 @@ const results = {winner:2, status:'Saved High. 6.40 TH/s during its comparison.'
             await page.goto('https://nexus.test/dashboard.html');
             await page.waitForFunction(() => document.querySelector('#pool-phase').textContent === 'First share accepted');
             await page.evaluate(d => {
-                window.pulseFixture = {...d, pool_stats1:{active:1,chip_mask:4095,
+                clearTimeout(refreshTimer);
+                window.pulseFixture = {...d, coin1:'BTC', speed_window_s:120,
+                    chip_stats:Array.from({length:12}, (_,i) => ({ghs:530+i,temp_c:75+i%5,
+                        mv:285+i,mhz:450.25,error_pct:1.25,nonces:100+i})),
+                    pool_stats1:{active:1,chip_mask:4095,
                     pulse_session:123,accepted:100,share_trail:4,local_ths_5m:6.4}};
                 NexusSharePulse.update(pulseFixture);
             },sample);
@@ -81,16 +85,79 @@ const results = {winner:2, status:'Saved High. 6.40 TH/s during its comparison.'
                 NexusSharePulse.update(pulseFixture);
                 NexusSharePulse.update(pulseFixture);
             });
-            assert.equal(await page.locator('.pulse-chip.latest').textContent(),'3');
+            assert.equal(await page.locator('.pulse-chip.latest .chip-id').textContent(),'3');
             assert.equal(await page.locator('.pulse-spark').count(),2);
+            const detail = page.locator('.pulse-detail:visible');
+            const last = page.locator('.pulse-chip').nth(11);
+            assert.equal(await last.locator('.chip-rate').textContent(),'541');
+            await last.click();
+            assert.deepEqual(await detail.locator('dd').allTextContents(),
+                ['541 GH/s','76 °C','296 mV','450.25 MHz','1.25%','111']);
+            assert.ok(await page.locator('.pulse-chip').evaluateAll(chips =>
+                chips.every(chip=>chip.scrollWidth <= chip.clientWidth && chip.offsetWidth >= 40)));
             await page.evaluate(()=>{
-                Object.assign(pulseFixture.pool_stats1,{chip_mask:63});
-                Object.assign(pulseFixture,{pool_mode:'split',percent1:50,percent2:50,
-                    pool_stats2:{active:1,chip_mask:4032,pulse_session:456,accepted:10,share_trail:12}});
+                pulseFixture.speed_window_s += 30;
+                pulseFixture.chip_stats[0].ghs = 404;
+                pulseFixture.chip_stats[11].ghs = 304;
+                NexusSharePulse.update(pulseFixture);
+                NexusSharePulse.update(pulseFixture);
+            });
+            assert.equal(await page.locator('.pulse-chip[data-alert]').count(),0);
+            await page.evaluate(()=>{
+                pulseFixture.speed_window_s += 30;
+                NexusSharePulse.update(pulseFixture);
+            });
+            assert.equal(await page.locator('[data-alert="watch"] .chip-id').textContent(),'1');
+            assert.equal(await last.getAttribute('data-alert'),'low');
+            assert.match(await detail.innerText(),/304 GH\/s[\s\S]*below the active chip median/);
+            if (shotDir) {
+                fs.mkdirSync(shotDir,{recursive:true});
+                await page.locator('.pulse-section').screenshot({path:path.join(shotDir,'Chips-'+width+'.png'),animations:'disabled'});
+            }
+            await page.evaluate(()=>{
+                Object.assign(pulseFixture.pool_stats1,{chip_mask:63,local_ths_5m:3.19});
+                Object.assign(pulseFixture,{pool_mode:'split',percent1:50,percent2:50,coin2:'BCH',
+                    pool_stats2:{active:1,chip_mask:4032,pulse_session:456,accepted:10,share_trail:12,local_ths_5m:3.23}});
+                pulseFixture.chip_stats[0].ghs = 532;
+                pulseFixture.chip_stats[11].ghs = 541;
+                pulseFixture.speed_window_s += 30;
                 NexusSharePulse.update(pulseFixture);
             });
             assert.equal(await page.locator('.pulse-lane').count(),2);
-            assert.equal(await page.locator('[data-slot="2"] .latest').textContent(),'12');
+            assert.equal(await page.locator('[data-slot="2"] .latest .chip-id').textContent(),'12');
+            assert.match(await detail.innerText(),/Chip 12 · BCH/);
+            assert.equal(await page.locator('.pulse-chip[data-alert]').count(),0);
+            if (shotDir) await page.locator('.pulse-section').screenshot({path:path.join(shotDir,'Split-'+width+'.png')});
+            await page.evaluate(()=>{
+                pulseFixture.speed_age_s = '92';
+                NexusSharePulse.update(pulseFixture);
+            });
+            assert.equal(await last.locator('.chip-rate').textContent(),'—');
+            assert.match(await detail.innerText(),/expired/);
+            await last.press('Escape');
+            assert.equal(await detail.count(),0);
+            await last.press('Enter');
+            assert.equal(await detail.count(),1);
+            await detail.locator('button').click();
+            assert.equal(await detail.count(),0);
+            await page.evaluate(()=>{
+                pulseFixture.speed_age_s = '1';
+                pulseFixture.speed_window_s += 100;
+                for (let i=1;i<=4;i++) {
+                    pulseFixture['pool_stats'+i] = {active:1,chip_mask:7 << (3*(i-1)),
+                        pulse_session:123+i,accepted:3,share_trail:3*i};
+                    pulseFixture['percent'+i] = 25;
+                }
+                NexusSharePulse.update(pulseFixture);
+            });
+            assert.equal(await page.locator('.pulse-lane').count(),4);
+            assert.equal(await page.locator('[data-slot="4"] .latest .chip-rate').textContent(),'541');
+            assert.equal(await page.locator('.pulse-chip[data-alert]').count(),0);
+            await page.evaluate(()=>{
+                delete pulseFixture.chip_stats;
+                NexusSharePulse.update(pulseFixture);
+            });
+            assert.equal(await last.locator('.chip-rate').textContent(),'—');
             await page.evaluate(()=>NexusSharePulse.update(null));
             assert.equal(await page.locator('.pulse-chip').count(),0);
             await page.evaluate(d => {
@@ -190,6 +257,7 @@ const results = {winner:2, status:'Saved High. 6.40 TH/s during its comparison.'
             await page.waitForFunction(()=>document.querySelector('#warm-state').textContent.includes('Previous boot'));
             await page.locator('#warm-metric').selectOption('3');
             await page.locator('#cooling-history summary').click();
+            await page.waitForFunction(()=>document.querySelector('#cool-key').textContent.includes('Fan duty'));
             assert.match(await page.locator('#cool-key').textContent(),/Fan duty/);
             await page.goto('https://nexus.test/pools.html');
             await page.waitForFunction(()=>document.forms.cgpoolform.worker1.value==='primary.worker');
