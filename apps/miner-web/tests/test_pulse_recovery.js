@@ -64,6 +64,7 @@ const sample = {
         for (const gap of [null,{},missing]) {
             await poll(gap);
             assert.equal(await page.locator('.pulse-lane').count(),2);
+            assert.deepEqual(await page.locator('#pulse-lanes .hardware-rate').allTextContents(),['3.180 TH/s','2.886 TH/s']);
             assert.match(await hint.textContent(),/Reconnecting/);
             assert.match(await page.locator('.pulse-detail:not([hidden])').textContent(),/406 GH\/s/);
         }
@@ -77,6 +78,7 @@ const sample = {
         await poll(null);
         await page.clock.fastForward(3000);
         assert.equal(await chips.nth(8).locator('.chip-rate').textContent(),'—');
+        assert.deepEqual(await page.locator('.hardware-rate, .hardware-share').allTextContents(),Array(8).fill('—'));
         await poll(null);
         await page.clock.fastForward(17000);
         assert.equal(await chips.count(),0);
@@ -87,7 +89,45 @@ const sample = {
         await poll(stable);
         await poll({...missing,pool1:'different.example:3333'});
         assert.equal(await chips.count(),0);
+        // A five-minute share estimate can exceed hardware speed on either pool.
+        const split = {...stable,realtime_hash:'6.55',speed_window_s:1211,elapsed:'1194',
+            chip_stats:[550,555,547,545,545,542,554,540,526,530,558,556].map(ghs=>({ghs})),
+            pool_stats1:{...stable.pool_stats1,chips:6,local_ths_5m:3.15,accepted_ths_5m:3.12},
+            pool_stats3:{...stable.pool_stats3,chips:6,local_ths_5m:3.94,accepted_ths_5m:3.94}};
+        async function verifyRates(rates,shares) {
+            for (const section of ['#pulse-lanes','#pool-list']) {
+                assert.deepEqual(await page.locator(section+' .hardware-rate').allTextContents(),rates);
+                assert.deepEqual(await page.locator(section+' .hardware-share').allTextContents(),shares);
+            }
+        }
+        await poll(split);
+        await verifyRates(['3.284 TH/s','3.264 TH/s'],['50.15%','49.85%']);
+        assert.match(await page.locator('#pool-list').innerText(),/50% target · 50.15% measured/);
+        assert.match(await page.locator('#pool-list').innerText(),/Share estimate · 5 min · 3.15 TH\/s/);
+        assert.match(await page.locator('#pool-list').innerText(),/Pool accepted · 3.12 TH\/s/);
+        assert.doesNotMatch(await page.locator('#pulse-lanes').innerText(),/3.94 TH\/s/);
+        await poll({...split,chip_stats:split.chip_stats.slice(0,11)});
+        await verifyRates(['3.284 TH/s','—'],['—','—']);
+        await poll({...split,speed_age_s:'181'});
+        await verifyRates(['—','—'],['—','—']);
+        assert.match(await page.locator('#pool-list').innerText(),/3.94 TH\/s/);
+        await poll({...split,pool_stats1:{...split.pool_stats1,chip_mask:127}});
+        await verifyRates(['—','—'],['—','—']);
+        const four = {...split,chip_stats:Array.from({length:12},()=>({ghs:500.4}))};
+        // Non-contiguous assignments, fractional GH/s and a one-chip pool.
+        [0x555,0x82,0x228,0x800].forEach((mask,i)=>{
+            four['pool'+(i+1)]='pool'+i+'.example:3333';
+            four['percent'+(i+1)]=[50,15,25,10][i];
+            four['pool_stats'+(i+1)]={active:1,chip_mask:mask,accepted:1,pulse_session:i+1};
+        });
+        await poll(four);
+        await verifyRates(['3.002 TH/s','1.001 TH/s','1.501 TH/s','500.4 GH/s'],['50.00%','16.67%','25.00%','8.33%']);
+        await poll({...split,pool_mode:'failover',pool_stats1:{active:0},
+            pool_stats3:{...split.pool_stats3,chip_mask:4095}});
+        assert.deepEqual(await page.locator('#pool-list .hardware-rate').allTextContents(),['—','6.548 TH/s']);
+        assert.equal(await page.locator('.hardware-share').count(),0);
+        assert.equal(await page.locator('#pulse-lanes .hardware-rate').innerText(),'6.548 TH/s');
         assert.deepEqual(errors,[]);
-        console.log('Share Pulse warmup, retries, recovery, expiry and session changes passed');
+        console.log('Share Pulse warmup, recovery, hardware totals, allocation, expiry and failover passed');
     } finally { await browser.close(); }
 })().catch(e=>{console.error(e);process.exitCode=1;});

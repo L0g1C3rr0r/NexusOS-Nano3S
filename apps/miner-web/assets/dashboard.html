@@ -41,6 +41,9 @@ canvas {width:100%;display:block}.chartwrap {height:auto}.chartwrap canvas {heig
 .pool-list{display:grid;margin:12px 0}.pool-line{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.8fr) minmax(0,1.2fr) minmax(0,1fr);align-items:center;border-top:1px solid #2c3540;padding:10px 0;gap:12px}.pool-line strong,.pool-line small{display:block;overflow-wrap:anywhere}.pool-line small{color:#a8b9cd}.pool-line .live{color:#7ce5da}@media(max-width:640px){.pool-line{grid-template-columns:minmax(0,1.6fr) 1fr;gap:6px}.pool-line .shares{grid-column:auto}}
 .pulse-section{border-top:1px solid var(--line);padding:18px 0}.pulse-lane{--signal:var(--aqua);padding:10px 0}.pulse-lane[data-slot="2"]{--signal:#f6bd78}.pulse-lane[data-slot="3"]{--signal:#afa2f4}.pulse-lane[data-slot="4"]{--signal:#92c9ff}
 .pulse-head,.pulse-foot{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}.pulse-head b{color:var(--signal)}.pulse-head small{color:var(--muted);margin-left:8px}
+.hardware-share,.hardware-rate{font-variant-numeric:tabular-nums;white-space:nowrap}.pulse-head .hardware-share{color:var(--signal)}
+.pulse-head .rate{white-space:nowrap}.pulse-head .caption{margin-right:5px}
+@media(max-width:640px){.pulse-head{gap:3px 8px}.pulse-head .rate{font-size:14px}.pool-line{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
 .pulse-heading{display:flex;align-items:baseline;justify-content:space-between;gap:5px 12px;flex-wrap:wrap}
 .pulse-track{position:relative;display:flex;align-items:flex-end;gap:clamp(4px,1vw,10px);padding:10px 16px 10px 0;color:var(--signal)}
 .pulse-chip{position:relative;flex:0 1 84px;min-width:0;padding:5px 0;text-align:center;font:12px/1.35 var(--mono);border:1px solid #36505b;background:#101b25;border-radius:5px;container-type:inline-size}
@@ -188,7 +191,7 @@ canvas {width:100%;display:block}.chartwrap {height:auto}.chartwrap canvas {heig
         element.title = String(value);
     }
 
-    function renderPoolList(d) {
+    function renderPoolList(d, sample = NexusSharePulse.hardware(d)) {
         const list=document.getElementById('pool-list');
         list.textContent='';
         showBestDifficulty(document.getElementById('lifetime-best'), d?.lifetime_best);
@@ -210,16 +213,27 @@ canvas {width:100%;display:block}.chartwrap {height:auto}.chartwrap canvas {heig
                 group.appendChild(title); group.appendChild(detail); row.appendChild(group);
                 return group;
             }
-            const role=split?'Split · '+d['percent'+i]+'%':i===1?'Primary':i===2?'Failover':'Fallback';
-            cell(d['coin'+i] ? d['coin'+i]+' · '+role : role,(url.startsWith('stratum2+tcp://')?'V2 · Noise · ':'V1 · ')+
+            const {rate, share} = sample.pools[i];
+            const role=split?'Split':i===1?'Primary':i===2?'Failover':'Fallback';
+            const identity=cell(d['coin'+i] ? d['coin'+i]+' · '+role : role,(url.startsWith('stratum2+tcp://')?'V2 · Noise · ':'V1 · ')+
                 url.replace(/^stratum2?\+tcp:\/\//,'').split('/')[0]);
+            if (split) {
+                const allocation = document.createElement('small');
+                allocation.appendChild(NexusSharePulse.allocation(d['percent'+i], share));
+                identity.appendChild(allocation);
+            }
             const state=!s?'Awaiting data':s.dead?'Offline':split ?
                 s.active && s.chips>0?'Mining':s.active?'Connected':'Waiting' :
                 s.active?'Active':i===1?'Waiting':'Standby';
             cell(state,split && s ? s.chips+(s.chips===1?' chip':' chips') : d['worker'+i]||'',s?.active?'live':'');
-            const rateGroup = cell(formatPoolRate(s?.local_ths_5m), 'Miner hashrate · 5 min', 'pool-rate');
+            const rateGroup = cell('Hardware · ', 'Share estimate · 5 min · '+formatPoolRate(s?.local_ths_5m), 'pool-rate');
+            const speed = document.createElement('span');
+            speed.className = 'hardware-rate';
+            speed.textContent = rate;
+            speed.title = 'Latest combined speed of the chips currently assigned to this pool';
+            rateGroup.children[0].appendChild(speed);
             const accepted = document.createElement('small');
-            accepted.textContent = 'Pool accepted · ' + formatPoolRate(s?.accepted_ths_5m);
+            accepted.textContent = 'Pool accepted · ' + formatPoolRate(s?.accepted_ths_5m) + ' (5 min)';
             accepted.title = 'Estimated from accepted share difficulty over the same five-minute window';
             rateGroup.appendChild(accepted);
             const diff = s?.share_difficulty;
@@ -237,8 +251,9 @@ canvas {width:100%;display:block}.chartwrap {height:auto}.chartwrap canvas {heig
         }
     }
     function dashboardCallback(req) {
-        renderPoolList(req);
-        NexusSharePulse.update(req);
+        const sample = NexusSharePulse.hardware(req);
+        renderPoolList(req, sample);
+        NexusSharePulse.update(req, sample);
         $(".chip-temp").textContent = req?.chip_temp_c || "—";
         $(".board-temp").textContent = req?.board_temp_c || "—";
         $(".asic-target").textContent = req?.target_c || "—";
