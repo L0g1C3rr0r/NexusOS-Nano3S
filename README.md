@@ -1,22 +1,30 @@
 # NexusOS for Avalon Nano 3S
 
-NexusOS is community firmware for the Canaan Avalon Nano 3S. Its local dashboard lets you watch individual chips find shares, split hashrate across pools, schedule daily pool switches, track difficulty records and adjust cooling, power, LEDs and LCD faces. RC20 targets hardware `N_MM1v1_X1` in the `MM319` family.
+NexusOS is community firmware for the Canaan Avalon Nano 3S. Its local dashboard lets you check the speed of each of the 12 chips, watch chips find shares, split hashrate across pools, schedule daily pool switches and adjust cooling, power, LEDs and LCD faces. RC23 targets hardware `N_MM1v1_X1` in the `MM319` family.
 
 **Who earns the first shares?** Once connected to the internet, a fresh installation mines Bitcoin for the NexusOS maintainer on Nexus Pool until you save your own pool and worker. A factory reset restores that default. To receive payouts yourself, open **Pools**, enter your pool's host and port and your own payout address or worker, save, then verify accepted shares with your pool. You can change pools while the miner is hashing. The [pool routing guide](POOL-ROUTING-REVIEW.md) lists the exact default.
 
-[Releases](https://github.com/L0g1C3rr0r/NexusOS-Nano3S/releases) · [Installation and recovery](FLASHING-AND-RECOVERY.md) · [Wi-Fi setup](CONNECTIVITY-AND-UPDATES.md)
+[RC23 downloads and release notes](https://github.com/L0g1C3rr0r/NexusOS-Nano3S/releases/tag/rc23) · [Installation and recovery](FLASHING-AND-RECOVERY.md) · [Wi-Fi setup](CONNECTIVITY-AND-UPDATES.md)
 
-![NexusOS dashboard showing a five-minute hashrate chart, cooling readings and Share Pulse with two active pools](docs/images/dashboard-preview.png)
+![RC23 dashboard with six chips on each of two pools, individual speeds in GH/s and chip 10 open for inspection](docs/images/dashboard-preview.png)
 
 The dashboard screenshots use example pools and simulated mining data.
 
-## What you can do with NexusOS
+## New in RC23 · See how each chip is running
 
-**Mix Stratum V2 and V1 on one miner.** RC20 adds standard V2 jobs alongside extended channels. Choose a protocol per pool, including backups and scheduled profiles. For V2, enter the pool’s V2 endpoint and authority public key. NexusOS tries extended first and can reconnect for standard jobs automatically. Both modes require version rolling. V2 remains experimental. [Set up a mixed split](docs/STRATUM-V2.md) · [RC20 downloads and release notes](https://github.com/L0g1C3rr0r/NexusOS-Nano3S/releases/tag/rc20)
+**Select a chip in Share Pulse** to see its measured hashrate in GH/s, temperature, voltage, average clock, hardware error percentage and valid nonces. The selection follows the chip if it moves to another pool. Hardware errors measure failed chip checks. The pool reports rejected shares separately.
+
+**Spot a sustained slowdown.** Speeds remain visible during the first 15 minutes of mining as measurements arrive. After warmup, Share Pulse compares each chip with the median of all active chips reporting speeds, across pools. With at least three reporting, two consecutive measurements below 85% of the median turn the chip amber. Two below 65% turn it red. These warnings leave miner settings alone.
+
+**Keep your place during a short disconnect.** The dashboard labels the last readings **Reconnecting** and keeps the rows and open chip details for up to 20 seconds after the last good response. Chip speeds normally refresh about every two minutes. The sample age appears above the rows, and speeds and hardware error rates expire after 180 seconds.
+
+## What you can do with NexusOS
 
 **Watch individual chips find shares.** Share Pulse lights the chip that found a pool-confirmed share and traces its path to the pool. A single pool uses one lane. Split mining shows a lane for each active pool with its current chip assignments.
 
-Starting with RC15, each configured pool receives the firmware revision (for example, `NexusOS/RC20`) in the standard Stratum client identifier. Miners running the same release send the same identifier. Split mining opens one connection per active pool.
+**Mix Stratum V2 and V1 on one miner.** Choose a protocol per pool, including backups and scheduled profiles. For V2, enter the pool’s V2 endpoint and authority public key. NexusOS tries extended channels first and can reconnect for standard jobs automatically. Both modes require version rolling. V2 remains experimental. [Set up a mixed split](docs/STRATUM-V2.md)
+
+Starting with RC15, each configured pool receives the firmware revision (for example, `NexusOS/RC23`) in the standard Stratum client identifier. Miners running the same release send the same identifier. Split mining opens one connection per active pool.
 
 - **Set up over Wi-Fi.** The round LCD shows the setup network, password and browser address. Join from a phone or computer, enter your Wi-Fi details and open the dashboard on your LAN.
 - **Mine two chains at once.** Give a solo BTC pool 50% and a solo BCH pool 50%, for example. Split mode assigns chips across up to four simultaneous Stratum pools. Set a percentage for each pool totaling 100%. Alternatively, choose a primary and backup pool. Change the host, port or worker while hashing.
@@ -50,7 +58,7 @@ On RC11 and later, open **Firmware → Check for updates** to see the installed 
 
 </details>
 
-**RC20 hardware check.** A Nano 3S resumed its 50/50 BTC V2 and BCH V1 split after updating. We temporarily added a third, standard-only test pool. It independently verified 25 distinct proofs from the ASICs, including 22 after a difficulty change. Both live pools continued accepting shares after we restored the original split.
+**RC23 hardware check.** After the OTA update, a Nano 3S mining across two pools recorded 517 new accepted shares and zero rejects during observation. Both rows and the selected chip stayed visible across 857 successful dashboard requests. We tested reconnection separately by replaying a six-second timeout in a browser.
 
 ## Customize the round LCD
 
