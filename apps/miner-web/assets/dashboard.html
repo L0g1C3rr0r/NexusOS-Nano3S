@@ -43,8 +43,11 @@ canvas {width:100%;display:block}.chartwrap {height:auto}.chartwrap canvas {heig
 .pulse-head,.pulse-foot{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}.pulse-head b{color:var(--signal)}.pulse-head small{color:var(--muted);margin-left:8px}
 .pulse-heading{display:flex;align-items:baseline;justify-content:space-between;gap:5px 12px;flex-wrap:wrap}
 .pulse-track{position:relative;display:flex;align-items:flex-end;gap:clamp(4px,1vw,10px);padding:10px 16px 10px 0;color:var(--signal)}
-.pulse-chip{position:relative;flex:0 1 65px;min-width:0;padding:5px 0;text-align:center;font:12px/1.35 var(--mono);border:1px solid #36505b;background:#101b25;border-radius:5px}
-.pulse-chip .chip-rate{display:block;font-size:15px;font-weight:600;color:var(--text)}
+.pulse-chip{position:relative;flex:0 1 84px;min-width:0;padding:5px 0;text-align:center;font:12px/1.35 var(--mono);border:1px solid #36505b;background:#101b25;border-radius:5px;container-type:inline-size}
+.chip-speed{display:flex;align-items:baseline;justify-content:center;gap:4px}
+.pulse-chip .chip-rate{font-size:15px;font-weight:600;color:var(--text)}
+.chip-unit{font-size:11px;color:#b9cbd6}
+@container (max-width:74px){.chip-speed{flex-direction:column;align-items:center;gap:0}}
 .pulse-chip:hover,.pulse-chip[aria-expanded=true]{border-color:var(--signal);background:#1c3139}
 .pulse-chip[aria-expanded=true]{outline:1px solid var(--signal);outline-offset:2px}
 .pulse-chip[data-alert]{background:#302718;border-color:#edb350}
@@ -97,7 +100,7 @@ canvas {width:100%;display:block}.chartwrap {height:auto}.chartwrap canvas {heig
 <p class="warning" id="cool-warning" role="status"></p></section></div>
 <section class="pulse-section" aria-labelledby="pulse-heading">
 <div class="pulse-heading"><h2 id="pulse-heading">Share Pulse</h2>
-<span id="pulse-hint" class="caption" hidden>GH/s per chip · Select a chip for details</span></div>
+<span id="pulse-hint" class="caption" hidden>Select a chip for details</span></div>
 <p class="caption" id="pulse-empty">Waiting for chip assignments</p><div id="pulse-lanes"></div>
 <p class="pulse-note" id="pulse-alert" role="status"></p>
 </section>

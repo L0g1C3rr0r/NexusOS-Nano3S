@@ -104,7 +104,8 @@ const NexusSharePulse = (() => {
             const chip = document.createElement('button');
             chip.type = 'button';
             chip.className = 'pulse-chip';
-            chip.innerHTML = '<span class="chip-id">'+id+'</span><span class="chip-rate"></span>';
+            chip.innerHTML = '<span class="chip-id">'+id+'</span>'+
+                '<span class="chip-speed"><span class="chip-rate"></span> <span class="chip-unit">GH/s</span></span>';
             chip.setAttribute('aria-controls',panel.id);
             chip.onclick = () => select(selected === id ? null : id);
             chips.set(id, chip);

@@ -79,6 +79,9 @@ const results = {winner:2, status:'Saved High. 6.40 TH/s during its comparison.'
                 NexusSharePulse.update(pulseFixture);
             },sample);
             assert.equal(await page.locator('.pulse-chip').count(),12);
+            assert.deepEqual(await page.locator('.pulse-chip .chip-unit').allTextContents(), Array(12).fill('GH/s'));
+            assert.ok(await page.locator('.chip-speed').evaluateAll(rows =>
+                rows.every(row => row.scrollWidth <= row.clientWidth && row.innerText.includes('GH/s'))));
             assert.equal(await page.locator('.pulse-spark').count(),0);
             await page.evaluate(()=>{
                 Object.assign(pulseFixture.pool_stats1,{accepted:102,share_trail:0x4a3});
