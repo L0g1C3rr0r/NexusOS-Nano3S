@@ -41,9 +41,12 @@ static uint16_t g_chip_cf[HBOARD_COUNT][MINER_MAX_CHIPS][ASIC_PLL_POINTS];
 /* speed-log pass/fail counts for realtime DH */
 static uint32_t g_chip_pass[HBOARD_COUNT][MINER_MAX_CHIPS];
 static uint32_t g_chip_fail[HBOARD_COUNT][MINER_MAX_CHIPS];
-/* speed-log pass/fail counts of the last completed window */
+/* Latest completed counters per chip. The read cursor updates them one at a time. */
 static uint32_t g_chip_pass_bak[HBOARD_COUNT][MINER_MAX_CHIPS];
 static uint32_t g_chip_fail_bak[HBOARD_COUNT][MINER_MAX_CHIPS];
+/* Publish the exact counters behind g_mhsspd until the next board measurement. */
+static uint32_t g_window_pass[HBOARD_COUNT][MINER_MAX_CHIPS];
+static uint32_t g_window_fail[HBOARD_COUNT][MINER_MAX_CHIPS];
 /* chip temperature, degrees C */
 static double g_chip_temp[HBOARD_COUNT][MINER_MAX_CHIPS];
 /* chip errors plus UART failures since bring-up */
@@ -189,13 +192,17 @@ void asic_collect_status(void)
             g_chip_fail[ch][c]     = 0;
             g_chip_pass_bak[ch][c] = 0;
             g_chip_fail_bak[ch][c] = 0;
+            g_window_pass[ch][c] = 0;
+            g_window_fail[ch][c] = 0;
             spdlog_rearm(ch);
         }
         if (win_latched) {
             double pass_sum = 0.0, num = 0.0;
             for (int bd = 0; bd < HBOARD_COUNT; bd++) {
                 for (int cc = 0; cc < g_bd[bd].chips_n; cc++) {
-                    pass_sum += (double)g_chip_pass_bak[bd][cc];
+                    g_window_pass[bd][cc] = g_chip_pass_bak[bd][cc];
+                    g_window_fail[bd][cc] = g_chip_fail_bak[bd][cc];
+                    pass_sum += (double)g_window_pass[bd][cc];
                     for (int k = 0; k < ASIC_PLL_POINTS; k++)
                         num += (double)g_chip_pllcnt[bd][cc][k] * g_chip_cf[bd][cc][k];
                 }
@@ -262,8 +269,8 @@ void asic_send_info(uint8_t ch)
             ct.pvt_t[bd][c] = (int16_t)(g_chip_temp[bd][c] <= ASIC_TEMP_NONE ? ASIC_TEMP_NONE :
                                                                                g_chip_temp[bd][c]);
             ct.pvt_v[bd][c] = g_chip_volt[bd][c];
-            ct.spdlog_pass[bd][c] = g_chip_pass_bak[bd][c];
-            ct.spdlog_fail[bd][c] = g_chip_fail_bak[bd][c];
+            ct.spdlog_pass[bd][c] = g_window_pass[bd][c];
+            ct.spdlog_fail[bd][c] = g_window_fail[bd][c];
             if (g_chip_pass[bd][c]) {
                 rt_pass += (double)g_chip_pass[bd][c];
                 rt_fail += (double)g_chip_fail[bd][c];

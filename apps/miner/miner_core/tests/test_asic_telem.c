@@ -249,6 +249,8 @@ static void spd_reset(void)
     memset(g_chip_fail, 0, sizeof g_chip_fail);
     memset(g_chip_pass_bak, 0, sizeof g_chip_pass_bak);
     memset(g_chip_fail_bak, 0, sizeof g_chip_fail_bak);
+    memset(g_window_pass, 0, sizeof g_window_pass);
+    memset(g_window_fail, 0, sizeof g_window_fail);
     memset(g_spd_failcnt, 0, sizeof g_spd_failcnt);
 }
 
@@ -640,6 +642,24 @@ int main(void)
             "...and realtime DH from the same counters (got %u, want 498)",
             (unsigned)tst_tm.realtime_dh_x1000);
 
+    /* A dashboard poll can land between any two chip reads. */
+    tst_spd_pv = 210000;
+    tst_spd_fv = 2000;
+    g_rs.type = RS_SPDLOG;
+    g_rs.chip = 0;
+    for (int i = 0; i < chips; ++i) {
+        rr_step(0, chips);
+        publish(0, chips);
+        const int complete = i == chips - 1;
+        const uint32_t pass = complete ? 210000u : 200000u;
+        const uint32_t fail = complete ? 2000u : 1000u;
+        CHECK(tst_tm.ghs_spd_mhs == (uint32_t)(chips * pass * 0.256),
+                "board speed after chip %d belongs to the completed window", i);
+        for (int j = 0; j < chips; ++j)
+            CHECK(tst_ct.spdlog_pass[0][j] == pass && tst_ct.spdlog_fail[0][j] == fail,
+                    "published chip %d matches board counters after reading chip %d", j, i);
+    }
+    const uint32_t next_valid = tst_tm.ghs_spd_mhs;
     tst_spd_tmr = SS_TIMER_DEFAULT_VALUE;
     tst_spd_pv  = 90000;
     tst_spd_fv  = 20000;
@@ -651,10 +671,10 @@ int main(void)
             "an unlatched window with pass + fail > 100000 moves realtime DH "
             "(got %u, want 18182)",
             (unsigned)tst_tm.realtime_dh_x1000);
-    CHECK(tst_tm.ghs_spd_mhs == spd_valid,
+    CHECK(tst_tm.ghs_spd_mhs == next_valid,
             "...but not GHSspd, which follows the latched counters only "
             "(got %u, want %u)",
-            (unsigned)tst_tm.ghs_spd_mhs, (unsigned)spd_valid);
+            (unsigned)tst_tm.ghs_spd_mhs, (unsigned)next_valid);
     stub_read_reg_hook = NULL;
     spd_reset();
 
